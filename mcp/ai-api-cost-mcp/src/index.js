@@ -91,7 +91,7 @@ server.registerTool(
     description:
       "List the OpenAI, Anthropic Claude and Google Gemini models this server knows, with current standard rates in USD per 1 million input, cached input and output tokens, promotional end dates and official pricing sources.",
     inputSchema: { provider: z.enum(PROVIDERS).optional().describe("Only list models from this provider.") },
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ provider }) => {
     const table = await getRateTable();
@@ -127,7 +127,7 @@ server.registerTool(
         .describe("Use your own rates instead of a listed model, for example a negotiated price or a model not in the list."),
       ...workloadShape,
     },
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async (args) => {
     const table = await getRateTable();
@@ -178,7 +178,7 @@ server.registerTool(
     description:
       "Run the same SaaS workload against every known OpenAI, Claude and Gemini model (or one provider) and rank them by monthly AI API cost, with cost per request, total monthly cost and gross margin. Token cost only: it does not judge output quality or latency.",
     inputSchema: { provider: z.enum(PROVIDERS).optional().describe("Only compare models from this provider."), ...workloadShape },
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async (args) => {
     const table = await getRateTable();
