@@ -1,6 +1,6 @@
 # AI API Cost MCP Server
 
-[![m-mustufa/ai-api-cost-mcp MCP server](https://glama.ai/mcp/servers/m-mustufa/ai-api-cost-mcp/badges/score.svg)](https://glama.ai/mcp/servers/m-mustufa/ai-api-cost-mcp) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/m-mustufa/ai-api-cost-mcp)
+[![m-mustufa/ai-api-cost-mcp MCP server](https://glama.ai/mcp/servers/m-mustufa/ai-api-cost-mcp/badges/score.svg)](https://glama.ai/mcp/servers/m-mustufa/ai-api-cost-mcp) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/m-mustufa/ai-api-cost-mcp) [![M8ven Score](https://m8ven.ai/badge/mcp/m-mustufa-ai-api-cost-mcp-nvexft?v=7dfbce94c54289fdbe2f655a28a0e03f&variant=verified)](https://m8ven.ai/mcp/m-mustufa-ai-api-cost-mcp-nvexft?s=readme)
 
 An MCP server that estimates and compares **OpenAI, Anthropic Claude and Google Gemini API costs** for a SaaS feature: monthly token cost, cost per request, gross margin, break-even price per user and break-even users.
 
