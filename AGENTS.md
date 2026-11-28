@@ -125,7 +125,8 @@ npm run build:css  # rebuild assets/css/tailwind.css after ANY class change in t
   9. Body images must be context-specific rather than decorative, use descriptive SEO-relevant filenames, alt text and captions, include real `width`/`height`, use `loading="lazy"` and `decoding="async"`, and be optimized as 1200×675 JPEGs when photographic.
   10. Proof and freshness (added 2026-11-28 by the user). Each technical post must:
       - include a short **"Tested with"** line or box near the top listing the real framework, library and runtime versions the advice was checked against (for example Node 22, Next.js 15, TanStack Query 5). Take versions from the real project's `package.json` or official docs, never guess.
-      - quote at least one **real error message, log line or warning verbatim** (in a code block) when the post is about fixing or avoiding a problem, because developers search the exact string.
+      - quote at least one **real error message, log line or warning verbatim** (in a code block) when the post is about fixing or avoiding a problem, because developers search the exact string. Sanitize it first: remove keys, tokens, emails, client or store names and local paths such as `C:\Users\<name>\`, but keep the error text itself unchanged.
+      - when the input is a git diff, describe only what the removed and added lines show; never invent logic that is not in the diff.
       - explain **what did not work** first when there was a failed approach, then the fix and the trade-off.
       - have every code snippet **run or type-checked** before publishing; if that is not possible, say so in the draft notes for the user.
       - never fill a missing detail with a guess: leave a `[TODO: ...]` in the draft and ask the user. No `[TODO` may reach a published page.
