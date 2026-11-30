@@ -371,6 +371,7 @@
     "heroVideoAlt": "",
     "publishDate": "October 23, 2026",
     "publishDateIso": "2026-10-23T04:20:54.535Z",
+    "modifiedDateIso": "2026-11-30T00:00:00+05:00",
     "readingTime": 9,
     "category": "Node.js Development",
     "tags": [
@@ -397,6 +398,7 @@
     "heroVideoAlt": "",
     "publishDate": "October 20, 2026",
     "publishDateIso": "2026-10-20T14:29:54.642Z",
+    "modifiedDateIso": "2026-11-30T00:00:00+05:00",
     "readingTime": 9,
     "category": "Dubai Web Development",
     "tags": [
@@ -423,6 +425,7 @@
     "heroVideoAlt": "",
     "publishDate": "October 18, 2026",
     "publishDateIso": "2026-10-18T14:54:20.211Z",
+    "modifiedDateIso": "2026-11-30T00:00:00+05:00",
     "readingTime": 9,
     "category": "AI SaaS Development",
     "tags": [
