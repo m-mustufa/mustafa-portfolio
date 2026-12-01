@@ -122,7 +122,8 @@
     "heroVideoAlt": "",
     "publishDate": "November 12, 2026",
     "publishDateIso": "2026-11-12T01:05:25.701Z",
-    "readingTime": 9,
+    "modifiedDateIso": "2026-12-01T00:00:00+05:00",
+    "readingTime": 10,
     "category": "Web Engineering",
     "tags": [
       "Big O Notation",
@@ -268,7 +269,8 @@
     "heroVideoAlt": "",
     "publishDate": "November 4, 2026",
     "publishDateIso": "2026-11-04T03:24:18.885Z",
-    "readingTime": 8,
+    "modifiedDateIso": "2026-12-01T00:00:00+05:00",
+    "readingTime": 9,
     "category": "AI Engineering",
     "tags": [
       "MCP vs REST API",
@@ -320,7 +322,8 @@
     "heroVideoAlt": "",
     "publishDate": "October 29, 2026",
     "publishDateIso": "2026-10-29T02:59:30.288Z",
-    "readingTime": 8,
+    "modifiedDateIso": "2026-12-01T00:00:00+05:00",
+    "readingTime": 10,
     "category": "AI Engineering",
     "tags": [
       "Gemini API Fallback",
@@ -453,7 +456,8 @@
     "heroVideoAlt": "Tesla Roadster inspired video about reliable web application performance",
     "publishDate": "October 16, 2026",
     "publishDateIso": "2026-10-16T15:38:07.310Z",
-    "readingTime": 10,
+    "modifiedDateIso": "2026-12-01T00:00:00+05:00",
+    "readingTime": 9,
     "category": "Software Engineering",
     "tags": [
       "Web Application Performance",
@@ -896,8 +900,8 @@
     "heroImageAlt": "Next.js security checklist showing dependency patching, Server Action authorization, CSP headers, and production verification",
     "publishDate": "July 24, 2026",
     "publishDateIso": "2026-07-24T21:29:18+05:00",
-    "modifiedDateIso": "2026-10-13T00:00:00.000Z",
-    "readingTime": 8,
+    "modifiedDateIso": "2026-12-01T00:00:00+05:00",
+    "readingTime": 9,
     "category": "Security & Compliance",
     "tags": [
       "Next.js Security",

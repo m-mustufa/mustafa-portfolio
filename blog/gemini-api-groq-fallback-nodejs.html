@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="Muhammad Mustafa">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-10-29T02:59:30.288Z">
-    <meta property="article:modified_time" content="2026-10-29T02:59:30.288Z">
+    <meta property="article:modified_time" content="2026-12-01T00:00:00+05:00">
     <meta property="article:author" content="Muhammad Mustafa">
     <meta property="article:section" content="AI Engineering">
     <meta property="article:tag" content="Gemini API Fallback">
@@ -85,7 +85,7 @@
           "description": "Build a Gemini API fallback for 429 and timeout errors using Groq, Node.js provider routing, Netlify secrets, safe logging and automated failover tests.",
           "image": "https://aisaaswithmustafa.com/blog/images/gemini-api-groq-fallback-nodejs.jpg",
           "datePublished": "2026-10-29T02:59:30.288Z",
-          "dateModified": "2026-10-29T02:59:30.288Z",
+          "dateModified": "2026-12-01T00:00:00+05:00",
           "articleSection": "AI Engineering",
           "keywords": ["Gemini API Fallback","Groq API","Node.js","AI Reliability","Netlify Functions"],
           "author": { "@id": "https://aisaaswithmustafa.com/#person" },
@@ -112,7 +112,7 @@
                             <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
                             <div>
                                 <strong>Muhammad Mustafa</strong>
-                                <span>Published <time datetime="2026-10-29T02:59:30.288Z">October 29, 2026</time> <i aria-hidden="true"></i> 8 min read</span>
+                                <span>Published <time datetime="2026-10-29T02:59:30.288Z">October 29, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-12-01T00:00:00+05:00">December 1, 2026</time> <i aria-hidden="true"></i> 10 min read</span>
                             </div>
                         </div>
                         <div class="article-topics" aria-label="Article topics">
@@ -138,12 +138,15 @@
                 <p>In this guide</p>
                 <h2 id="table-of-contents">Table of contents</h2>
                 <ol>
+                    <li><a href="#when-a-gemini-fallback-is-worth-it">When a fallback is worth it, and when it is not</a></li>
                     <li><a href="#why-a-gemini-api-fallback-is-different-from-a-retry">Why a Gemini API fallback is different from a retry</a></li>
-                    <li><a href="#build-one-provider-contract-in-node-js">Build one provider contract in Node.js</a></li>
-                    <li><a href="#preserve-behaviour-when-the-provider-changes">Preserve behaviour when the provider changes</a></li>
-                    <li><a href="#secure-gemini-and-groq-keys-in-netlify-functions">Secure Gemini and Groq keys in Netlify Functions</a></li>
-                    <li><a href="#test-the-fallback-without-causing-an-outage">Test the fallback without causing an outage</a></li>
-                    <li><a href="#operational-risks-a-fallback-does-not-solve">Operational risks a fallback does not solve</a></li>
+                    <li><a href="#prerequisites-and-setup">Prerequisites and setup</a></li>
+                    <li><a href="#build-one-provider-contract-in-node-js">Build the router in Node.js</a></li>
+                    <li><a href="#preserve-behaviour-when-the-provider-changes">Keep the product rules the same on both models</a></li>
+                    <li><a href="#secure-gemini-and-groq-keys-in-netlify-functions">Secure the keys and log the right things</a></li>
+                    <li><a href="#test-the-fallback-without-causing-an-outage">Test that the fallback actually fires</a></li>
+                    <li><a href="#pre-launch-checklist">Pre-launch checklist</a></li>
+                    <li><a href="#operational-risks-a-fallback-does-not-solve">Risks a fallback does not solve</a></li>
                     <li><a href="#practical-takeaway">Practical takeaway</a></li>
                 </ol>
             </nav>
@@ -157,87 +160,243 @@
                 <div class="article-reading-column">
                     <div class="article-prose prose prose-invert max-w-none">
                         <!-- ARTICLE_CONTENT_START -->
-                        <p>A <strong>Gemini API fallback</strong> becomes important the first time a working chatbot hits a rate limit, times out, or receives a temporary provider error. A single model call can look reliable in local testing and still fail when real visitors arrive, a quota changes, or an upstream service becomes overloaded.</p>
-<p>I recently added this pattern to the Ask Mustafa assistant on my portfolio. Gemini is the primary provider, Groq is the automatic fallback, and the server returns which provider answered so I can verify the production path. If the Gemini key is removed later, the same routing code continues with Groq without a frontend change.</p>
-<p>This guide explains the practical decisions behind that implementation: which failures should be retried, when a request should move to the second provider, how to keep prompts and conversation history consistent, how to protect keys in Netlify Functions, and how to test failover without waiting for a real outage.</p>
+                        <p>A <strong>Gemini API fallback</strong> matters the first time a working chatbot hits a rate limit, times out, or gets a temporary provider error. One model call can look reliable in local testing and still fail when real visitors arrive or a quota changes.</p>
+<p>I added this pattern to the Ask Mustafa assistant on my portfolio. Gemini is the primary provider, Groq is the automatic backup, and the server returns which provider answered so I can verify the production path. If the Gemini key is removed later, the same routing code keeps working with Groq and the frontend does not change.</p>
+<p>This guide is a step-by-step setup for Node.js. You will build a small router, test that the fallback really fires on a 429, a 503 and a timeout, and finish with a checklist you can run before launch.</p>
+<p><strong>Tested with:</strong> Node 22.15, <code>@google/genai</code> 3.6.1, Gemini model <code>gemini-3.8-flash</code>, and Groq model <code>llama-3.3-70b-versatile</code>. The router and tests below ran with fake providers. I did not call the real Gemini or Groq APIs for this update, so run one real request yourself before trusting it.</p>
+<h2 class="scroll-mt-28" id="when-a-gemini-fallback-is-worth-it">When a fallback is worth it, and when it is not</h2>
+<p>A second provider adds code, a second bill and a second set of answers to check. Do not add it by habit.</p>
+<ul><li><strong>Worth it:</strong> a visitor-facing chat, form helper or support widget where a failed call looks like a broken product, and where a slightly different answer is acceptable.</li><li><strong>Probably not worth it:</strong> a nightly batch job that can simply retry later, an internal tool with five users, or a feature where exact wording matters and a different model would change the result.</li><li><strong>Not enough alone:</strong> if the real problem is that you send too many requests, fix batching, caching or your own rate limiting first. A fallback hides a quota problem; it does not solve it.</li></ul>
+<p>My rule: if a failed answer loses a lead or a customer, add the fallback. If it only delays a report, retry and stop there.</p>
 <h2 class="scroll-mt-28" id="why-a-gemini-api-fallback-is-different-from-a-retry">Why a Gemini API fallback is different from a retry</h2>
-<p>A retry sends the request to Gemini again. A fallback sends it to another provider. Those actions solves different problems, and treating them as the same thing can make an outage worse.</p>
-<p>Google documents <code>429 RESOURCE_EXHAUSTED</code> for rate limits and recommends exponential backoff for retryable errors such as 429, 408, and 5xx responses. A short retry can help when capacity is temporarily unavailable. It does not help when a project has exhausted its daily allowance, billing is blocked, the selected model is unavailable to that project, or the request keeps exceeding the provider timeout.</p>
-<p>A user-facing chatbot also has a latency budget. Four long retries may eventually succeed, but a visitor will experience the assistant as broken. I prefer a small, explicit timeout and a limited retry policy, followed by a second provider when the error is genuinely recoverable.</p>
+<p>A retry sends the same request to Gemini again. A fallback sends it to another provider. They solve different problems, and mixing them up can make an outage worse.</p>
+<p>Google lists <code>429 RESOURCE_EXHAUSTED</code> for rate limits and <code>503 UNAVAILABLE</code> as a transient error. For both it recommends retrying with exponential backoff and jitter, with a maximum number of retries. It also says the official SDKs retry automatically, so check your SDK before stacking your own retries on top. I keep mine to one.</p>
+<p>A retry helps when capacity is briefly short. It does not help when the daily allowance is gone, billing is blocked, or the request keeps exceeding your timeout. Groq documents the same shape: a 429 means you exceeded a limit, and the <code>retry-after</code> header appears only on a 429.</p>
+<p>A chatbot also has a latency budget. So I use a short timeout, one quick retry for 429 and 503, then the second provider.</p>
 <h3>Classify the status before switching providers</h3>
-<ul><li><strong>429:</strong> retry briefly when the response indicates a temporary limit, then fall back if the user cannot wait.</li><li><strong>408, 500, 502, 503, or 504:</strong> treat as temporary network or upstream failures. A bounded retry or fallback is reasonable.</li><li><strong>400:</strong> fix the payload, model parameters, or conversation format. Sending the same invalid request to another provider may hide a bug.</li><li><strong>401 or 403:</strong> investigate credentials, project access, billing, or policy restrictions. Do not rotate through providers indefinitely.</li><li><strong>Safety refusal:</strong> preserve the refusal. A fallback must never be used to bypass a provider safety decision.</li></ul>
-<p>The exact policy depend on the product. A background summary can wait and retry. A support widget needs a quick answer or an honest temporary error. The routing layer should know that difference.</p>
+<table>
+<caption>What to do with each failure type before calling the second provider</caption>
+<thead><tr><th scope="col">Failure</th><th scope="col">Retry same provider once?</th><th scope="col">Fall back to Groq?</th></tr></thead>
+<tbody>
+<tr><th scope="row">429 rate limit</th><td>Yes, if the wait fits your budget</td><td>Yes</td></tr>
+<tr><th scope="row">503 unavailable</th><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">500, 502, 504, 408</th><td>No</td><td>Yes</td></tr>
+<tr><th scope="row">Timeout (your own)</th><td>No, it spends the budget</td><td>Yes</td></tr>
+<tr><th scope="row">400 bad request</th><td>No</td><td>No, fix the payload</td></tr>
+<tr><th scope="row">401 or 403</th><td>No</td><td>No, check key, billing and access</td></tr>
+<tr><th scope="row">Safety refusal</th><td>No</td><td>No, keep the refusal</td></tr>
+</tbody>
+</table>
 <figure><img src="images/gemini-api-429-error-groq-fallback-nodejs-logs.jpg" width="1200" height="675" loading="lazy" decoding="async" alt="Developer reviewing Gemini API 429 error logs before Groq fallback in Node.js"><figcaption>Gemini API 429 logs should identify the provider and safe error code without recording API keys or private prompts.</figcaption></figure>
-<h2 class="scroll-mt-28" id="build-one-provider-contract-in-node-js">Build one provider contract in Node.js</h2>
-<p>The frontend should not contain Gemini-specific or Groq-specific logic inside it. It should send one request to a server endpoint and receive one normalized answer. The server owns provider order, authentication, timeouts, error mapping, and observability. Those same timeout and failure rules belong on every endpoint, which I cover in <a href="/blog/scalable-nodejs-apis-modern-saas-2026.html">building scalable Node.js APIs for SaaS</a>.</p>
-<p>I use a small provider contract with the same inputs for both services: a system prompt, the current question, recent conversation history, environment variables, and a fetch implementation. Each adapter translates those shared inputs into the provider's request format and returns plain answer text.</p>
-<pre><code>async function generateAnswer({ systemPrompt, question, history, env, fetchImpl }) {
-  const order = env.AI_PRIMARY_PROVIDER === &quot;groq&quot;
-    ? [&quot;groq&quot;, &quot;gemini&quot;]
-    : [&quot;gemini&quot;, &quot;groq&quot;];
+<h2 class="scroll-mt-28" id="prerequisites-and-setup">Prerequisites and setup</h2>
+<ol><li>Node.js 20 or newer. I used 22.15.</li><li>A Gemini API key from Google AI Studio and a Groq API key from the Groq console. Keep both out of your repository.</li><li>Install the Gemini SDK: <code>npm install @google/genai</code>. Add <code>"type": "module"</code> to <code>package.json</code> so the imports below work.</li><li>Set <code>GEMINI_API_KEY</code> and <code>GROQ_API_KEY</code> in your environment. Google's SDK reads <code>GEMINI_API_KEY</code> by default.</li></ol>
+<p>I call Groq with plain <code>fetch</code>, so it needs no extra package. Groq's API is OpenAI-compatible, with the base URL <code>https://api.groq.com/openai/v1</code>. Its docs show <code>llama-3.3-70b-versatile</code> in the quickstart, and model names change, so check the <a href="https://console.groq.com/docs/models" target="_blank" rel="noopener noreferrer">Groq models page</a> and the <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener noreferrer">Gemini models page</a> before you copy mine.</p>
+<h2 class="scroll-mt-28" id="build-one-provider-contract-in-node-js">Build the router in Node.js</h2>
+<p>The frontend should not know about Gemini or Groq. It sends one request to a server endpoint and gets one normalized answer. The server owns provider order, keys, timeouts and logging. The same timeout rules belong on every endpoint, which I cover in <a href="/blog/scalable-nodejs-apis-modern-saas-2026.html">building scalable Node.js APIs for SaaS</a>.</p>
+<h3>Step 1: write one adapter per provider</h3>
+<p>Each adapter takes the same input, a system prompt and a question, and returns plain text. Errors carry a numeric <code>status</code>. The Gemini SDK's <code>ApiError</code> already has one; for Groq I set it myself.</p>
+<pre><code>// ai-router.js (adapters)
+import { GoogleGenAI } from &quot;@google/genai&quot;;
 
-  const enabled = order.filter((provider) =&gt;
-    provider === &quot;gemini&quot; ? env.GEMINI_API_KEY : env.GROQ_API_KEY
-  );
+export function geminiProvider(apiKey, model = &quot;gemini-3.8-flash&quot;) {
+  const ai = new GoogleGenAI({ apiKey });
+  return {
+    name: &quot;gemini&quot;,
+    timeoutMs: 6000,
+    async call({ systemPrompt, question }, signal) {
+      const response = await ai.models.generateContent({
+        model,
+        contents: question,
+        config: { systemInstruction: systemPrompt, maxOutputTokens: 600, abortSignal: signal },
+      });
+      return response.text;
+    },
+  };
+}
 
-  let lastError;
-  for (const provider of enabled) {
-    try {
-      const answer = provider === &quot;gemini&quot;
-        ? await callGemini({ systemPrompt, question, history, env, fetchImpl })
-        : await callGroq({ systemPrompt, question, history, env, fetchImpl });
-      return { answer, provider };
-    } catch (error) {
-      lastError = normalizeProviderError(provider, error);
-      logSafeFailure(lastError.provider, lastError.code);
+export function groqProvider(apiKey, model = &quot;llama-3.3-70b-versatile&quot;) {
+  return {
+    name: &quot;groq&quot;,
+    timeoutMs: 6000,
+    async call({ systemPrompt, question }, signal) {
+      const res = await fetch(&quot;https://api.groq.com/openai/v1/chat/completions&quot;, {
+        method: &quot;POST&quot;,
+        headers: { Authorization: `Bearer ${apiKey}`, &quot;Content-Type&quot;: &quot;application/json&quot; },
+        body: JSON.stringify({
+          model,
+          max_tokens: 600,
+          messages: [
+            { role: &quot;system&quot;, content: systemPrompt },
+            { role: &quot;user&quot;, content: question },
+          ],
+        }),
+        signal,
+      });
+      if (!res.ok) throw Object.assign(new Error(`groq ${res.status}`), { status: res.status });
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content;
+    },
+  };
+}</code></pre>
+<p>Keep provider differences inside these two functions. Gemini returns <code>response.text</code>; Groq returns <code>choices[0].message.content</code>. The rest of your app should only ever see a non-empty string or an error.</p>
+<h3>Step 2: write the router</h3>
+<p>The router loops over the providers in order. It gives each call a timeout, retries a 429 or 503 once, falls back on recoverable errors, and stops on errors a second provider cannot fix.</p>
+<pre><code>// ai-router.js (router)
+const RECOVERABLE = new Set([408, 429, 500, 502, 503, 504]);
+const RETRY_SAME_PROVIDER = new Set([429, 503]);
+
+export function isRecoverable(error) {
+  return error.code === &quot;TIMEOUT&quot; || error.code === &quot;EMPTY&quot; || RECOVERABLE.has(error.status);
+}
+
+async function withTimeout(run, ms) {
+  const controller = new AbortController();
+  let timer;
+  const timeout = new Promise((_, reject) =&gt; {
+    timer = setTimeout(() =&gt; {
+      reject(Object.assign(new Error(&quot;timeout&quot;), { code: &quot;TIMEOUT&quot; }));
+      controller.abort();
+    }, ms);
+  });
+  try {
+    return await Promise.race([run(controller.signal), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function generateAnswer(providers, request, options = {}) {
+  const { budgetMs = 12000, retries = 1, log = console.log,
+    sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms)) } = options;
+  const startedAt = Date.now();
+  let lastError = new Error(&quot;No provider configured&quot;);
+
+  for (const provider of providers) {
+    for (let attempt = 0; attempt &lt;= retries; attempt++) {
+      const remaining = budgetMs - (Date.now() - startedAt);
+      if (remaining &lt;= 0) throw lastError;
+      const began = Date.now();
+      try {
+        const answer = await withTimeout(
+          (signal) =&gt; provider.call(request, signal),
+          Math.min(provider.timeoutMs ?? 6000, remaining)
+        );
+        if (!answer || !answer.trim()) throw Object.assign(new Error(&quot;empty&quot;), { code: &quot;EMPTY&quot; });
+        log({ provider: provider.name, outcome: &quot;ok&quot;, attempt, ms: Date.now() - began });
+        return { answer, provider: provider.name };
+      } catch (error) {
+        lastError = error;
+        log({ provider: provider.name, outcome: &quot;error&quot;, attempt,
+          status: error.status ?? null, code: error.code ?? null, ms: Date.now() - began });
+        if (!isRecoverable(error)) throw error;
+        if (RETRY_SAME_PROVIDER.has(error.status) &amp;&amp; attempt &lt; retries) {
+          await sleep(300 * 2 ** attempt + Math.random() * 100);
+          continue;
+        }
+        break;
+      }
     }
   }
-
   throw lastError;
 }</code></pre>
-<p>This loop is intentionally boring. Reliability code should be easy to read during an incident. Adding a third provider later should mean adding one adapter and one configuration entry, not rewriting the chatbot.</p>
-<h3>Keep provider differences inside the adapters</h3>
-<p>Gemini and Groq do not use identical request bodies. Gemini represents conversation content as user and model roles with parts. Groq exposes an OpenAI-compatible chat-completions shape. Their token controls, model names, error bodies, and response structures also differ.</p>
-<p>The adapter should absorb those differences. The rest of the application should not depend on <code>candidates[0].content.parts</code> or <code>choices[0].message.content</code>. It should receive a validated non-empty string or a normalized error.</p>
-<p>That boundary also protects future migrations. A provider can change a model name or SDK without forcing a change to the browser, prompt builder, or knowledge-selection code.</p>
-<h2 class="scroll-mt-28" id="preserve-behaviour-when-the-provider-changes">Preserve behaviour when the provider changes</h2>
-<p>Successful failover is not only an HTTP 200 response. The fallback answer must still follow the product rules.</p>
-<p>For Ask Mustafa, both providers receive the same verified portfolio context, system instructions, user question, and recent history. The prompt blocks fabricated prices, availability, client results, and unsupported experience. Scope Doctor mode has a different structured prompt, but it follows the same provider route.</p>
-<p>I keep temperature and output limits conservative, validate the returned text, and apply a final server-side length cap. The fallback should not suddenly produce a long essay when the primary normally returns a short answer.</p>
-<p>There is still some model differences. Wording, refusal behaviour, and formatting can change. For important workflows, build a small evaluation set and run it against every enabled provider. A fallback that returns technically valid but misleading output is not reliable.</p>
+<p>The <code>budgetMs</code> value is the total time the visitor will wait across both providers. A six second timeout on each provider with no total cap can mean twelve seconds of spinner. Pick the budget first, then the per-call timeouts.</p>
+<h3>Step 3: wire it into your function</h3>
+<p>Build the provider list from whichever keys exist, then call the router. Missing keys simply remove that provider from the list.</p>
+<pre><code>const providers = [
+  process.env.GEMINI_API_KEY &amp;&amp; geminiProvider(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL),
+  process.env.GROQ_API_KEY &amp;&amp; groqProvider(process.env.GROQ_API_KEY, process.env.GROQ_MODEL),
+].filter(Boolean);
+
+const { answer, provider } = await generateAnswer(providers, { systemPrompt, question });
+// return { answer, provider } as JSON</code></pre>
+<p>Putting Groq first is then a one line change to the array order. In my own assistant I use an <code>AI_PRIMARY_PROVIDER</code> variable for that, so I can switch without a code change.</p>
+<h2 class="scroll-mt-28" id="preserve-behaviour-when-the-provider-changes">Keep the product rules the same on both models</h2>
+<p>A successful failover is not only an HTTP 200. The backup answer must still follow your product rules.</p>
+<p>For Ask Mustafa, both providers get the same verified portfolio context, system instructions, question and recent history. The prompt blocks invented prices, availability, client results and unsupported experience. I keep temperature and output limits conservative and apply a final length cap on the server, so the backup does not suddenly write an essay when the primary writes three lines.</p>
+<p>Some differences will remain: wording, refusals and formatting. For important workflows, build a small set of test questions and run it against every enabled provider. A fallback that returns valid but misleading text is not reliable.</p>
 <figure><img src="images/gemini-groq-multi-provider-ai-fallback-monitoring-nodejs.jpg" width="1200" height="675" loading="lazy" decoding="async" alt="Monitoring Gemini and Groq multi-provider AI fallback health in a Node.js application"><figcaption>Gemini and Groq provider health, latency and fallback frequency should be visible before users report a problem.</figcaption></figure>
-<h2 class="scroll-mt-28" id="secure-gemini-and-groq-keys-in-netlify-functions">Secure Gemini and Groq keys in Netlify Functions</h2>
-<p>API keys belong in the server runtime, never in browser JavaScript, HTML, a public repository, or a generated static bundle. Netlify documents that a variable must include the Functions scope before a serverless function can read it at runtime.</p>
-<p>I configure <code>GEMINI_API_KEY</code> and <code>GROQ_API_KEY</code> as secrets for the required deployment contexts. The provider module reads them through <code>process.env</code>. The frontend only calls <code>/.netlify/functions/ask-mustafa</code>; it never sees either key.</p>
-<p>Environment configuration needs a deployment check. A variable can exist in dashboard but be missing from the active production function because its scope or deployment context is wrong. After changing secrets, deploy the function and make one controlled production request. Verify the returned provider and inspect the function log without printing the secret.</p>
-<h3>Log codes, not confidential data</h3>
-<p>A useful log entry can contain the provider name, normalized error code, request identifier, duration, and whether fallback succeeded. It does not need the API key, authorization header, full system prompt, visitor message, or raw customer documents.</p>
-<p>For example, <code>gemini GEMINI_UPSTREAM_429</code> is enough to start a quota investigation. A separate metric can count fallback activations and latency. If Groq begins answering a large share of traffic, that is an operational signal even when visitors still receive successful responses.</p>
-<h2 class="scroll-mt-28" id="test-the-fallback-without-causing-an-outage">Test the fallback without causing an outage</h2>
-<p>Provider routing is easy to claim and easy to leave untested. I pass <code>fetchImpl</code> into the adapters so automated tests can supply deterministic responses without calling either real API.</p>
-<p>The essential test returns a mocked 429 from Gemini and a valid Groq response. The assertion checks the answer and confirms that the reported provider is Groq. A second test removes the Gemini key entirely and confirms Groq-only mode. Another test confirms Gemini remains first when both keys are available.</p>
-<pre><code>mockFetch
-  .replyOnce(429, {
-    error: { message: &quot;Resource exhausted&quot; }
-  })
-  .replyOnce(200, {
-    choices: [{ message: { content: &quot;Fallback answer&quot; } }]
-  });
+<h2 class="scroll-mt-28" id="secure-gemini-and-groq-keys-in-netlify-functions">Secure the keys and log the right things</h2>
+<p>API keys belong in the server runtime, never in browser JavaScript, HTML or a public repository. Netlify documents that a variable needs the Functions scope before a function can read it at runtime. I set <code>GEMINI_API_KEY</code> and <code>GROQ_API_KEY</code> as secrets and read them through <code>process.env</code>. The frontend only calls the function URL.</p>
+<p>A variable can exist in the dashboard but be missing from the live function because the scope or deploy context is wrong. After changing secrets, redeploy, make one controlled production request, and check which provider answered.</p>
+<h3>What to log</h3>
+<p>The router above already logs the useful fields. For each attempt I want:</p>
+<ul><li>provider name, attempt number and outcome</li><li>numeric status or a short code such as <code>TIMEOUT</code></li><li>duration in milliseconds, and a request id</li><li>whether the final answer came from the primary or the fallback</li><li>for Groq, the rate-limit headers when present: <code>retry-after</code> on a 429, and <code>x-ratelimit-remaining-requests</code> and <code>x-ratelimit-remaining-tokens</code>. Groq documents the first as a per-day request count and the second as a per-minute token count</li></ul>
+<p>Never log the API key, the authorization header, the full system prompt or the visitor message. Counting fallback activations gives you a health metric, and alerting on a sustained shift beats alerting on every isolated error.</p>
+<h2 class="scroll-mt-28" id="test-the-fallback-without-causing-an-outage">Test that the fallback actually fires</h2>
+<p>Fallback code is easy to write and easy to leave untested. The router takes its providers as arguments, so tests can pass fake ones and never touch a real API. Save this as <code>ai-router.test.js</code> and run <code>node --test</code>.</p>
+<pre><code>import test from &quot;node:test&quot;;
+import assert from &quot;node:assert/strict&quot;;
+import { generateAnswer } from &quot;./ai-router.js&quot;;
 
-const result = await generateAnswer(testRequest);
+const request = { systemPrompt: &quot;Be brief.&quot;, question: &quot;Hi&quot; };
+const options = { sleep: async () =&gt; {}, log: () =&gt; {} };
 
-assert.equal(result.provider, &quot;groq&quot;);
-assert.equal(result.answer, &quot;Fallback answer&quot;);</code></pre>
-<p>Also test timeouts, empty responses, malformed JSON, both providers failing, and no providers configured. Confirm that a failure returns a controlled 502 or 503 response rather than a stack trace. Rate limiting on your own endpoint should remain separate from upstream provider limits.</p>
-<p>After local tests pass, make one production request and confirm the primary provider. Do not repeatedly force failures against a live API just to demonstrate fallback. Mocked failure tests are safer and more repeatable.</p>
-<h2 class="scroll-mt-28" id="operational-risks-a-fallback-does-not-solve">Operational risks a fallback does not solve</h2>
-<p>A second provider improves continuity, but it is not zero downtime. Both provider can fail, the serverless function can time out, DNS can break, and a shared application bug can make both payloads invalid.</p>
-<ul><li><strong>Latency stacking:</strong> a nine-second primary timeout followed by a nine-second fallback is too slow. Set a total user-facing budget.</li><li><strong>Cost drift:</strong> fallback traffic may use a different pricing model. Track provider usage separately.</li><li><strong>Output drift:</strong> compare safety, structure, language quality, and factual behaviour across providers.</li><li><strong>Capacity correlation:</strong> two providers can depend on overlapping infrastructure or experience demand spikes at the same time.</li><li><strong>Hidden failures:</strong> silent fallback can make the system look healthy while the primary stays broken for days.</li></ul>
-<p>Use alerts for sustained fallback rate, not every isolated error. A single transient 503 may be noise. A twenty-minute shift from Gemini to Groq deserves investigation.</p>
+const failing = (name, status) =&gt; ({
+  name,
+  call: async () =&gt; { throw Object.assign(new Error(`${name} ${status}`), { status }); },
+});
+const working = (name, text = &quot;ok&quot;) =&gt; ({ name, call: async () =&gt; text });
+const hanging = (name) =&gt; ({
+  name,
+  timeoutMs: 50,
+  call: (_req, signal) =&gt; new Promise((_, reject) =&gt;
+    signal.addEventListener(&quot;abort&quot;, () =&gt; reject(signal.reason))),
+});
+
+test(&quot;429 on Gemini falls back to Groq&quot;, async () =&gt; {
+  const result = await generateAnswer([failing(&quot;gemini&quot;, 429), working(&quot;groq&quot;)], request, options);
+  assert.equal(result.provider, &quot;groq&quot;);
+});
+
+test(&quot;503 is retried once on the same provider before fallback&quot;, async () =&gt; {
+  let calls = 0;
+  const flaky = { name: &quot;gemini&quot;, call: async () =&gt; {
+    calls += 1;
+    if (calls === 1) throw Object.assign(new Error(&quot;503&quot;), { status: 503 });
+    return &quot;recovered&quot;;
+  } };
+  const result = await generateAnswer([flaky, working(&quot;groq&quot;)], request, options);
+  assert.equal(result.provider, &quot;gemini&quot;);
+  assert.equal(calls, 2);
+});
+
+test(&quot;a timeout falls back without retrying&quot;, async () =&gt; {
+  const result = await generateAnswer([hanging(&quot;gemini&quot;), working(&quot;groq&quot;)], request, options);
+  assert.equal(result.provider, &quot;groq&quot;);
+});
+
+test(&quot;400 is not sent to the second provider&quot;, async () =&gt; {
+  await assert.rejects(
+    generateAnswer([failing(&quot;gemini&quot;, 400), working(&quot;groq&quot;)], request, options),
+    { status: 400 }
+  );
+});
+
+test(&quot;both providers failing throws the last error&quot;, async () =&gt; {
+  await assert.rejects(
+    generateAnswer([failing(&quot;gemini&quot;, 429), failing(&quot;groq&quot;, 503)], request, options),
+    { status: 503 }
+  );
+});</code></pre>
+<p>These five tests cover a 429, a 503 and a timeout. They also check the two cases that must not fall back or must not hide a failure: a 400, and both providers down. In my run all five passed, and the timeout test finished fast because I gave the fake a 50 millisecond timeout.</p>
+<h3>Simulate a failure on a preview deploy</h3>
+<p>Unit tests prove the logic. To prove the wiring, wrap the real Gemini provider so it throws a chosen status, and enable it only on a preview deploy with an environment flag.</p>
+<pre><code>function simulateFailure(provider, status) {
+  return {
+    ...provider,
+    call: async () =&gt; { throw Object.assign(new Error(`simulated ${status}`), { status }); },
+  };
+}</code></pre>
+<p>Set the flag, send one request, and confirm the response says <code>groq</code>. Then unset it. Do not hammer a live API with forced failures; one request is enough.</p>
+<p>Also test empty responses, malformed JSON, no providers configured, and a controlled 502 or 503 from your own endpoint when everything fails, never a stack trace. Rate limiting on your own endpoint is separate from upstream limits.</p>
+<h2 class="scroll-mt-28" id="pre-launch-checklist">Pre-launch checklist</h2>
+<ul><li>Both keys are set with the Functions scope, and a redeploy happened after the change.</li><li>The model names come from the current official model pages, not from a tutorial.</li><li>A total time budget exists, and the per-call timeouts fit inside it.</li><li>Only 429 and 503 get a retry, and only one.</li><li>400, 401, 403 and safety refusals do not trigger a fallback.</li><li>The five tests pass, and one preview request with a simulated failure returned <code>groq</code>.</li><li>Logs contain provider, status, duration and fallback flag, and no keys or visitor text.</li><li>The same system prompt and length cap apply to both providers.</li><li>You can see the fallback rate somewhere, with an alert on a sustained shift.</li><li>You know what the backup costs per request. The <a href="/blog/openai-claude-gemini-api-pricing.html">OpenAI, Claude and Gemini API pricing comparison</a> and the free <a href="/tools/ai-api-cost-calculator.html">AI API cost calculator</a> help with that estimate.</li></ul>
+<h2 class="scroll-mt-28" id="operational-risks-a-fallback-does-not-solve">Risks a fallback does not solve</h2>
+<p>A second provider improves continuity, but it is not zero downtime. Both providers can fail, the function can time out, DNS can break, and a shared bug can make both payloads invalid.</p>
+<ul><li><strong>Latency stacking:</strong> two long timeouts back to back are too slow. Set a total budget.</li><li><strong>Cost drift:</strong> fallback traffic may be priced differently, so track usage per provider.</li><li><strong>Output drift:</strong> compare safety, structure, language quality and facts across providers.</li><li><strong>Correlated capacity:</strong> two providers can hit demand spikes at the same time.</li><li><strong>Hidden failures:</strong> silent fallback can make a broken primary look healthy for days.</li></ul>
 <h2 class="scroll-mt-28" id="practical-takeaway">Practical takeaway</h2>
-<p>A reliable Gemini API fallback starts with a narrow provider interface, explicit error classification, short timeouts, safe logs, and automated failure tests. Retry temporary Gemini errors briefly, move to Groq when the user-facing request cannot wait, and preserve the same product rules across both models.</p>
-<p>Keep keys in Netlify Functions, return the provider in internal verification data, and monitor how often fallback activates. Most importantly, test Gemini 429 to Groq success before production rather than assuming the loop works.</p>
-<p>Use the official <a href="https://ai.google.dev/gemini-api/docs/troubleshooting" target="_blank" rel="noopener noreferrer">Gemini troubleshooting guide</a>, <a href="https://ai.google.dev/gemini-api/docs/rate-limits" target="_blank" rel="noopener noreferrer">Gemini rate-limit documentation</a>, <a href="https://console.groq.com/docs/rate-limits" target="_blank" rel="noopener noreferrer">Groq rate-limit documentation</a>, <a href="https://console.groq.com/docs/errors" target="_blank" rel="noopener noreferrer">Groq error reference</a>, and <a href="https://docs.netlify.com/build/functions/environment-variables/" target="_blank" rel="noopener noreferrer">Netlify Functions environment-variable guide</a> for current implementation details.</p>
+<p>A reliable Gemini API fallback needs a narrow provider interface, explicit error classification, short timeouts under a total budget, safe logs and automated failure tests. Retry a 429 or 503 once, move to Groq when the visitor cannot wait, and keep the same product rules on both models. Most of all, test Gemini 429 to Groq success before launch instead of assuming the loop works.</p>
+<p>Use the official <a href="https://ai.google.dev/gemini-api/docs/troubleshooting" target="_blank" rel="noopener noreferrer">Gemini troubleshooting guide</a>, <a href="https://ai.google.dev/gemini-api/docs/rate-limits" target="_blank" rel="noopener noreferrer">Gemini rate-limit documentation</a>, <a href="https://console.groq.com/docs/rate-limits" target="_blank" rel="noopener noreferrer">Groq rate-limit documentation</a>, <a href="https://console.groq.com/docs/errors" target="_blank" rel="noopener noreferrer">Groq error reference</a>, and <a href="https://docs.netlify.com/build/functions/environment-variables/" target="_blank" rel="noopener noreferrer">Netlify Functions environment-variable guide</a> for current details.</p>
 <p>If you need a production AI assistant with secure provider routing, tested fallbacks and honest failure handling, <a href="/#contact">contact me to discuss the architecture</a>.</p>
                         <!-- ARTICLE_CONTENT_END -->
                     </div>

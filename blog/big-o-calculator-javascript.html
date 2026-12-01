@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="Muhammad Mustafa">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-11-12T01:05:25.701Z">
-    <meta property="article:modified_time" content="2026-11-12T01:05:25.701Z">
+    <meta property="article:modified_time" content="2026-12-01T00:00:00+05:00">
     <meta property="article:author" content="Muhammad Mustafa">
     <meta property="article:section" content="Web Engineering">
     <meta property="article:tag" content="Big O Notation">
@@ -85,7 +85,7 @@
           "description": "Learn Big O notation in JavaScript with real code: read time and space complexity from loops, array and string methods, and see where a calculator helps.",
           "image": "https://aisaaswithmustafa.com/blog/images/big-o-calculator-javascript-time-complexity-hero.jpg",
           "datePublished": "2026-11-12T01:05:25.701Z",
-          "dateModified": "2026-11-12T01:05:25.701Z",
+          "dateModified": "2026-12-01T00:00:00+05:00",
           "articleSection": "Web Engineering",
           "keywords": ["Big O Notation","JavaScript","Time Complexity","Space Complexity","Complexity Coach"],
           "author": { "@id": "https://aisaaswithmustafa.com/#person" },
@@ -112,7 +112,7 @@
                             <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
                             <div>
                                 <strong>Muhammad Mustafa</strong>
-                                <span>Published <time datetime="2026-11-12T01:05:25.701Z">November 12, 2026</time> <i aria-hidden="true"></i> 9 min read</span>
+                                <span>Published <time datetime="2026-11-12T01:05:25.701Z">November 12, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-12-01T00:00:00+05:00">December 1, 2026</time> <i aria-hidden="true"></i> 10 min read</span>
                             </div>
                         </div>
                         <div class="article-topics" aria-label="Article topics">
@@ -142,6 +142,8 @@
                     <li><a href="#how-to-read-big-o-from-javascript-code">How to read Big O from JavaScript code</a></li>
                     <li><a href="#hidden-costs-in-javascript-array-and-string-methods">Hidden costs in JavaScript array and string methods</a></li>
                     <li><a href="#time-and-space-complexity-including-the-output">Time and space complexity, including the output</a></li>
+                    <li><a href="#can-a-function-return-its-own-big-o">Can a function return its own Big O?</a></li>
+                    <li><a href="#three-worked-examples-before-and-after">Three worked examples, before and after</a></li>
                     <li><a href="#how-i-built-complexity-coach-and-where-it-refuses-to-guess">How I built Complexity Coach, and where it refuses to guess</a></li>
                     <li><a href="#practical-takeaway">Practical takeaway</a></li>
                 </ol>
@@ -157,7 +159,7 @@
                     <div class="article-prose prose prose-invert max-w-none">
                         <!-- ARTICLE_CONTENT_START -->
                         <p>Big O notation in JavaScript is easy to learn from a cheat sheet and harder to apply to real code. I built <a href="/tools/complexity-coach/">Complexity Coach</a>, a free Big O calculator that reads your code and estimates its time and space complexity, because most answers I found online were either a bare "O(n)" with no reason or a confident guess.</p>
-<p>In this guide I explain how Big O notation maps to real JavaScript, which built-in methods hide extra cost, how time and space complexity differ, and where a static calculator, including mine, should refuse to guess.</p>
+<p>In this guide I explain how Big O notation maps to real JavaScript, which built-in methods hide extra cost, whether a function can return its own Big O, and where a static calculator, including mine, should refuse to guess. If you only want a quick answer, jump to the <a href="#quick-answer-table">operation table</a>.</p>
 <h2 class="scroll-mt-28" id="big-o-notation-in-plain-words">Big O notation in plain words</h2>
 <p>Big O describes how the work grows when the input grows. It ignores the exact number of milliseconds, because that depends on the machine. It only asks: if the input doubles, what happens to the work?</p>
 <ul>
@@ -167,9 +169,8 @@
 <li><strong>O(n log n):</strong> typical for good sorting.</li>
 <li><strong>O(n²):</strong> every item compared with every other item, usually two nested loops.</li>
 </ul>
-<p>Two rules do most of the work. Drop constants, so O(2n) is just O(n). Keep the biggest term, so O(n² + n) becomes O(n²). The second rule has a catch I will come back to, because it only applies when the terms use the same input.</p>
+<p>Two rules do most of the work. Drop constants, so O(2n) is just O(n). Keep the biggest term, so O(n² + n) becomes O(n²), but only when both terms use the same input.</p>
 <h2 class="scroll-mt-28" id="how-to-read-big-o-from-javascript-code">How to read Big O from JavaScript code</h2>
-<p>You do not need maths to estimate Big O for most interview or product code. You need to count how many times each line can run.</p>
 <h3>Loops multiply, separate blocks add</h3>
 <p>One loop over <code>n</code> items is O(n). A loop inside another loop multiplies: O(n × n), or O(n²). Two loops one after the other add: O(n + n), which is still O(n).</p>
 <pre><code>function hasDuplicate(nums) {
@@ -182,12 +183,12 @@
 }
 // Time: O(n²)  Extra space: O(1)</code></pre>
 <h3>Different inputs get different letters</h3>
-<p>This is the most common mistake I see. If the outer loop runs over <code>comments</code> and the inner loop runs over <code>bannedWords</code>, the answer is O(m × n), not O(n²). Writing n² hides the fact that a long banned-word list hurts just as much as a long comment list.</p>
-<p>The same applies to adding terms. O(m × L + n) cannot be simplified to O(m × L), because n is a different input. "Keep the biggest term" only works when the bigger term contains all the same sizes.</p>
+<p>This is the most common mistake I see. If the outer loop runs over <code>comments</code> and the inner loop over <code>bannedWords</code>, the answer is O(m × n), not O(n²).</p>
+<p>The same applies to adding terms. O(m × L + n) cannot be simplified to O(m × L), because n is a different input.</p>
 <h3>Halving means logarithmic</h3>
-<p>When each step cuts the remaining range in half, like binary search with a <code>mid</code> index, the loop runs about log₂ n times. For a million items, that is around 20 steps.</p>
+<p>When each step halves the remaining range, like binary search, the loop runs about log₂ n times. For a million items, that is around 20 steps.</p>
 <h3>Recursion needs a recurrence, not a glance</h3>
-<p>Recursive code is where quick estimates go wrong. Count how many calls each call makes and how deep the calls go. The naive Fibonacci function below calls itself twice per step, so the number of calls roughly doubles at each level:</p>
+<p>Recursive code is where quick estimates go wrong. Count how many calls each call makes and how deep they go. Naive Fibonacci calls itself twice per step:</p>
 <pre><code>function fib(n) {
   if (n &lt; 2) return n;
   return fib(n - 1) + fib(n - 2); // two calls per call: about O(2^n)
@@ -200,29 +201,23 @@ function fibMemo(n, memo = new Map()) {
   memo.set(n, value); // each n is computed once: O(n) time, O(n) space
   return value;
 }</code></pre>
-<p>The memoised version does the same maths but stores each answer, so every value of n is computed once. The call stack still grows to depth n, which is why its space is O(n), not O(1).</p>
+<p>The memoised version computes each n once. The call stack still grows to depth n, so its space is O(n).</p>
 <figure><img src="images/big-o-notation-nested-loops-notebook-sketch.jpg" alt="Notebook sketch of nested loop blocks drawn to estimate Big O notation" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Counting how often each line runs is usually enough: nested loops multiply, separate blocks add.</figcaption></figure>
 <h2 class="scroll-mt-28" id="hidden-costs-in-javascript-array-and-string-methods">Hidden costs in JavaScript array and string methods</h2>
 <p>Many JavaScript methods look like one cheap line but contain a loop. A single <code>includes</code> inside a loop is often what turns O(n) code into O(n²).</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Extra space</th><th>Note</th></tr></thead><tbody><tr><td><code>arr[i]</code>, <code>push</code>, <code>pop</code></td><td>O(1)</td><td>O(1)</td><td><code>push</code> is O(1) on average</td></tr><tr><td><code>includes</code>, <code>indexOf</code>, <code>find</code>, <code>some</code></td><td>O(n)</td><td>O(1)</td><td>Linear scan of the array</td></tr><tr><td><code>map</code>, <code>filter</code></td><td>O(n)</td><td>O(n)</td><td>Build a new array</td></tr><tr><td><code>slice</code>, <code>concat</code>, <code>[...arr]</code></td><td>O(k)</td><td>O(k)</td><td>Copy k items</td></tr><tr><td><code>shift</code>, <code>unshift</code>, <code>splice</code></td><td>Usually O(n)</td><td>O(1)</td><td>Other items move position</td></tr><tr><td><code>sort</code></td><td>O(n log n)</td><td>Up to O(n)</td><td>V8 uses TimSort</td></tr><tr><td><code>Map</code> / <code>Set</code> get, has, set</td><td>O(1) on average</td><td>One entry each</td><td>Hash tables in practice</td></tr><tr><td><code>split</code>, <code>trim</code>, <code>toLowerCase</code>, <code>replace</code></td><td>O(L)</td><td>O(L)</td><td>L is the string length</td></tr></tbody></table>
-<p>Two of these deserve a source. V8, the engine in Chrome and Node.js, has used TimSort for <code>Array.prototype.sort</code> since <a href="https://v8.dev/blog/array-sort" target="_blank" rel="noopener noreferrer">version 7.0</a>, which gives O(n log n) in the worst case. For <code>Map</code> and <code>Set</code>, the <a href="https://tc39.es/ecma262/multipage/keyed-collections.html" target="_blank" rel="noopener noreferrer">ECMAScript specification</a> only requires access times that are sublinear on average. Engines use hash tables, so O(1) on average is the honest way to say it.</p>
-<p>The fix for a hidden scan is usually a Set:</p>
-<pre><code>// Slow: includes scans bannedWords for every word, O(w × b)
-const isClean = words.every((word) =&gt; !bannedWords.includes(word));
-
-// Fast: build the Set once in O(b), then each lookup is O(1) on average
-const banned = new Set(bannedWords);
-const isCleanFast = words.every((word) =&gt; !banned.has(word));</code></pre>
-<p>Two more patterns catch people in code reviews. The first is a queue built on <code>shift()</code>. In a breadth-first search, calling <code>queue.shift()</code> on every step usually moves all remaining items forward, so a loop that looks linear can become O(n²) on large inputs. Keeping a head index and reading <code>queue[head++]</code> avoids the move.</p>
-<p>The second is copying inside a loop. Writing <code>acc = [...acc, item]</code> inside <code>reduce</code> copies the whole array on every step, which is also O(n²) time and creates a lot of short-lived garbage. Pushing into one array keeps it at O(n). Neither pattern is wrong for small lists, but both are worth a comment when the list comes from users.</p>
-<p>Strings need their own letter. <code>comment.split(" ")</code> reads the whole comment, so its cost depends on the comment's length, not on how many comments there are. I use L for that.</p>
+<h3 id="quick-answer-table">Quick answer: common operations and their typical cost</h3>
+<p>If you searched for the Big O of an array index, the short answer is that reading <code>arr[i]</code> is O(1), while finding a value with <code>indexOf</code> is O(n). The table covers the operations I check most often in reviews.</p>
+<table><caption>Typical time complexity of common JavaScript operations, with caveats</caption><thead><tr><th scope="col">Operation</th><th scope="col">Typical time</th><th scope="col">Caveat</th></tr></thead><tbody><tr><th scope="row"><code>arr[i]</code>, <code>arr.length</code></th><td>O(1)</td><td>Reads a position. It does not search.</td></tr><tr><th scope="row"><code>push</code>, <code>pop</code></th><td>O(1) in practice</td><td>Adds or removes at the end.</td></tr><tr><th scope="row"><code>includes</code>, <code>indexOf</code></th><td>O(n)</td><td>The specification loops from the start. A match found early stops early.</td></tr><tr><th scope="row"><code>find</code>, <code>some</code>, <code>every</code></th><td>O(n) callback calls</td><td>Total cost is n times the cost of your callback.</td></tr><tr><th scope="row"><code>map</code>, <code>filter</code>, <code>forEach</code></th><td>O(n) callback calls</td><td><code>map</code> and <code>filter</code> also build a new array, so O(n) extra space.</td></tr><tr><th scope="row"><code>slice</code>, <code>concat</code>, <code>[...arr]</code></th><td>O(k)</td><td>k is the number of items copied.</td></tr><tr><th scope="row"><code>shift</code>, <code>unshift</code>, <code>splice</code></th><td>O(n) in the worst case</td><td>Other items move position. Engines may optimise some cases, so do not rely on it.</td></tr><tr><th scope="row"><code>sort</code></th><td>O(n log n) in V8</td><td>The language does not guarantee it, and your compare function runs many times.</td></tr><tr><th scope="row"><code>Map</code> and <code>Set</code>: <code>get</code>, <code>has</code>, <code>set</code>, <code>add</code></th><td>O(1) on average in practice</td><td>The specification only requires better than O(n) on average.</td></tr><tr><th scope="row"><code>split</code>, <code>trim</code>, <code>toLowerCase</code>, <code>replace</code></th><td>O(L)</td><td>L is the string length.</td></tr></tbody></table>
+<p>Treat the table as a starting point, not a promise. For <code>sort</code>, MDN says the complexity "cannot be guaranteed as it depends on the implementation", and V8, the engine in Chrome and Node.js, has used TimSort since <a href="https://v8.dev/blog/array-sort" target="_blank" rel="noopener noreferrer">version 7.0</a>, which is O(n log n). For <code>Map</code> and <code>Set</code>, the <a href="https://tc39.es/ecma262/multipage/keyed-collections.html" target="_blank" rel="noopener noreferrer">ECMAScript specification</a> only requires access times that are sublinear on average. Engines use hash tables in practice, so O(1) on average is the honest way to say it. MDN adds that <code>Set.has</code> is, on average, faster than <code>includes</code> when the array length equals the set size.</p>
+<p>Two patterns catch people in code reviews: a queue built on <code>shift()</code>, and <code>acc = [...acc, item]</code> inside <code>reduce</code>, which copies the whole array on every step. Both are fine for small lists and worth fixing when the list comes from users.</p>
+<p>Strings need their own letter. <code>comment.split(" ")</code> costs by the comment's length, so I use L.</p>
 <h2 class="scroll-mt-28" id="time-and-space-complexity-including-the-output">Time and space complexity, including the output</h2>
-<p>Time complexity counts steps. Space complexity counts extra memory. Interview answers usually separate two kinds of space:</p>
+<p>Time complexity counts steps. Space complexity counts extra memory. Answers usually separate two kinds of space:</p>
 <ul>
 <li><strong>Auxiliary space:</strong> memory your algorithm needs while working, such as a Set of seen values or a temporary copy.</li>
 <li><strong>Space including output:</strong> auxiliary space plus the array you return.</li>
 </ul>
-<p>A function that fills and returns a result array of n items has O(n) total space, but its auxiliary space can still be O(1):</p>
+<p>A function that returns a new array of n items has O(n) total space, but its auxiliary space can still be O(1):</p>
 <pre><code>function doubled(nums) {
   const result = new Array(nums.length); // the output: counts only in total space
   for (let i = 0; i &lt; nums.length; i++) {
@@ -231,16 +226,120 @@ const isCleanFast = words.every((word) =&gt; !banned.has(word));</code></pre>
   return result;
 }
 // Time: O(n)  Auxiliary space: O(1)  Space including output: O(n)</code></pre>
-<p>Mixing these two up is why two people can look at the same code and give different answers that are both partly right. Complexity Coach shows both values side by side for this reason.</p>
+<p>Mixing these up is why two people can give different answers that are both partly right. Complexity Coach shows both values side by side.</p>
+<h2 class="scroll-mt-28" id="can-a-function-return-its-own-big-o">Can a function return its own Big O?</h2>
+<p>People often ask for a function that takes another function and returns its Big O runtime. The honest answer is: not exactly. Whether arbitrary code even finishes is undecidable in general (the halting problem), so no program can give the exact complexity of every function. You get an estimate instead.</p>
+<ul>
+<li><strong>Static estimate:</strong> read the code and reason about loops and known methods, without running it. It explains why the cost grows, but it cannot see your real data.</li>
+<li><strong>Measured estimate:</strong> run the function on growing inputs and watch how the time grows. It uses real behaviour, but it is noisy and only valid for the inputs you chose.</li>
+</ul>
+<p>Here is a small measurement helper. It times the function at doubling sizes and prints how much slower each step is. A ratio near 2 suggests linear growth, and near 4 suggests quadratic. A ratio near 1 suggests constant time, or a size too small to measure.</p>
+<pre><code>function growthRatios(fn, makeInput, sizes, runs = 5) {
+  fn(makeInput(sizes[0])); // warm-up, so JIT compilation is not counted
+  const medians = sizes.map((n) =&gt; {
+    const input = makeInput(n);
+    const times = [];
+    for (let r = 0; r &lt; runs; r++) {
+      const start = performance.now();
+      fn(input);
+      times.push(performance.now() - start);
+    }
+    times.sort((a, b) =&gt; a - b);
+    return times[Math.floor(runs / 2)]; // median ignores one-off spikes
+  });
+  return sizes.slice(1).map((n, i) =&gt; ({
+    n,
+    ratio: medians[i + 1] / medians[i],
+  }));
+}
+
+const makeNumbers = (n) =&gt; Array.from({ length: n }, (_, i) =&gt; i);
+console.log(growthRatios(uniqueSlow, makeNumbers, [1000, 2000, 4000, 8000]));</code></pre>
+<p>I ran this on Node 22.15 against the <code>uniqueSlow</code> function from the second example below. The time grew by roughly four times each time the input doubled, which fits O(n²). I am not quoting milliseconds, because they change on every machine and every run.</p>
+<p>The caveats are real. Browsers reduce timer resolution on purpose (MDN lists 100 microseconds in non-isolated contexts), and JIT warm-up and garbage collection add noise. Use sizes big enough that each run takes several milliseconds, and include the worst-case input shape, such as a list with no duplicates.</p>
+<h2 class="scroll-mt-28" id="three-worked-examples-before-and-after">Three worked examples, before and after</h2>
+<p>These are the three fixes I make most often. I checked each pair against thousands of random inputs in Node 22.15, and the fast version always agreed with the slow one.</p>
+<h3>1. Nested loop to Map lookup</h3>
+<p>Find two numbers that add up to a target. The nested loop checks every pair. The Map remembers what it has seen, so each number needs one lookup.</p>
+<pre><code>// Before: every pair is checked. Time O(n²), extra space O(1)
+function twoSumSlow(nums, target) {
+  for (let i = 0; i &lt; nums.length; i++) {
+    for (let j = i + 1; j &lt; nums.length; j++) {
+      if (nums[i] + nums[j] === target) return [i, j];
+    }
+  }
+  return null;
+}
+
+// After: one pass. Time O(n) on average, extra space O(n)
+function twoSumFast(nums, target) {
+  const seen = new Map(); // value -&gt; index
+  for (let i = 0; i &lt; nums.length; i++) {
+    const j = seen.get(target - nums[i]);
+    if (j !== undefined) return [j, i];
+    seen.set(nums[i], i);
+  }
+  return null;
+}</code></pre>
+<p>The trade-off is memory: you swap O(1) extra space for O(n). The Map is filled after the check, so a number never pairs with itself. Both find a pair whenever one exists, though they may return different valid pairs.</p>
+<h3>2. Repeated includes to Set</h3>
+<p>Remove duplicates and keep the first occurrence. <code>out.includes(x)</code> scans the output on every step, which is a hidden loop.</p>
+<pre><code>// Before: includes scans out each time. Time O(n²), extra space O(n)
+function uniqueSlow(items) {
+  const out = [];
+  for (const x of items) {
+    if (!out.includes(x)) out.push(x);
+  }
+  return out;
+}
+
+// After: Set lookup instead of a scan. Time O(n) on average, extra space O(n)
+function uniqueFast(items) {
+  const seen = new Set();
+  const out = [];
+  for (const x of items) {
+    if (!seen.has(x)) {
+      seen.add(x);
+      out.push(x);
+    }
+  }
+  return out;
+}</code></pre>
+<p>Both keep the same order. <code>[...new Set(items)]</code> does the same job in one line.</p>
+<h3>3. Repeated shift to an index pointer</h3>
+<p>A queue is where <code>shift()</code> hurts most. This example drains a list and adds a smaller number back for each positive even value, much like a breadth-first search keeps adding work.</p>
+<pre><code>// Before: shift() may move every remaining item. Worst case O(n²)
+function drainSlow(list) {
+  const queue = [...list];
+  const order = [];
+  while (queue.length) {
+    const x = queue.shift();
+    order.push(x);
+    if (x &gt; 0 &amp;&amp; x % 2 === 0) queue.push(x - 1);
+  }
+  return order;
+}
+
+// After: move a head index instead of the items. Time O(n)
+function drainFast(list) {
+  const queue = [...list];
+  const order = [];
+  let head = 0;
+  while (head &lt; queue.length) {
+    const x = queue[head++];
+    order.push(x);
+    if (x &gt; 0 &amp;&amp; x % 2 === 0) queue.push(x - 1);
+  }
+  return order;
+}</code></pre>
+<p>Both return the same order. The fast version never removes items, so for a long-running queue use a real queue structure instead. I do not claim <code>shift()</code> is always slow, because engines can optimise it. I just stop depending on that.</p>
 <h2 class="scroll-mt-28" id="how-i-built-complexity-coach-and-where-it-refuses-to-guess">How I built Complexity Coach, and where it refuses to guess</h2>
-<p>Complexity Coach runs in your browser. It parses the code into an abstract syntax tree (AST) with the Acorn parser, so nothing is sent to a server. It then walks the tree, tracks how loops nest, recognises known array, Map, Set and string operations, highlights the lines that drive the result, and gives a confidence level: High, Medium or Manual review needed.</p>
-<p>The rule I care about most is that it does not invent answers. Recursion, calls to helper functions it cannot see, loops without a clear bound and dynamic property access all return "Manual review needed" with the reason and the exact line. A wrong O(1) is worse than no answer, because people trust it.</p>
+<p>Complexity Coach runs in your browser. It parses the code into an abstract syntax tree with the Acorn parser, so nothing is sent to a server. It estimates; it does not measure or prove. It then walks the tree, tracks how loops nest, recognises known array, Map, Set and string operations, highlights the lines that drive the result, and gives a confidence level: High, Medium or Manual review needed.</p>
+<p>The rule I care about most is that it does not invent answers. Recursion, calls to helper functions it cannot see, loops without a clear bound and dynamic property access all return "Manual review needed" with the reason and the exact line. A wrong O(1) is worse than no answer.</p>
 <figure><img src="images/javascript-code-review-time-space-complexity.jpg" alt="Two developers reviewing JavaScript code for time and space complexity" width="1200" height="675" loading="lazy" decoding="async"><figcaption>A complexity estimate is most useful in code review, when it points to the exact line that changes the result.</figcaption></figure>
-<p>That rule also showed me a gap. When I tested a comment filter that split each comment into words and checked them against a Set of banned words, the tool answered "Manual review needed", because it did not know <code>split()</code>. Honest, but not useful for very common code. I added the common string methods with L as the string length, and the same code now returns O(m × L + n) time, O(n + L) auxiliary space and O(m + n + L) including the output.</p>
-<p>The same test exposed a second problem: an earlier version dropped the n term and answered O(m × L). Building a Set of n banned words is real work that the bigger term does not cover, so smaller terms are now kept whenever they use a different input.</p>
-<h3>Static analysis or a runtime benchmark?</h3>
-<p>There are two kinds of Big O calculator. Runtime tools, such as the <a href="https://www.npmjs.com/package/big-o-calculator" target="_blank" rel="noopener noreferrer">big-o-calculator</a> package on npm, run your function with growing input sizes and fit the timings to a curve. Static tools, like Complexity Coach, read the code without running it.</p>
-<p>Runtime measurement sees real data, but timings are noisy because of JIT warm-up and garbage collection, and the result depends on the test inputs you chose. Static analysis explains why the code grows the way it does, but it cannot know the shape of your production data. I use the static estimate while writing and reviewing code, and a benchmark when a specific function is actually slow.</p>
+<p>That rule also showed me a gap. When I tested a comment filter that split each comment into words and checked them against a Set of banned words, the tool answered "Manual review needed", because it did not know <code>split()</code>. Honest, but not useful for such common code. I added the common string methods, and the same code now returns O(m × L + n) time and O(n + L) auxiliary space.</p>
+<p>The same test showed that an earlier version dropped the n term. Building a Set of n banned words is real work, so smaller terms are now kept whenever they use a different input.</p>
+<p>Runtime tools such as the <a href="https://www.npmjs.com/package/big-o-calculator" target="_blank" rel="noopener noreferrer">big-o-calculator</a> package on npm fit timings to a curve instead. I use the static estimate while writing and reviewing code, and a benchmark when one specific function is actually slow.</p>
 <h2 class="scroll-mt-28" id="practical-takeaway">Practical takeaway</h2>
 <p>Before you trust any Big O calculator, check five things yourself:</p>
 <ol>
@@ -249,8 +348,9 @@ const isCleanFast = words.every((word) =&gt; !banned.has(word));</code></pre>
 <li>Look inside one-line methods such as <code>includes</code>, <code>slice</code>, <code>sort</code> and <code>split</code>.</li>
 <li>Report auxiliary space and space including the output separately.</li>
 <li>Treat recursion as a manual task: write the recurrence instead of guessing.</li>
+<li>Confirm a suspicious function with a doubling benchmark before you rewrite it.</li>
 </ol>
-<p>If you want a second opinion with the evidence on each line, paste your function into <a href="/tools/complexity-coach/">Complexity Coach</a>; it is one of my <a href="/tools/index.html">free developer tools</a>. If you need help with performance in a real Node.js or SaaS codebase, <a href="/#contact">get in touch</a>.</p>
+<p>Caching is another way to remove repeated work, and I cover it in my guide to <a href="/blog/tesla-roadster-web-application-performance.html">web application performance optimization</a>. Hash-based lookups also matter when you design <a href="/blog/scalable-nodejs-apis-modern-saas-2026.html">scalable Node.js APIs for SaaS</a>. If you want a second opinion with the evidence on each line, paste your function into the <a href="/tools/complexity-coach/">free Complexity Coach Big O calculator</a>; it is one of my <a href="/tools/index.html">free developer tools</a>. If you need help with performance in a real Node.js or SaaS codebase, <a href="/#contact">get in touch</a>.</p>
                         <!-- ARTICLE_CONTENT_END -->
                     </div>
 
