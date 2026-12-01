@@ -327,17 +327,47 @@ app.listen(3000);</code></pre>
       <category>AI API Cost</category>
       <enclosure url="https://aisaaswithmustafa.com/blog/images/build-mcp-server-nodejs-developer-terminal.jpg" length="117078" type="image/jpeg"/>
       <content:encoded><![CDATA[<p>I wanted first-hand experience before writing more about MCP, so I built and shipped a real server: <code>ai-api-cost-mcp</code>, a small tool that lets an AI assistant estimate and compare OpenAI, Claude and Gemini API costs. This guide shows how to build an MCP server in Node.js the way I did it, from the first tool to npm and the official MCP Registry.</p>
-<p>I cover the tool definitions, the one stdio rule you cannot break, live prices with a safe fallback, the timeout I had to fix, testing with a real MCP client, and what publishing really involved. It all happened between 22 and 24 November 2026, and the code is public on <a href="https://github.com/m-mustufa/ai-api-cost-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+<p>This guide explains what MCP is, whether you need Node.js, local versus hosted servers, and then walks through my build and publish steps, including the bug I hit.</p>
+
+<h2>What MCP actually is</h2>
+<p>The Model Context Protocol (MCP) is an open standard that lets an AI app use tools and data someone else wrote. The <a href="https://modelcontextprotocol.io/docs/learn/architecture" target="_blank" rel="noopener noreferrer">official architecture overview</a> names three parts:</p>
+<ul>
+<li><strong>Host:</strong> the AI app you use, such as Claude Desktop, Claude Code or VS Code.</li>
+<li><strong>Client:</strong> a piece inside the host that keeps one connection to one server. The host creates a client for each server.</li>
+<li><strong>Server:</strong> your program. It provides context to the client.</li>
+</ul>
+<p>A server can offer three kinds of things: tools (functions the AI can call), resources (data it can read) and prompts (reusable templates). Most servers, including mine, only need tools. A tool is a name, a plain-English description and an input schema. The client lists the tools, the model picks one when a question needs it, and the client sends the call to your server.</p>
+<p>MCP is not a framework or a hosting product. It is an agreed message format, JSON-RPC 2.0, plus two ways to carry it. If you are still deciding whether you need MCP at all, I compared it with plain HTTP APIs in <a href="https://aisaaswithmustafa.com/blog/mcp-vs-rest-api-ai-agents.html">MCP vs REST API for AI agents</a>.</p>
+
+<h2>Do you need Node.js for MCP?</h2>
+<p>No. MCP is a protocol, so any language that can read and write the messages can build a server. You also do not have to write the protocol code yourself. The <a href="https://modelcontextprotocol.io/docs/sdk" target="_blank" rel="noopener noreferrer">official SDK page</a> lists TypeScript, Python, C#, Go, Rust and Ruby as Tier 1 SDKs, Java as Tier 2, and Swift, PHP and Kotlin as Tier 3.</p>
+<p>I picked Node.js for two practical reasons. My calculator was already JavaScript, and a Node package runs on a user's machine with one line, <code>npx -y ai-api-cost-mcp</code>. If your code is Python or Go, use that SDK instead. The ideas below stay the same.</p>
+
+<h2>Local (stdio) vs hosted (Streamable HTTP)</h2>
+<p>The same server logic can run in two ways. The official docs describe two transports: stdio, where the host starts your server as a local process and they talk through standard input and output, and Streamable HTTP, where the server runs somewhere else and clients reach it over HTTP.</p>
+<div class="overflow-x-auto">
+<table>
+<caption>Local stdio server compared with a hosted Streamable HTTP server</caption>
+<thead>
+<tr><th scope="col">Question</th><th scope="col">Local (stdio)</th><th scope="col">Hosted (Streamable HTTP)</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Where it runs</th><td>On the user's machine</td><td>On your server or cloud</td></tr>
+<tr><th scope="row">Who it serves</th><td>Usually one client</td><td>Many clients</td></tr>
+<tr><th scope="row">Sign-in</th><td>None, it is a local process</td><td>You must add it (the docs recommend OAuth)</td></tr>
+<tr><th scope="row">Updates</th><td>Users update the package</td><td>You deploy once for everyone</td></tr>
+<tr><th scope="row">Best for</th><td>Local files, small tools, pure calculations</td><td>Shared company data, accounts, paid products</td></tr>
+</tbody>
+</table>
+</div>
+<p>Pick stdio when the tool is small and needs nothing private from you. Pick hosted when users should connect without installing anything, or when the tool touches shared data that needs real access control. A hybrid is fine too: local tools for simple jobs, a hosted server for data that must stay with you.</p>
+<p>My server is the local kind. I did not build a hosted one, so I will not pretend to give a hosted tutorial. If you go that way, authentication becomes the main job, and my <a href="https://aisaaswithmustafa.com/blog/mcp-server-authentication.html">MCP server authentication guide</a> and <a href="https://aisaaswithmustafa.com/blog/mcp-server-security-uae-ai-saas.html">MCP server security checklist</a> cover it.</p>
 
 <h2>How to build an MCP server in Node.js</h2>
-
-<h3>What an MCP server is, in plain words</h3>
-<p>The Model Context Protocol (MCP) is an open standard that lets AI apps such as Claude Desktop, Claude Code or Cursor use tools that someone else wrote. Your server describes its tools: a name, a description and the inputs each one accepts. The AI app, called the client, reads that list and calls a tool when a question needs it.</p>
-<p>My server uses the stdio transport. The client starts the server as a child process, and the two exchange JSON messages through standard input and output. There is no port, no hosting and no login, which makes stdio the simplest place to start. If you are still deciding whether you need MCP at all, I compared it with plain HTTP APIs in <a href="https://aisaaswithmustafa.com/blog/mcp-vs-rest-api-ai-agents.html">MCP vs REST API for AI agents</a>.</p>
+<p>The server has three read-only tools: <code>list_models</code> shows the models and rates it knows, <code>estimate_cost</code> prices one model for a workload, and <code>compare_models</code> ranks every model for the same workload.</p>
 
 <h3>One calculator for the website and the server</h3>
-<p>The server has three read-only tools: <code>list_models</code> shows the models and rates it knows, <code>estimate_cost</code> prices one model for a workload, and <code>compare_models</code> ranks every model for the same workload. Those numbers already existed on my site in the free <a href="https://aisaaswithmustafa.com/tools/ai-api-cost-calculator.html">AI API Cost Calculator</a>.</p>
-<p>I did not want two copies of the pricing logic drifting apart, so the server runs the same calculator module as the web page. A small script, <code>scripts/sync-calculator.mjs</code>, copies the website file into the package, and npm runs it on <code>prepack</code> before every publish. The page and the server cannot disagree about a rate or a formula. If you are wrapping an existing product in MCP, start the same way: reuse code your product already trusts and keep the MCP layer thin.</p>
+<p>The rates already lived on my site in the free <a href="https://aisaaswithmustafa.com/tools/ai-api-cost-calculator.html">AI API Cost Calculator</a>. To avoid two copies of the pricing logic drifting apart, the server runs the same calculator module. A small script, <code>scripts/sync-calculator.mjs</code>, copies the website file into the package on <code>prepack</code>, before every publish. If you are wrapping an existing product in MCP, start the same way: reuse code your product already trusts and keep the MCP layer thin.</p>
 
 <h3>Registering tools with zod</h3>
 <p>I used the official TypeScript SDK from plain JavaScript (<code>@modelcontextprotocol/sdk</code> 1.32.2 with zod 4.6.7). Each tool is one <code>registerTool</code> call with a name, a config object and a handler. This is the shortest one, simplified a little:</p>
@@ -365,49 +395,53 @@ server.registerTool(
 );
 
 await server.connect(new StdioServerTransport());</code></pre>
-<p>The zod schema does two jobs: the SDK turns it into the JSON Schema the client sees, and it checks arguments before my handler runs. Descriptions matter more than I expected: the model reads them to pick a tool and fill each field, so write them like help text for a new colleague.</p>
-<p>The annotations tell the client these tools only read and calculate. They are hints, not a security boundary.</p>
+<p>The zod schema does two jobs: the SDK turns it into the JSON Schema the client sees, and it checks arguments before my handler runs. Descriptions matter more than I expected: the model reads them to pick a tool and fill each field, so write them like help text for a new colleague. The annotations tell the client these tools only read and calculate. They are hints, not a security boundary.</p>
 
 <h3>Text for the model, structuredContent for code</h3>
-<p>Every tool returns a readable text answer, usually a Markdown table, plus the same numbers as <code>structuredContent</code>, a plain JSON object. The assistant shows and reasons about the text. My test reads the JSON, and so can any program, without parsing text.</p>
-<p>When someone asks for a model the server does not know, the handler does not throw. It returns a normal result with <code>isError: true</code> and a message listing the known model ids, so the model can correct itself and try again.</p>
+<p>Every tool returns a readable text answer, usually a Markdown table, plus the same numbers as <code>structuredContent</code>, a plain JSON object. The assistant reasons about the text, and my test reads the JSON. When someone asks for a model the server does not know, the handler does not throw. It returns a normal result with <code>isError: true</code> and a message listing the known model ids, so the model can correct itself and try again.</p>
 
 <h3>On stdio, logs go to stderr</h3>
 <p>This rule breaks most first servers. On stdio, standard output is the protocol channel, so a stray <code>console.log</code> puts text there that the client cannot parse. The official <a href="https://modelcontextprotocol.io/docs/tools/debugging" target="_blank" rel="noopener noreferrer">MCP debugging guide</a> says local servers should not log to stdout. My server logs with <code>console.error</code>, which goes to stderr, and the host app captures it.</p>
+
+<h2>Wrap a REST API as an MCP tool</h2>
+<p>Many readers ask how to turn an existing API into an MCP server, for example a Reddit or GitHub one. The pattern is always the same: one tool per useful question, a narrow zod schema, one HTTP call, a trimmed result, and a clear error when the call fails. This is an illustrative example, not something I built or shipped. It reads public repository details from the GitHub REST API and uses the same SDK style as above:</p>
+<pre><code>server.registerTool(
+  "get_repo",
+  {
+    description: "Get the description, stars and open issues of a public GitHub repo.",
+    inputSchema: { owner: z.string(), repo: z.string() },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  async ({ owner, repo }) =&gt; {
+    const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const res = await fetch(url, {
+      headers: { "User-Agent": "my-mcp-example", Accept: "application/vnd.github+json" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      return { isError: true, content: [{ type: "text", text: `GitHub returned ${res.status}.` }] };
+    }
+    const r = await res.json();
+    const summary = { name: r.full_name, description: r.description, stars: r.stargazers_count, openIssues: r.open_issues_count };
+    return { content: [{ type: "text", text: JSON.stringify(summary, null, 2) }], structuredContent: summary };
+  }
+);</code></pre>
+<p>Four habits help. Return a small summary, not the raw response, so you do not fill the model's context. Keep API keys in environment variables, never in tool arguments. Set a timeout. Return <code>isError</code> instead of throwing. An API with its own rules, such as Reddit's login and rate limits, needs those handled inside the handler.</p>
 
 <h2>Live rates without breaking offline use</h2>
 <p>AI API prices change, and I did not want a new npm release for every price update. So the site build also publishes a public file, <code>/tools/ai-api-pricing.json</code>, generated from the same calculator module. The server tries that file and falls back to the rates bundled in the package.</p>
 
 <h3>Validate everything you download</h3>
-<p>The server treats the live file as untrusted input:</p>
-<ul>
-<li>It checks every model entry: text fields must be present, and every rate, including promotional rates, must be a finite number of zero or more.</li>
-<li>It uses the live table only if its verified date is at least as new as the bundled one, so an old copy can never roll prices back.</li>
-<li>It caches the result for 12 hours.</li>
-<li>Setting <code>AI_API_COST_MCP_OFFLINE=1</code> skips the request completely.</li>
-</ul>
-<p>It is a plain GET of a static file. Nothing the user types is sent anywhere, and the README says so.</p>
+<p>The server treats the live file as untrusted input. It checks every entry, requires every rate to be a finite number of zero or more, and uses the live table only if its verified date is at least as new as the bundled one, so an old copy can never roll prices back. The result is cached for 12 hours, and <code>AI_API_COST_MCP_OFFLINE=1</code> skips the request. It is a plain GET of a static file, and nothing the user types is sent anywhere.</p>
 
 <h3>The timeout that was too tight</h3>
-<p>My first version gave that request 2.5 seconds. In my tests, a cold first request, which needs a DNS lookup and a TLS handshake, took roughly 0.9 to 1.8 seconds. That was too close. On a slower connection the request would be cut off, and a fresh install would quietly answer with bundled rates.</p>
-<p>The fix had three parts: a 5-second timeout, a warm-up call right after <code>server.connect</code>, and one shared in-flight promise so the warm-up and an early tool call never send two requests:</p>
-<pre><code>let inflight = null;
+<p>My first version gave that request 2.5 seconds. In my tests a cold first request, with its DNS lookup and TLS handshake, took roughly 0.9 to 1.8 seconds. That was too close, and a slow connection would quietly fall back to bundled rates. The fix: a 5-second timeout, a warm-up call after <code>server.connect</code>, and one shared in-flight promise so the warm-up and an early tool call never send two requests. Every answer also says which rate table it used and when those rates were verified, because a silent fallback is good for users and bad for debugging.</p>
 
-export async function getRateTable() {
-  if (cache &amp;&amp; Date.now() - cache.loadedAt &lt; REFRESH_MS) return cache.table;
-  if (!inflight) inflight = loadRateTable().finally(() =&gt; (inflight = null));
-  return inflight;
-}
-
-// index.js, right after server.connect(transport)
-getRateTable().catch(() =&gt; {});</code></pre>
-<p>A silent fallback is good for users and bad for debugging, so every answer says which rate table it used and when those rates were verified.</p>
 
 <h2>Testing an MCP server with a real client</h2>
-<p>I wanted a check I could rerun with one command, so I wrote <code>test/smoke.mjs</code> with the SDK's own <code>Client</code> and <code>StdioClientTransport</code>. It starts the real server and talks to it exactly as an AI app would.</p>
-<p>The test checks that exactly three tools are listed and compares <code>estimate_cost</code> results with the calculator module directly, to six decimal places. It also tries custom rates, confirms that an unknown model returns <code>isError: true</code>, and checks that <code>compare_models</code> covers every model, sorted from cheapest. It runs offline by default; <code>LIVE=1</code> lets the server fetch the live file.</p>
+<p>I wanted a check I could rerun with one command, so I wrote <code>test/smoke.mjs</code> with the SDK's own <code>Client</code> and <code>StdioClientTransport</code>. It starts the real server and talks to it exactly as an AI app would. It checks that exactly three tools are listed, compares <code>estimate_cost</code> with the calculator module to six decimal places, and confirms that an unknown model returns <code>isError: true</code>.</p>
 <figure><img src="https://aisaaswithmustafa.com/blog/images/mcp-server-tool-test-desktop-ai-chat.jpg" alt="Developer testing an MCP server tool inside a desktop AI chat app on a laptop" width="1200" height="675" loading="lazy" decoding="async"><figcaption>After the scripted test passed, I checked the tools inside a real AI app.</figcaption></figure>
-<p>Then I tested it the way a user would. After publishing, I ran <code>npx -y ai-api-cost-mcp</code> with a real client, and it read the live rates. I also added the server to Claude Desktop and asked it to compare models for a support bot priced at $49 per user. Claude called <code>compare_models</code> with the support preset and that price. A user only needs this config:</p>
+<p>Then I tested it the way a user would. After publishing, I ran <code>npx -y ai-api-cost-mcp</code> with a real client, and it read the live rates. In Claude Desktop I asked it to compare models for a support bot priced at $49 per user, and Claude called <code>compare_models</code> with that price. A user only needs this config:</p>
 <pre><code>{
   "mcpServers": {
     "ai-api-cost": { "command": "npx", "args": ["-y", "ai-api-cost-mcp"] }
@@ -417,8 +451,7 @@ getRateTable().catch(() =&gt; {});</code></pre>
 <h2>How to publish an MCP server: npm, the Registry and directories</h2>
 
 <h3>npm first</h3>
-<p>Three <code>package.json</code> fields do most of the work: <code>bin</code> so <code>npx</code> can run the server, <code>files</code> so only the source, README and license ship, and <code>engines</code> for the Node.js version. The entry file starts with <code>#!/usr/bin/env node</code>.</p>
-<p>My npm account uses a security key for two-factor authentication, so <code>npm publish --access public</code> waited until I approved it in the browser. Right after that, npm showed a <code>0.0.0-stage</code> placeholder for a few minutes before 0.1.0 became <code>latest</code>.</p>
+<p>Three <code>package.json</code> fields do most of the work: <code>bin</code> so <code>npx</code> can run the server, <code>files</code> so only the source, README and license ship, and <code>engines</code> for the Node.js version. The entry file starts with <code>#!/usr/bin/env node</code>. My npm account uses a security key, so <code>npm publish --access public</code> waited until I approved it in the browser.</p>
 <figure><img src="https://aisaaswithmustafa.com/blog/images/npm-publish-security-key-2fa-approval.jpg" alt="Developer approving an npm package publish with a USB security key next to a laptop" width="1200" height="675" loading="lazy" decoding="async"><figcaption>With a security key, an npm publish waits for a human approval in the browser.</figcaption></figure>
 
 <h3>The official MCP Registry</h3>
@@ -431,32 +464,24 @@ getRateTable().catch(() =&gt; {});</code></pre>
 <li>Run <code>mcp-publisher login github</code> and approve the device code on GitHub.</li>
 <li>Run <code>mcp-publisher publish</code>.</li>
 </ol>
-<p>Step 3 is my warning. The template added a required API-key variable that my server does not have, and it copied my Bitbucket git remote, while the public code lives on GitHub. I fixed both by hand and declared the one real, optional variable:</p>
+<p>Step 3 is my warning. The template added a required API-key variable my server does not have, and it copied my Bitbucket remote while the public code lives on GitHub. I fixed both by hand and declared the one real, optional variable:</p>
 <pre><code>"environmentVariables": [{
   "name": "AI_API_COST_MCP_OFFLINE",
   "isRequired": false,
   "isSecret": false
 }]</code></pre>
 
-<h3>Directories: what worked and what did not</h3>
-<p>Directories read a GitHub repository, but my source lives in my website's repo, so I mirror the package folder into a standalone public repo with <code>git subtree</code>.</p>
-<ul>
-<li><strong>Glama:</strong> listed through its Add Server form after review and a Docker check. A small <code>glama.json</code> names me as the maintainer.</li>
-<li><strong>Smithery:</strong> closed self-listing on 31 October 2026, so there was nothing to submit.</li>
-<li><strong>mcp.so:</strong> the web form was paid only, $39 for a dofollow link. I opened a free GitHub issue instead, because I do not pay for links.</li>
-</ul>
+<h3>Directories</h3>
+<p>Directories read a GitHub repository, so I mirror the package folder into a standalone public repo with <code>git subtree</code>. Glama listed it after a review. Smithery had closed self-listing on 31 October 2026. mcp.so's web form was paid only, so I opened a free GitHub issue instead.</p>
 
 <h2>What I would tell you before you start</h2>
 <ol>
-<li>Reuse logic your product already trusts and keep the MCP layer thin.</li>
-<li>Write tool and field descriptions for the model, not for yourself.</li>
-<li>Return text and <code>structuredContent</code>, and use <code>isError</code> for bad input.</li>
+<li>Keep the MCP layer thin and write descriptions for the model.</li>
 <li>Never write to stdout on a stdio server.</li>
-<li>Validate anything you download, fall back safely and give cold network calls room.</li>
 <li>Test with a real client, then test the published package with <code>npx</code>.</li>
 <li>Read every line <code>mcp-publisher init</code> writes before you publish.</li>
 </ol>
-<p>One honest note: I built this on the v1 SDK. There is now also a v2 line with separate packages such as <code>@modelcontextprotocol/server</code>. <code>registerTool</code> keeps its shape, but the upgrade guide wraps plain zod shapes like mine in <code>z.object()</code>, so check the <a href="https://ts.sdk.modelcontextprotocol.io/v2/" target="_blank" rel="noopener noreferrer">current SDK docs</a> before copying older examples, including mine.</p>
+<p>One honest note: I built this on the v1 TypeScript SDK. There is also a v2 line with separate packages such as <code>@modelcontextprotocol/server</code>, and its upgrade guide wraps plain zod shapes like mine in <code>z.object()</code>. The protocol keeps moving too: the docs I read on 1 December 2026 describe the 2026-07-28 revision. Check the <a href="https://ts.sdk.modelcontextprotocol.io/v2/" target="_blank" rel="noopener noreferrer">current SDK docs</a> before copying examples, including mine.</p>
 <p>Try it with <code>npx -y ai-api-cost-mcp</code>, or use the <a href="https://aisaaswithmustafa.com/tools/ai-api-cost-calculator.html">AI API Cost Calculator</a> in the browser. My <a href="https://aisaaswithmustafa.com/blog/openai-claude-gemini-api-pricing.html">OpenAI vs Claude vs Gemini API pricing guide</a> explains the numbers. If your server will touch customer data, read my <a href="https://aisaaswithmustafa.com/blog/mcp-server-security-uae-ai-saas.html">MCP server security checklist</a> first. Need an MCP server or AI feature in your SaaS product? See my <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">AI SaaS development services</a> or <a href="https://aisaaswithmustafa.com/#contact">get in touch</a>.</p>]]></content:encoded>
     </item>
     <item>
@@ -1225,17 +1250,15 @@ using (
       <enclosure url="https://aisaaswithmustafa.com/blog/images/scalable-nodejs-api-modern-saas-platform-engineering-2026.jpg" length="126037" type="image/jpeg"/>
       <content:encoded><![CDATA[<p><strong>Scalable Node.js APIs for modern SaaS platforms are not created by adding more servers after traffic becomes a problem.</strong> They start with clear tenant boundaries, controlled database access, short request paths, safe background jobs and enough monitoring to show where capacity is disappearing.</p>
 <p>I have worked on SaaS products where one API connects dashboards, billing, external services and automated workflows. The hard part is rarely writing the first endpoint. The hard part is keeping that endpoint reliable when more customers, integrations and data arrive at the same time.</p>
-<p>This guide explains the architecture choices I would make for a production Node.js SaaS API in 2026. It covers runtime selection, multi-tenancy, database pressure, queues, idempotency, security, observability and deployment. The aim is not to design for imaginary millions of users. It is to build a system that can grow without forcing a rewrite after every successful sales month.</p>
+<p>This guide explains the choices I make for a production Node.js SaaS API: multi-tenancy, database pressure, queues, idempotency, security, observability and deployment. The goal is not imaginary scale. It is predictable behaviour as real customers, integrations and data arrive.</p>
 <h2>What scalable Node.js APIs really need</h2>
 <p>Node.js is a strong fit for APIs that spend much of their time waiting for databases, caches and external services. Its event loop can handle many concurrent I/O operations without creating one operating-system thread for every request. That does not make every Node.js application scalable by default.</p>
 <p>A synchronous file operation, an expensive JSON transformation or a large loop can block the event loop and delay unrelated users. The official <a href="https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop" target="_blank" rel="noopener noreferrer">Node.js event-loop guidance</a> recommends keeping the work associated with each client small. For CPU-heavy JavaScript, the <a href="https://nodejs.org/api/worker_threads.html" target="_blank" rel="noopener noreferrer">worker threads documentation</a> explains that workers help with CPU-intensive work, not ordinary asynchronous I/O.</p>
-<p>Runtime support matters too. At the time of writing, the official <a href="https://nodejs.org/en/about/previous-releases" target="_blank" rel="noopener noreferrer">Node.js release schedule</a> lists Node.js 24 as an LTS release, while Node.js 26 is Current. For production, I use an Active LTS or Maintenance LTS version, pin it in the build environment and plan upgrades instead of relying on whichever runtime a hosting platform happens to select.</p>
 <h2>Start with a stateless, multi-tenant boundary</h2>
 <p>A SaaS API needs to know who the user is, which tenant they belong to and what they are allowed to do. I establish that context in trusted authentication middleware. I do not accept a tenant ID from the request body and assume it is valid. Every repository query and service method should receive the verified tenant context or derive it from a trusted session.</p>
-<p>That rule prevents a common class of cross-tenant data leaks. It also makes testing easier because authorization is part of the request contract rather than a convention that developers must remember on each new route.</p>
 <p>The API process itself should stay stateless where practical. Sessions, job progress and business data belong in shared systems such as a database, cache or object store. If one request depends on a value stored only in the memory of one server, adding a second server can produce inconsistent behaviour.</p>
-<p>Stateless does not mean the product has no state. It means any healthy API instance can serve the next authorised request. That gives a load balancer room to distribute traffic and lets deployments replace instances without losing important work.</p>
-<p>For businesses searching for a <a href="https://aisaaswithmustafa.com/">software developer Dubai</a> partner, this tenant model is worth discussing before development begins. Fixing tenant isolation after multiple modules already share data is slower and riskier than making it an architectural rule from the start.</p>
+<p>I apply this boundary in CultureAI, where organisations share one SaaS product but must never share survey data. Clerk establishes identity, the Node.js and Express API resolves membership, and MongoDB queries are scoped to the verified organisation. I also test the negative path: a valid user changing an object ID should still receive a denial.</p>
+<p>The same verified context is attached to usage and billing events, which makes an unexpected charge or workload traceable to the correct organisation.</p>
 <figure><img src="https://aisaaswithmustafa.com/blog/images/scalable-nodejs-saas-multi-tenant-api-security.jpg" alt="Backend engineers reviewing multi-tenant Node.js API authorization and database access controls" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Tenant identity and object-level authorization should be verified before application code reaches shared SaaS data.</figcaption></figure>
 <h2>Protect the event loop and the database</h2>
 <p>The database usually reaches its limit before a simple API route does. More Node.js instances can also make the problem worse if every instance opens a large connection pool. I set a connection budget for the whole environment, then divide it across instances with enough headroom for migrations, administration and failover.</p>
@@ -1243,8 +1266,6 @@ using (
 <h3>Move long work out of the request</h3>
 <p>PDF exports, image processing, large imports, AI document analysis and bulk notifications should normally become background jobs. The API validates the request, records a durable job and returns an identifier. A worker processes it with a timeout, retry policy and progress state that the client can check.</p>
 <p>This pattern keeps response times predictable and provides backpressure when demand spikes. A queue is not an excuse to hide unlimited work. I cap concurrency, monitor queue age and make each job safe to retry.</p>
-<h3>Cache only when the rules are clear</h3>
-<p>Caching can reduce database work, but stale tenant permissions or billing states can create serious mistakes. I start with data that is expensive to calculate and safe to reuse for a defined period. Each cache entry includes the tenant and relevant version in its key. I also define how the entry is invalidated before relying on it.</p>
 <h2>Design for failures, retries and deployments</h2>
 <p>Network calls fail, providers send duplicate webhooks and clients retry after timeouts. A reliable API treats these events as normal operating conditions.</p>
 <p>For any operation that could create a charge, order or irreversible action, I use an idempotency key backed by durable storage. The same logical request can arrive twice, but the business action happens once. My guide to <a href="https://aisaaswithmustafa.com/blog/stripe-webhooks-nextjs-saas-idempotency.html">Full stack development</a> with Stripe webhooks shows why duplicate delivery and delayed processing must be handled deliberately.</p>
@@ -1275,16 +1296,12 @@ export function withRequestContext(req, res, next) {
 <p>Authentication answers who the caller is. Authorization answers whether that caller may perform this action on this specific object. Multi-tenant APIs need both checks at the object level. A valid user from Company A must never read an invoice, report or team member belonging to Company B by changing an ID.</p>
 <p>The <a href="https://owasp.org/API-Security/editions/2023/en/0x00-header/" target="_blank" rel="noopener noreferrer">OWASP API Security Top 10</a> highlights broken object-level authorization, broken authentication, unrestricted resource consumption and unsafe consumption of third-party APIs among the major risks. I turn those categories into release checks:</p>
 <ul><li>Validate request bodies, query parameters and uploaded files against explicit schemas.</li><li>Apply authorization to every object lookup and action, not only to the route group.</li><li>Rate-limit sensitive and expensive operations by user, tenant and network context.</li><li>Keep secrets outside source control and rotate credentials through a managed process.</li><li>Return safe client errors while keeping detailed diagnostic data in protected logs.</li><li>Patch the runtime and dependencies, and remove packages that are no longer needed.</li><li>Record meaningful audit events for permission, billing and data-export changes.</li></ul>
-<p>Regulated integrations add another layer. My <a href="https://aisaaswithmustafa.com/blog/uae-open-finance-api-integration.html">software company Dubai</a> API integration guide covers consent, token handling, audit trails and provider failures in UAE Open Finance projects. Those controls are easier to maintain when the base API already has clear boundaries.</p>
 <h2>Observe capacity before users report it</h2>
 <p>A server average can look healthy while a small group of customers sees timeouts. I track request rate, error rate and latency percentiles such as p95 and p99. I also watch event-loop delay, memory, CPU, database pool wait time, slow queries, cache performance, queue lag and failed job count.</p>
 <p>Structured logs should include a request ID, route, status, duration and tenant identifier that is safe for internal use. Distributed traces connect an incoming API request to database calls, queues and external services. The official <a href="https://opentelemetry.io/docs/languages/js/" target="_blank" rel="noopener noreferrer">OpenTelemetry JavaScript documentation</a> supports automatic and manual instrumentation for Node.js applications.</p>
 <p>Before a major launch, I run load tests using realistic routes and data sizes. The test should reveal the first limiting resource, not produce a decorative requests-per-second number. Capacity decisions then come from evidence: optimise a query, reduce a payload, change job concurrency or add instances.</p>
-<figure><img src="https://aisaaswithmustafa.com/blog/images/nodejs-saas-api-observability-load-testing.jpg" alt="Site reliability engineer and backend developer reviewing Node.js API latency and load-test metrics" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Latency percentiles, error rates, database saturation and queue lag show which part of the SaaS platform needs attention first.</figcaption></figure>
 <h2>A business checklist for scalable Node.js APIs</h2>
-<p>Before choosing a <a href="https://aisaaswithmustafa.com/blog/hire-full-stack-developer-uae-guide.html">web development company</a>, ask how it will handle these decisions. Clear answers matter more than a long list of cloud services.</p>
 <table><thead><tr><th>Decision</th><th>Weak shortcut</th><th>Scalable choice</th></tr></thead><tbody><tr><td>Runtime</td><td>Use any installed version</td><td>Pin a supported LTS version and plan upgrades</td></tr><tr><td>Tenancy</td><td>Trust a tenant ID from the client</td><td>Derive tenant context from verified authentication</td></tr><tr><td>Long tasks</td><td>Keep the HTTP request open</td><td>Use durable, bounded background jobs</td></tr><tr><td>Database</td><td>Add instances and large pools</td><td>Budget connections, index queries and paginate results</td></tr><tr><td>Reliability</td><td>Retry every failure immediately</td><td>Use idempotency, backoff, limits and dead-letter handling</td></tr><tr><td>Deployments</td><td>Kill processes without coordination</td><td>Use readiness checks and graceful shutdown</td></tr><tr><td>Operations</td><td>Watch CPU after an outage</td><td>Track latency, errors, saturation, traces and queue lag</td></tr></tbody></table>
-<p>A good architecture also matches the current stage of the business. A new SaaS product may need a modular monolith, one primary database and a managed queue. It usually does not need ten microservices. Clear module boundaries and reliable contracts leave room to separate a bottleneck later if real usage justifies it.</p>
 <h2>Practical takeaway</h2>
 <p>Scalable Node.js APIs are built by controlling work, state and failure. Keep API instances replaceable, verify tenant context on every action, protect the event loop, budget database connections, move long tasks to durable queues and make retries safe. Then instrument the system well enough to find the next constraint before customers do.</p>
 <p>Start with the simplest architecture that enforces these rules. Scale the proven bottleneck rather than copying a complex platform diagram. That approach keeps engineering cost connected to business growth while preserving a path to expand.</p>
@@ -1306,10 +1323,10 @@ export function withRequestContext(req, res, next) {
       <enclosure url="https://aisaaswithmustafa.com/blog/images/web-design-dubai-arabic-english-websites.jpg" length="123416" type="image/jpeg"/>
       <content:encoded><![CDATA[<p><strong>High-converting <a href="https://aisaaswithmustafa.com/">web design Dubai</a> businesses can trust is not created by translating an English homepage after the design is finished.</strong> Arabic and English visitors need the same clear offer, but each language also needs the right reading direction, navigation, search intent, form experience and local proof. If one version feels complete and the other feels like an attachment, the website loses trust before the visitor reaches the contact form.</p>
 <p>I build production websites and SaaS products where design, frontend code, performance, accessibility and data handling must work together. My practical rule for a bilingual Dubai website is simple: treat Arabic and English as two complete customer journeys powered by one maintainable system.</p>
-<p>This guide explains how I would plan the content, RTL interface, mobile experience, conversion path, technical SEO, accessibility and privacy checks for a Dubai business website in 2026. It does not promise a conversion percentage. The goal is to remove avoidable friction and create a site that can be measured and improved with real visitor data.</p>
+<p>This guide covers the content, RTL interface, mobile path, technical SEO, accessibility and privacy checks I use for a bilingual Dubai website. The goal is not a made-up conversion promise. It is to remove friction and create a journey that can be measured with real visitor data.</p>
 <h2>Web design Dubai starts with two complete user journeys</h2>
 <p>A bilingual project should begin with the customer and the task they came to complete. A property buyer, clinic patient, B2B procurement manager and restaurant customer do not need the same information. Before drawing the homepage, identify the top three actions for each audience, such as viewing a service, checking eligibility, requesting a quote or booking a consultation.</p>
-<p>Then map those actions in Arabic and English. The structure may stay consistent, but the wording should not be a literal line-by-line translation. Arabic copy often needs a different sentence rhythm and may require a short explanation where an English industry term is commonly used. Product names, locations, prices and legal wording need an approved bilingual glossary so the same term does not change between pages.</p>
+<p>Then map those actions in Arabic and English. The structure may stay consistent, but the wording should not be a literal line-by-line translation. Product names, locations, prices and legal wording need an approved bilingual glossary so terminology does not change between pages.</p>
 <h3>Give every language a proper URL</h3>
 <p>For a serious bilingual site, I normally prefer separate URLs such as <code>/en/services/</code> and <code>/ar/services/</code>. Each URL can have its own title, description, headings, internal links and share preview. Visitors can switch languages without losing the page they are viewing.</p>
 <p>Google also recommends different URLs for language versions instead of changing the same URL through cookies or browser settings. Its <a href="https://developers.google.com/search/docs/advanced/crawling/managing-multi-regional-sites" target="_blank" rel="noopener noreferrer">multilingual site guidance</a> explains how reciprocal <code>hreflang</code> annotations help Search connect equivalent pages. Keep a visible language switcher as well. Do not force a visitor onto Arabic or English only because of an IP address or browser setting.</p>
@@ -1330,31 +1347,28 @@ export function withRequestContext(req, res, next) {
 <figure><img src="https://aisaaswithmustafa.com/blog/images/web-design-dubai-ltr-rtl-comparison.jpg" alt="Side-by-side comparison of English left-to-right and Arabic right-to-left Dubai business website layouts" width="1200" height="675" loading="lazy" decoding="async"><figcaption>The same Dubai service page should preserve its content hierarchy while navigation, alignment, spacing and form flow adapt to each reading direction.</figcaption></figure>
 <h2>Design the conversion path for mobile visitors</h2>
 <p>A beautiful hero section does not help if a visitor cannot understand the offer or reach the next step. The first mobile screen should answer four questions: what the business provides, who it is for, why it is credible and what the visitor can do next.</p>
-<p>I prefer one primary action per page, supported by a lower-commitment option. A service page may lead with “Request a consultation” and also offer a phone or WhatsApp contact. A product page may lead with “Start a trial” and offer “View a demo.” Both language versions should describe the same commitment. Do not translate a neutral English action into aggressive Arabic sales copy.</p>
+<p>I prefer one primary action per page, supported by a lower-commitment option. A service page may lead with “Request a consultation” and also offer phone or WhatsApp contact. Both language versions should describe the same commitment.</p>
+<p>Across Shopify storefront and SaaS interface work, I have seen that the handoff matters as much as the landing page. If a visitor chooses Arabic, opens a form and then receives an English-only error or confirmation, the journey feels unfinished even when the homepage looks polished.</p>
 <h3>Use local proof that helps a decision</h3>
 <p>Useful trust signals include a real UAE service area, business contact details, clear support hours, relevant project evidence, named technology partners where authorised, and an honest explanation of what happens after a form is submitted. Testimonials should be genuine and attributed with permission. A row of unexplained badges is weaker than one relevant case study that shows the problem, your role and the outcome.</p>
 <p>The contact form should ask only for information needed at that stage. For a first enquiry, name, work email, company and a short project note may be enough. Long forms can be split into sensible steps, but progress indicators and error recovery must work in both directions. Keep entered values when validation fails and place the error beside the correct field.</p>
 <h3>Performance is part of the sales experience</h3>
 <p>Dubai customers may visit through modern office broadband, a busy mobile connection or an older device. Responsive HTML, compressed images, correctly sized fonts and a small JavaScript budget give all of them a faster path to the content.</p>
-<p>Google's <a href="https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing" target="_blank" rel="noopener noreferrer">mobile-first indexing guidance</a> says the mobile version is used for indexing and ranking. I therefore keep the important content, headings, links, image descriptions and structured data equivalent on mobile and desktop rather than hiding the useful material on smaller screens.</p>
-<p>Measure loading, responsiveness and visual stability using the current Core Web Vitals: LCP, INP and CLS. The official <a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">Web Vitals guidance</a> recommends evaluating these metrics at the 75th percentile. A score alone does not prove the page converts, but slow rendering, delayed buttons and moving layouts create friction that should be fixed before buying more traffic.</p>
+<p>Google's <a href="https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing" target="_blank" rel="noopener noreferrer">mobile-first indexing guidance</a> says the mobile version is used for indexing and ranking. I keep the important content, headings, links, image descriptions and structured data equivalent on mobile and desktop. Core Web Vitals expose loading, responsiveness and layout problems, but a green score does not prove that the visitor understands the offer.</p>
 <figure><img src="https://aisaaswithmustafa.com/blog/images/web-design-dubai-mobile-conversion-journey.jpg" alt="Three-step mobile website journey from a Dubai service page to an enquiry form and contact confirmation" width="1200" height="675" loading="lazy" decoding="async"><figcaption>A focused mobile journey moves the visitor from a clear service page to a short enquiry form and an immediate next step.</figcaption></figure>
 <h2>Accessibility and privacy belong in the conversion plan</h2>
 <p>Accessibility is not separate from conversion. A visitor may use a keyboard, screen reader, zoom, voice control or a mobile device in strong sunlight. Clear headings, visible focus, sufficient contrast, large touch targets, useful labels and understandable error messages make the same journey easier for everyone.</p>
 <p><a href="https://tdra.gov.ae/en/Participation/digital-accessibility-statement" target="_blank" rel="noopener noreferrer">TDRA states</a> that its platforms follow the UAE Design System and WCAG 2.2 AA. That does not automatically make every private business legally subject to the same exact standard, but it is a strong local benchmark for quality. My practical <a href="https://aisaaswithmustafa.com/blog/uae-wcag-2-2-website-accessibility-checklist.html">website development Dubai</a> accessibility checklist covers keyboard testing, focus, forms, mobile targets, screen readers and release checks.</p>
 <h3>Test Arabic accessibility with Arabic content</h3>
 <p>Run keyboard and screen-reader checks on both languages. Confirm that the page language is announced correctly, focus order follows the visible layout and the language switcher has an understandable name. At 200% zoom, Arabic buttons and headings should wrap without clipping. Form errors need to be connected programmatically to their inputs, not indicated by red colour alone.</p>
-<p>Test the journeys that create business value: open the menu, compare services, submit a lead, use search, download a document and recover from a failed form. Automated scanners find useful issues, but they cannot decide whether an Arabic label makes sense or whether the user understands the next step.</p>
 <h3>Collect less data and explain the reason</h3>
 <p>A lead form, analytics platform, chat widget and advertising pixel can all process visitor data. The <a href="https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws" target="_blank" rel="noopener noreferrer">official UAE portal</a> explains that the federal Personal Data Protection Law provides a framework for privacy and restricts processing without consent except in specified circumstances. The exact obligations depend on the organisation, location, sector and processing purpose, so legal advice may still be required.</p>
 <p>From a product perspective, disclose what is collected, why it is needed, how long it is kept and which third parties receive it. Do not load optional marketing trackers before the required choice where consent is the basis being used. Protect form endpoints against abuse and send data only over HTTPS.</p>
-<p>Businesses comparing <a href="https://aisaaswithmustafa.com/blog/uae-pdpl-compliance-saas.html">IT services Dubai</a> providers should ask who owns the analytics account, where form submissions go, how access is removed and how data requests are handled. Privacy wording and the actual technical behaviour must agree.</p>
 <h2>Keep the website connected to the wider customer journey</h2>
 <p>The website may be the first step, not the whole service. Customers may continue through WhatsApp, a CRM, a booking system, a chatbot or a mobile application. Preserve the chosen language and enquiry context when that handoff occurs. Nobody should need to repeat the same details because the website and support system were designed separately.</p>
-<p>This is also relevant when planning <a href="https://aisaaswithmustafa.com/blog/arabic-ai-chatbot-abu-dhabi.html">mobile app development Dubai</a> businesses can extend with bilingual support. Shared terminology, authentication rules, analytics events and privacy controls create a more consistent experience across web, app and conversational channels.</p>
 <h3>Measure each language separately</h3>
 <p>Track meaningful actions such as qualified form submissions, booked calls, trial starts, phone taps and WhatsApp conversations. Segment results by language, page type, device and traffic source. A combined conversion rate can hide a broken Arabic form or a slow English landing page.</p>
-<p>Before changing a headline, confirm that analytics events fire once and identify the correct language. Review search terms and support questions for missing information. If Arabic visitors repeatedly ask about pricing, eligibility or delivery areas, improve the relevant page instead of adding another generic blog post.</p>
+<p>Before changing a headline, confirm that analytics events fire once and identify the correct language. If Arabic visitors repeatedly ask about pricing, eligibility or delivery areas, improve that page instead of adding another generic blog post.</p>
 <h3>Use a bilingual launch checklist</h3>
 <ul><li>Every important English page has a complete Arabic equivalent, and vice versa.</li><li>Language URLs, canonicals, <code>hreflang</code> links and sitemap entries are correct.</li><li>Arabic pages use real RTL markup and mixed-direction values display correctly.</li><li>Navigation, forms, validation, search and contact actions work in both languages.</li><li>Mobile pages contain the same useful information as desktop pages.</li><li>Images are compressed and include dimensions and meaningful alt text.</li><li>Keyboard, zoom, contrast, focus and screen-reader checks cover key journeys.</li><li>Analytics and conversion events identify language without double counting.</li><li>Privacy notices match the forms, trackers and integrations actually in use.</li><li>A fluent reviewer approves Arabic meaning, tone and terminology before launch.</li></ul>
 <h2>Practical takeaway</h2>
@@ -1375,9 +1389,9 @@ export function withRequestContext(req, res, next) {
       <category>Multi-Tenant SaaS</category>
       <category>AI Product Strategy</category>
       <enclosure url="https://aisaaswithmustafa.com/blog/images/ai-saas-development-strategies-uae-startups-2026.jpg" length="176910" type="image/jpeg"/>
-      <content:encoded><![CDATA[<p>The best <strong>AI SaaS development strategies for UAE startups</strong> begin with a narrow business problem, not a long feature list. A startup should prove that customers will repeatedly use and pay for one valuable workflow before it builds a large platform around it. AI can improve that workflow, but the product still needs dependable authentication, tenant isolation, billing, monitoring and support.</p>
-<p>The UAE's Digital Economy Strategy and AI Charter show a clear national direction toward digital products and responsible AI adoption. That creates opportunity, but it does not remove the normal startup constraints of limited time, budget and engineering capacity. The winning strategy is usually the one that reduces uncertainty fastest while preserving a safe path to production.</p>
-<p>When founders compare a <a href="https://aisaaswithmustafa.com/">software development company dubai</a>, I recommend asking how the team will validate the workflow, control AI cost, protect customer data and recover from failure.</p>
+      <content:encoded><![CDATA[<p>The best <strong>AI SaaS development strategies for UAE startups</strong> begin with one repeated customer problem, not a page full of AI features. Before writing production code, I want to know who performs the task, what information they use, where judgement is required and what a useful result looks like. That keeps the product grounded when a model demo makes everything appear easier than it really is.</p>
+<p>I learned this while building CultureAI, my multi-tenant employee-engagement SaaS. The useful product is not simply “send survey text to a model.” It is the complete workflow around that step: authenticated organisations, permission-safe survey data, a reviewable analysis, clear failure states, usage limits and billing. OpenAI is one component inside the product; it is not the product architecture.</p>
+<p>The UAE's Digital Economy Strategy and AI Charter support responsible digital adoption, but startups still have limited time, cash and engineering capacity. The practical strategy is the one that reduces uncertainty quickly without creating a security or cost problem that must be rebuilt later.</p>
 <h2>Compare the main AI SaaS development strategies</h2>
 <table>
   <caption>AI SaaS strategy choices for UAE startups</caption>
@@ -1420,29 +1434,28 @@ export function withRequestContext(req, res, next) {
 <h2>Start with one measurable customer workflow</h2>
 <p>Do not begin with a promise to build an AI platform for an entire industry. Choose one user, one repeated problem and one measurable result. A property operations product might classify maintenance requests and prepare a response for staff approval. A finance product might extract invoice fields and flag exceptions without approving a payment.</p>
 <p>Write down the trigger, input, decision, output, human approval and success measure. If the workflow cannot be described clearly, AI will not make it clear. During the first pilot, it is acceptable for staff to review every AI result. That review creates the examples and failure cases needed for later automation.</p>
+<figure><img src="https://aisaaswithmustafa.com/blog/images/ai-saas-workflow-validation-uae-startup.jpg" alt="Startup product owner and software engineer validating an AI SaaS customer workflow before implementation" width="1200" height="675" loading="lazy" decoding="async"><figcaption>A useful AI workflow can be explained on paper: trigger, trusted input, model task, human decision and measurable outcome.</figcaption></figure>
 <h2>Choose an architecture that a small team can operate</h2>
 <p>A startup architecture should be easy to understand at 2 a.m. when an important customer reports a problem. For one product team, a well-structured application with clear modules is often safer than many independently deployed services. Frontend, API, background jobs and shared domain rules can remain in one repository while still keeping boundaries between billing, tenants, AI tasks and notifications.</p>
 <p>Managed authentication, databases, storage and queues reduce operational work, but each service needs a cost model and recovery plan. Serverless functions suit uneven workloads, while long AI tasks belong in a durable job system.</p>
-<p>Teams researching <a href="https://aisaaswithmustafa.com/blog/hire-full-stack-developer-uae-guide.html">software development dubai</a> should look for practical ownership across the interface, API, data model and deployment. An early SaaS product is damaged when every production issue must cross several disconnected specialists before anyone can trace the complete request.</p>
 <h2>Design tenant isolation and authorization before growth</h2>
 <p>Multi-tenant SaaS stores data for several customer organisations in one product. Every request must therefore establish the authenticated user, their tenant and their permission for the requested resource. A tenant identifier submitted by the browser is not proof of access.</p>
 <p>AWS describes tenant isolation as a foundational SaaS concern. The application should derive tenant context from a trusted session, apply it in the service and data layers, and test that one organisation cannot read or modify another organisation's records. Database policies such as PostgreSQL Row Level Security can add defence, but they do not replace correct application checks.</p>
-<p>The real scope behind <a href="https://aisaaswithmustafa.com/blog/nextjs-security-checklist-2026.html">Web application development Dubai</a> includes secure server entry points, protected secrets, resource-level authorization, rate limits and production verification. Hiding an admin button in the browser is a usability decision, not a security boundary.</p>
 <h2>Keep AI behind deterministic product controls</h2>
 <p>The AI model should suggest, classify, draft or plan. Normal application code should decide what data the model can receive and which actions are allowed. Tool inputs need validation, sensitive actions need approval, and every important result should have a traceable source or audit record.</p>
 <p>Use the least expensive model that meets a tested quality threshold. A small model may handle classification while a stronger model processes difficult exceptions. Set maximum input size, output length, tool calls, retries and execution time for each workflow. Without these limits, one unusual document or repeated loop can damage the unit economics of the product.</p>
 <p>Maintain a small evaluation set from real, permission-safe examples. Run it when prompts, models or retrieval logic change. OpenAI's production guidance recommends pinned model versions and evaluations for consistent behaviour. A successful demonstration is not evidence that every future input will behave correctly.</p>
+<p>In CultureAI, that means treating employee feedback as customer data with a tenant boundary, not as convenient prompt material. The API decides which records belong to the signed-in organisation, the analysis layer receives only the fields it needs, and the UI presents a result that a person can review. This is slower to design than a one-screen prototype, but it is far easier to trust and support.</p>
 <h2>Build billing and unit economics into the product model</h2>
 <p>AI cost is part of the product, not only an infrastructure bill. Estimate the model, storage, search, email, payment and support cost for one active tenant. Then compare that cost with the subscription price and expected usage. A plan that looks profitable at average usage may fail when a small group of customers consumes most of the AI budget.</p>
 <p>Meter meaningful activity such as documents processed, AI jobs completed or team seats. Show customers clear limits before they reach them. Use hard limits for abuse protection and soft warnings for normal growth. Store provider usage with an internal job or tenant identifier so a cost spike can be traced to a feature and customer workflow.</p>
+<figure><img src="https://aisaaswithmustafa.com/blog/images/ai-saas-tenant-cost-security-review.jpg" alt="SaaS team reviewing AI feature usage costs and tenant access controls before launch" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Model cost, customer value and tenant-safe data access should be reviewed together because all three shape whether the feature can operate in production.</figcaption></figure>
 <h2>Engineer for unreliable networks and partial failure</h2>
 <p>Production systems fail in pieces. An AI provider can time out after the application creates a job. A payment can succeed before its webhook arrives. A user can lose connectivity while submitting a field report. The product needs explicit states such as queued, processing, awaiting approval, completed and failed.</p>
 <p>Background tasks should use idempotency keys and controlled retries. Store enough progress to resume safely, but do not repeat an external action blindly. Give support staff a request identifier, current state and safe retry option instead of forcing them to inspect raw logs.</p>
-<p>For field teams and customers with unstable connections, <a href="https://aisaaswithmustafa.com/blog/offline-first-react-pwa-tanstack-query.html">app development Dubai</a> can include a local queue and clear synchronization states. Offline support is not simply caching a page. Conflicts, expired sessions and duplicate writes still need server-side rules.</p>
 <h2>Apply UAE privacy and security requirements early</h2>
 <p>The UAE Personal Data Protection Law includes requirements around lawful processing, security measures and data-subject rights where the law applies. A startup should identify which personal data it collects, why it is needed, who receives it, where it is processed and how long it is retained. Sector and free-zone rules may add further obligations.</p>
 <p>Collect the minimum data required for the workflow. Redact unnecessary sensitive fields before sending content to an AI provider. Encrypt data in transit and at rest, restrict production access, rotate credentials and avoid placing complete customer prompts in routine logs. Prepare a deletion and export process before a customer requests one.</p>
-<p>This article is an engineering guide, not legal advice. Founders should review the official legislation and obtain qualified advice for their organisation, sector and processing activity.</p>
 <h2>Use a controlled 90-day launch plan</h2>
 <ol>
   <li><strong>Days 1 to 15, validate:</strong> interview target users, map one workflow, define the success measure and test a manual or clickable prototype.</li>
@@ -1452,20 +1465,12 @@ export function withRequestContext(req, res, next) {
   <li><strong>Days 81 to 90, decide:</strong> compare product usage, support effort, AI cost and willingness to pay before expanding automation or architecture.</li>
 </ol>
 <h2>AI SaaS development strategy FAQ</h2>
-<h3>What is the best technology stack for an AI SaaS startup?</h3>
-<p>The best stack is one the team can ship, secure and operate. A common starting point is React or Next.js, a Node.js API, PostgreSQL, managed authentication, object storage and a durable queue. The exact tools matter less than clear boundaries, monitoring and tenant-safe data access.</p>
 <h3>Should a UAE startup build a custom AI model?</h3>
 <p>Usually not at the MVP stage. Start with a hosted model and collect evidence about quality, latency, privacy and cost. Consider fine-tuning or a custom model only when a repeated, measurable limitation justifies the data and operational investment.</p>
-<h3>Is a modular monolith suitable for SaaS?</h3>
-<p>Yes. It can give a small team simple deployment and debugging while preserving clear domain modules. Services can be separated later when scaling, compliance or team ownership creates a real boundary.</p>
 <h3>How should an AI SaaS product control model costs?</h3>
 <p>Set per-workflow limits for input, output, tool calls, retries and execution time. Route simple tasks to smaller models, cache safe reusable results, meter usage by tenant and alert when cost per completed workflow changes unexpectedly.</p>
-<h3>Does every AI action need human approval?</h3>
-<p>No. Read-only summaries and low-risk drafts may run automatically after testing. Financial, destructive, external-facing or permission-changing actions should normally require stronger verification and often human approval.</p>
 <h3>When should a startup use microservices?</h3>
 <p>Use them when independent scaling, regulatory isolation or separate team ownership creates a clear benefit. Do not adopt them only because large technology companies use them. Each service adds deployment, observability and failure-handling work.</p>
-<h3>How can founders test tenant isolation?</h3>
-<p>Create users in separate organisations and run negative tests against every sensitive API and database operation. Change resource identifiers, remove memberships and test stale sessions. The correct result is a server-side denial without leaking whether another tenant's record exists.</p>
 <h3>What should be measured during an AI SaaS pilot?</h3>
 <p>Measure workflow completion, correction rate, latency, failure rate, human review time, AI cost, support effort and willingness to pay. Usage alone can be misleading if customers repeatedly retry because the result is wrong.</p>
 <h2>Final takeaway</h2>
@@ -1787,34 +1792,119 @@ export function withRequestContext(req, res, next) {
       <category>Enterprise AI</category>
       <category>Node.js MCP</category>
       <enclosure url="https://aisaaswithmustafa.com/blog/images/mcp-server-security-uae-ai-saas.jpg" length="156924" type="image/jpeg"/>
-      <content:encoded><![CDATA[<p>MCP server security is becoming a real production concern for SaaS teams building AI agents, internal copilots and automated workflows. Model Context Protocol makes it easier for an AI system to discover tools and call business APIs, but it also gives the model a path to customer data and operational actions. This guide explains the controls I would require before connecting an MCP server to a live product.</p>
-<p>The official <a href='https://blog.modelcontextprotocol.io/posts/2026-07-28/' target='_blank' rel='noopener noreferrer'>MCP 2026-07-28 release</a> moved the core protocol to stateless requests and updated authorization. The <a href='https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4496698/nsa-releases-security-design-considerations-for-ai-driven-automation-leveraging/' target='_blank' rel='noopener noreferrer'>NSA MCP guidance</a> also warns about dynamic tool calls, implicit trust and shared context. As more companies, including UAE organisations, move services towards AI-led operations, these controls need to exist before agents receive real permissions.</p>
+      <content:encoded><![CDATA[<p>MCP server security is a real production concern for SaaS teams building AI agents, internal copilots and automated workflows. Model Context Protocol makes it easy for an AI system to discover tools and call business APIs, but it also gives the model a path to customer data and real actions. This guide lists the main threats, shows a step-by-step hardening tutorial with code, and ends with the checklist I would require before connecting an MCP server to a live product.</p>
+<p>A quick note on my own experience, so you know where I am coming from. I built and published a local stdio MCP server, <a href="https://aisaaswithmustafa.com/blog/build-mcp-server.html">an AI API cost calculator</a>. It has read-only tools, no secrets and no user data, so most of the risks below do not apply to it. I have not run a hosted, multi-user MCP server. The advice here comes from the official MCP documents, OWASP guidance, and from years of securing multi-tenant SaaS APIs, which is the same job with a new kind of caller.</p>
+<p>The official <a href='https://blog.modelcontextprotocol.io/posts/2026-07-28/' target='_blank' rel='noopener noreferrer'>MCP 2026-07-28 release</a> moved the core protocol to stateless requests and updated authorization. The <a href='https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4496698/nsa-releases-security-design-considerations-for-ai-driven-automation-leveraging/' target='_blank' rel='noopener noreferrer'>NSA MCP guidance</a> also warns about dynamic tool calls, implicit trust and shared context. As more UAE organisations move services towards AI-led operations, these controls need to exist before agents receive real permissions.</p>
 <h2>MCP server security starts with a strict trust boundary</h2>
-<p>An MCP server should be treated as a privileged API, not a harmless chatbot plugin. The model can be manipulated by untrusted documents, web pages or user input. Your server must decide what is allowed even when the model asks confidently.</p>
-<p>I would separate read tools from write tools, avoid generic database or shell access, and publish narrow actions such as <code>get_invoice_status</code> or <code>create_support_draft</code>. Tool schemas and dependencies should be versioned and reviewed like normal production code.</p>
-<h2>Use OAuth and least privilege for every MCP request</h2>
-<p>A remote MCP server needs authenticated callers, short-lived tokens and scopes tied to the exact resource. The official <a href='https://ts.sdk.modelcontextprotocol.io/v2/serving/authorization' target='_blank' rel='noopener noreferrer'>MCP TypeScript SDK authorization guide</a> shows bearer-token enforcement, audience validation and per-operation scope checks. Validating only a token signature is not enough; a token issued for another API must not work against your MCP endpoint.</p>
+<p>An MCP server should be treated as a privileged API, not a harmless chatbot plugin. The model can be manipulated by untrusted documents, web pages or user input. This is called prompt injection, and <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/" target="_blank" rel="noopener noreferrer">OWASP lists it as the top risk for LLM applications</a>, including the indirect kind where the bad instruction hides inside a file or web page the model reads. OWASP's advice includes least privilege, human approval for high-risk actions and adversarial testing.</p>
+<p>So your server must decide what is allowed even when the model asks confidently. I would separate read tools from write tools, avoid generic database or shell access, and publish narrow actions such as <code>get_invoice_status</code> or <code>create_support_draft</code>. Tool schemas and dependencies should be versioned and reviewed like normal production code.</p>
+<h2>The main MCP threats and their fixes</h2>
+<p>The official <a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices" target="_blank" rel="noopener noreferrer">MCP security best practices</a> page names most of the attacks below. I added prompt injection from OWASP. The "what it looks like" column is my plain-English reading of each one.</p>
+<table>
+<caption>MCP threats, what they look like in a server, and the fix</caption>
+<thead><tr><th scope="col">Threat</th><th scope="col">What it looks like in an MCP server</th><th scope="col">The fix</th></tr></thead>
+<tbody>
+<tr><th scope="row">Prompt injection and tool misuse</th><td>A web page or document tells the model to call a delete or export tool.</td><td>Narrow tools, read-only by default, server-side approval for writes, adversarial tests.</td></tr>
+<tr><th scope="row">Token passthrough</th><td>The server accepts any token and forwards it to another API.</td><td>Accept only tokens issued for your server (audience check). Never forward them. The spec forbids it.</td></tr>
+<tr><th scope="row">Confused deputy</th><td>A proxy MCP server in front of a third-party API reuses one client ID, so an attacker skips the user's consent.</td><td>Per-client consent page, exact redirect URI matching, a single-use <code>state</code> value.</td></tr>
+<tr><th scope="row">SSRF</th><td>A tool or OAuth discovery step fetches a URL that points to an internal address or cloud metadata.</td><td>HTTPS only, block private and link-local ranges, validate redirects, use an egress proxy.</td></tr>
+<tr><th scope="row">State handle hijacking</th><td>An attacker guesses a cart or workflow ID and the server trusts it.</td><td>Random IDs, bound to the verified user, ownership check on every call.</td></tr>
+<tr><th scope="row">Local server compromise</th><td>A downloaded server or a config startup command runs harmful code on the user's machine.</td><td>Review the exact command, sandbox the process, prefer stdio, pin and audit packages.</td></tr>
+<tr><th scope="row">Over-broad scopes</th><td>One stolen token with <code>admin:*</code> opens everything.</td><td>Start with a minimal scope, ask for more only when needed, log elevations.</td></tr>
+</tbody>
+</table>
+<h2>Local stdio vs remote server: how the risk changes</h2>
+<p>The two transports have very different risk. The authorization spec says stdio servers should not follow the OAuth flow and should read credentials from the environment instead. Remote HTTP servers should follow it.</p>
+<table>
+<caption>Risk comparison: local stdio server vs remote HTTP server</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Local stdio server</th><th scope="col">Remote HTTP server</th></tr></thead>
+<tbody>
+<tr><th scope="row">Who can reach it</th><td>Only the client that started it</td><td>Anyone who can reach the URL</td></tr>
+<tr><th scope="row">Authentication</th><td>None needed, credentials come from the environment</td><td>OAuth 2.1 bearer token on every request</td></tr>
+<tr><th scope="row">Main risk</th><td>Malicious package or startup command running as the user</td><td>Stolen tokens, cross-tenant access, SSRF, abuse</td></tr>
+<tr><th scope="row">Blast radius</th><td>One user's machine</td><td>Every tenant behind the server</td></tr>
+<tr><th scope="row">Rate limits and audit logs</th><td>Rarely needed</td><td>Required</td></tr>
+</tbody>
+</table>
+<p>My cost calculator sits in the left column with almost nothing to steal. A SaaS server sits in the right column, and the rest of this guide is written for it.</p>
+<h2>Hardening tutorial: six steps with code</h2>
+<p>These snippets are small, illustrative examples in TypeScript. Adapt the names to your own project and test them before relying on them.</p>
+<h3 id="step-1-validate-every-input-with-a-schema">Step 1: validate every input with a schema</h3>
+<p>Never trust the arguments a model sends. Define the exact shape and reject everything else. A schema also stops the model from smuggling in extra fields.</p>
+<pre><code>import { z } from 'zod';
+
+const InvoiceInput = z.object({
+  invoiceId: z.string().regex(/^inv_[a-zA-Z0-9]{8,32}$/)
+}).strict(); // unknown keys are rejected
+
+const input = InvoiceInput.parse(args); // throws on bad input</code></pre>
+<p>Note what is missing: there is no <code>tenantId</code> field. That leads to step 2.</p>
+<h3 id="step-2-use-least-privilege-and-read-only-tools-by-default">Step 2: least privilege, read-only by default</h3>
+<p>Resolve the tenant from the verified token, never from the model. The same rule applies to roles. Here is the shape of a read-only tool handler:</p>
+<pre><code>async function getInvoiceStatus(args, auth) {
+  const { invoiceId } = InvoiceInput.parse(args);
+
+  // tenant comes from the verified token, not from args
+  const invoice = await db.invoices.findFirst({
+    where: { id: invoiceId, tenantId: auth.tenantId }
+  });
+  if (!invoice) {
+    return { isError: true, content: [{ type: 'text', text: 'Not found' }] };
+  }
+  return { content: [{ type: 'text', text: `Status: ${invoice.status}` }] };
+}</code></pre>
+<p>Returning "Not found" for another tenant's invoice, instead of "Forbidden", avoids confirming that the ID exists. Write tools get their own scope, such as <code>invoices:write</code>, and a server-checked approval step.</p>
+<h3 id="step-3-verify-the-token-audience-and-never-pass-it-through">Step 3: verify the token and never pass it through</h3>
+<p>The spec requires an MCP server to accept only tokens issued for itself, and says it must not accept or pass on any other tokens. The <a href='https://ts.sdk.modelcontextprotocol.io/v2/serving/authorization' target='_blank' rel='noopener noreferrer'>MCP TypeScript SDK authorization guide</a> shows bearer enforcement with audience validation and scope checks:</p>
 <pre><code>const auth = requireBearerAuth({
   verifier: verifyAccessToken,
   requiredScopes: ['mcp:read'],
   expectedResource: new URL('https://api.example.ae/mcp')
 });
 app.all('/mcp', auth, handler);</code></pre>
-<p>In a multi-tenant SaaS product, the verified identity must flow into every tool handler. Never accept a tenant ID from the model and trust it directly. Resolve the tenant from the authenticated user, then apply the same row-level and role-based rules used by the normal application.</p>
-<h2>Add human approval before high-impact AI actions</h2>
-<p>Reading a knowledge article is not equal to issuing a refund, updating payroll or deleting a record. High-impact tools need a confirmation screen showing the exact action, target and important parameters. Approval should expire and must be checked by the server, not represented by a sentence in the prompt.</p>
-<p>The new MCP specification supports multi round-trip requests for missing input and confirmation. That improves the flow, but it does not replace business authorization. A finance user may approve an invoice action; a support user should not gain that permission because the agent selected the same tool.</p>
+<p>On the client side, the spec requires the <code>resource</code> parameter from RFC 8707 in authorization and token requests, so the token is bound to your server. If your tool must call another API, use a separate credential for that API (your own service account, or a token exchange), never the user's incoming token.</p>
+<h3 id="step-4-allow-list-outbound-urls">Step 4: allow-list outbound URLs</h3>
+<p>If a tool fetches a URL, the model can be tricked into pointing it at an internal address. The MCP guide recommends HTTPS, blocking private and link-local ranges (including <code>169.254.169.254</code>, the cloud metadata address), checking redirects and using an egress proxy. It also warns not to write IP validation by hand. The simplest strong control for your own tools is an allow-list of hosts:</p>
+<pre><code>const ALLOWED_HOSTS = new Set(['api.example.ae', 'docs.example.ae']);
+
+function checkUrl(raw: string): URL {
+  const url = new URL(raw);
+  if (url.protocol !== 'https:') throw new Error('HTTPS only');
+  if (!ALLOWED_HOSTS.has(url.hostname)) throw new Error('Host not allowed');
+  return url;
+}
+
+// redirect: 'manual' so you can check each hop yourself
+const res = await fetch(checkUrl(userUrl), { redirect: 'manual' });</code></pre>
+<p>An allow-list does not replace network controls. Pair it with firewall rules so the server cannot reach internal services anyway.</p>
+<h3 id="step-5-log-decisions-and-add-rate-limits">Step 5: log decisions and add rate limits</h3>
+<p>Log who called which tool, for which tenant, and whether it was allowed. Do not log secrets or full prompts. Add a limit per tenant and tool so a looping agent cannot flood you. This is a simple in-memory version, fine for one instance:</p>
+<pre><code>const hits = new Map&lt;string, number[]&gt;();
+
+function allow(tenantId: string, tool: string, max = 30, windowMs = 60_000) {
+  const key = `${tenantId}:${tool}`;
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter(t =&gt; now - t &lt; windowMs);
+  recent.push(now);
+  hits.set(key, recent);
+  return recent.length &lt;= max;
+}
+
+if (!allow(auth.tenantId, 'get_invoice_status')) {
+  audit({ tenant: auth.tenantId, tool: 'get_invoice_status', decision: 'rate_limited' });
+  throw new Error('Too many requests');
+}</code></pre>
+<p>With several server instances, keep the counters in a shared store such as Redis.</p>
+<h3 id="step-6-require-approval-for-sensitive-writes-and-test-abuse">Step 6: approve sensitive writes and test abuse cases</h3>
+<p>Reading a knowledge article is not the same as issuing a refund or deleting a record. High-impact tools need a confirmation showing the exact action and target, and the server must check that approval. A sentence in the prompt is not an approval. A finance user may approve an invoice action; a support user should not gain that permission because the agent picked the same tool.</p>
+<p>Then try to break it. My test list covers prompt injection, cross-tenant IDs, expired tokens, missing scopes, malicious URLs, retries and partial failures. I also test what happens when the model chooses the wrong tool. The safe result is a denied or reversible action.</p>
 <h2>Protect data, secrets and UAE customer context</h2>
-<p>Send the minimum context required for each call. Keep API keys in a server-side secret store, redact sensitive fields from model-visible responses and block unrestricted outbound requests. Tool output is untrusted input too, so validate it before another privileged tool can act on it.</p>
-<p>For UAE products handling personal data, map which provider receives the prompt, where logs are stored, how long traces remain and whether data crosses borders. My <a href='/blog/uae-pdpl-compliance-saas.html'>UAE PDPL SaaS checklist</a> covers the wider privacy questions.</p>
-<h2>Log decisions and test abuse cases</h2>
-<p>Production logs should capture the caller, tenant, tool, policy decision, outcome and trace ID without dumping secrets or private prompts. Set rate limits per tenant and tool. Alert on repeated denials, unusual write volume, changed tool catalogs and calls outside normal workflows.</p>
-<p>Testing must include prompt injection, cross-tenant IDs, expired tokens, missing scopes, malicious URLs, retries and partial failures. I also test what happens when the model chooses the wrong tool. The safe result is a denied or reversible action, not a clever prompt that usually works.</p>
-<p>The July 2026 MCP specification also tightened OAuth handling: clients validate the authorization-server issuer, credentials stay bound to the server that issued them, and step-up authorization can request additional scopes without silently broadening every session. These protocol controls close real attack paths, but the server still needs resource checks, tenant-aware authorization and explicit policies around every tool call.</p>
+<p>Send the minimum context required for each call. Keep API keys in a server-side secret store and redact sensitive fields from model-visible responses. Tool output is untrusted input too, so validate it before another privileged tool can act on it.</p>
+<p>For UAE products handling personal data, map which provider receives the prompt, where logs are stored, how long traces remain and whether data crosses borders. My <a href='/blog/uae-pdpl-compliance-saas.html'>UAE PDPL SaaS checklist</a> covers the wider privacy questions. For the sign-in side of a remote server, read my guide to <a href="https://aisaaswithmustafa.com/blog/mcp-server-authentication.html">MCP server authentication</a>. If you are still deciding whether you need MCP at all, see <a href="https://aisaaswithmustafa.com/blog/mcp-vs-rest-api-ai-agents.html">MCP vs REST API for AI agents</a>.</p>
 <h2>MCP security checklist before production</h2>
-<ul><li>Inventory every server, tool, owner and deployed version.</li><li>Require OAuth, audience checks and short-lived credentials.</li><li>Apply tenant isolation and role checks inside each handler.</li><li>Remove shell, raw SQL and broad file access.</li><li>Require server-verified approval for sensitive writes.</li><li>Validate inputs, outputs, destinations and updates.</li><li>Record audit evidence without unnecessary secrets.</li><li>Run adversarial tests and define a fast kill switch.</li></ul>
+<ul><li>Inventory every server, tool, owner and deployed version.</li><li>Every tool input is checked by a strict schema.</li><li>Tools are narrow and read-only by default; writes have their own scope.</li><li>OAuth is required for remote servers, with audience checks and short-lived tokens.</li><li>Tenant and role come from the verified token, never from tool arguments.</li><li>No token passthrough to other APIs.</li><li>Outbound URLs are allow-listed, HTTPS only, with private ranges blocked.</li><li>Shell, raw SQL and broad file access are removed.</li><li>Sensitive writes need server-verified approval.</li><li>Logs record caller, tenant, tool and decision without secrets.</li><li>Rate limits exist per tenant and tool, and a kill switch is ready.</li><li>Prompt injection, cross-tenant and expired-token tests pass.</li></ul>
 <h2>Practical takeaway</h2>
-<p>A secure MCP server is still a carefully designed backend service. The protocol can simplify AI integration, but OAuth, tenant isolation, approvals, observability and failure handling remain your responsibility. For UAE AI SaaS, I would launch with a small read-only tool set, measure real usage, then add tightly scoped actions one at a time.</p>
+<p>A secure MCP server is still a carefully designed backend service. The protocol simplifies AI integration, but schema validation, OAuth, tenant isolation, approvals and logging remain your job. For UAE AI SaaS, I would launch with a small read-only tool set, measure real usage, then add tightly scoped actions one at a time.</p>
 <p>If you need help designing a secure AI agent or MCP integration for a UAE product, see my <a href='/ai-saas-development-services.html'>AI SaaS development services</a> or <a href='/#contact'>send me your project details</a>.</p>]]></content:encoded>
     </item>
   </channel>

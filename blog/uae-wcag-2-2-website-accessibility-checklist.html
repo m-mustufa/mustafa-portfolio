@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="Muhammad Mustafa">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-10-06T05:44:28+05:00">
-    <meta property="article:modified_time" content="2026-10-13T00:00:00.000Z">
+    <meta property="article:modified_time" content="2026-12-01T00:00:00+05:00">
     <meta property="article:author" content="Muhammad Mustafa">
     <meta property="article:section" content="Web Engineering">
     <meta property="article:tag" content="UAE WCAG 2.2">
@@ -85,7 +85,7 @@
           "description": "Audit a UAE website against WCAG 2.2 with practical checks for keyboard access, focus, forms, mobile targets, screen readers and release testing.",
           "image": "https://aisaaswithmustafa.com/blog/images/uae-wcag-2-2-website-accessibility-checklist.jpg",
           "datePublished": "2026-10-06T05:44:28+05:00",
-          "dateModified": "2026-10-13T00:00:00.000Z",
+          "dateModified": "2026-12-01T00:00:00+05:00",
           "articleSection": "Web Engineering",
           "keywords": ["UAE WCAG 2.2","Website Accessibility","Dubai Web Development","Accessible SaaS","Frontend Testing"],
           "author": { "@id": "https://aisaaswithmustafa.com/#person" },
@@ -112,7 +112,7 @@
                             <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
                             <div>
                                 <strong>Muhammad Mustafa</strong>
-                                <span>Published <time datetime="2026-10-06T05:44:28+05:00">October 6, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-10-13T00:00:00.000Z">October 13, 2026</time> <i aria-hidden="true"></i> 8 min read</span>
+                                <span>Published <time datetime="2026-10-06T05:44:28+05:00">October 6, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-12-01T00:00:00+05:00">December 1, 2026</time> <i aria-hidden="true"></i> 10 min read</span>
                             </div>
                         </div>
                         <div class="article-topics" aria-label="Article topics">
@@ -140,7 +140,8 @@
                 <ol>
                     <li><a href="#what-uae-wcag-2-2-accessibility-means-in-practice">What UAE WCAG 2.2 accessibility means in practice</a></li>
                     <li><a href="#uae-wcag-2-2-website-accessibility-checklist">UAE WCAG 2.2 website accessibility checklist</a></li>
-                    <li><a href="#how-i-would-test-a-uae-website-or-saas-release">How I would test a UAE website or SaaS release</a></li>
+                    <li><a href="#how-i-would-test-a-uae-website-or-saas-release">How to test a UAE website or SaaS release</a></li>
+                    <li><a href="#arabic-and-rtl-checks-for-uae-sites">Arabic and RTL checks that matter for UAE sites</a></li>
                     <li><a href="#production-readiness-checklist">Production readiness checklist</a></li>
                     <li><a href="#practical-takeaway">Practical takeaway</a></li>
                 </ol>
@@ -155,54 +156,95 @@
                 <div class="article-reading-column">
                     <div class="article-prose prose prose-invert max-w-none">
                         <!-- ARTICLE_CONTENT_START -->
-                        <p>If you are building a public website, customer portal or SaaS product in the UAE, accessibility needs to be part of engineering rather than a plugin installed before launch. This UAE WCAG 2.2 website accessibility checklist explains the practical checks I would use before releasing a production interface: semantic HTML, keyboard access, focus behaviour, forms, authentication, mobile targets, bilingual layouts and real assistive-technology testing.</p>
-<p>The UAE National Digital Accessibility Policy is aimed at making digital products easier to use for people of determination and older people. The current <a href='https://designsystem.gov.ae/guidelines/frontend-development' target='_blank' rel='noopener noreferrer'>UAE Design System front-end guidance</a> tells government teams to follow WCAG 2.2 Level AA, use semantic markup, support keyboard navigation and test with screen readers. The official UAE portal also states that it follows WCAG 2.1 and 2.2 Level AA as a minimum.</p>
-<p>For a private company, the exact legal or contractual obligation depends on its sector, customers and procurement requirements. I treat WCAG 2.2 AA as a strong engineering target, not as a certificate I can declare after running one automated scan. This article is technical guidance, not legal advice.</p>
+                        <p>If you are building a public website, customer portal or SaaS product in the UAE, accessibility needs to be part of engineering, not a plugin added before launch. This UAE WCAG 2.2 website accessibility checklist covers the checks I use before releasing a production interface, each with a clear pass or fail test, followed by a short hands-on testing routine you can run today.</p>
+<p>This is practical engineering guidance, not legal advice. Ask a qualified adviser what applies to your company.</p>
 <h2 class="scroll-mt-28" id="what-uae-wcag-2-2-accessibility-means-in-practice">What UAE WCAG 2.2 accessibility means in practice</h2>
-<p>WCAG is organised around four ideas: content must be perceivable, operable, understandable and robust. Those words become useful only when they are connected to real user journeys. A customer must be able to find a service, understand the page, complete a form, recover from an error and confirm the result without depending on a mouse, perfect vision or one specific device.</p>
-<p>The <a href='https://www.w3.org/TR/WCAG22/' target='_blank' rel='noopener noreferrer'>W3C WCAG 2.2 specification</a> builds on WCAG 2.1 and adds criteria that are especially relevant to modern SaaS interfaces. At Level AA these include keeping keyboard focus from being hidden, providing alternatives to dragging, maintaining minimum target sizes and avoiding authentication steps that depend only on memory or puzzle solving.</p>
-<p>The UAE guidance also makes an important point: adding an accessibility widget does not make the underlying front end accessible. A toolbar cannot repair an unlabeled form, a modal that traps the keyboard incorrectly, a chart with no text alternative or a checkout button that disappears at 200% zoom. The component itself has to work.</p>
+<p>The UAE National Policy for Digital Accessibility, issued in 2024, covers federal ministries, authorities and institutions, plus semi-government entities and their contractors and service providers. It sets <strong>WCAG 2.1 Level AA</strong> as the minimum. The <a href="https://designsystem.gov.ae/guidelines/accessibility" target="_blank" rel="noopener noreferrer">UAE Design System accessibility page</a> says local government and private companies are encouraged, not required, to comply, and that meeting WCAG 2.2 AA also satisfies the minimum.</p>
+<p>The <a href="https://designsystem.gov.ae/guidelines/frontend-development" target="_blank" rel="noopener noreferrer">UAE Design System front-end guidance</a> goes further and tells teams to follow WCAG 2.2 Level AA, support Arabic and English, and test with screen readers such as JAWS, Narrator or NVDA. It also says an accessibility plugin does not make a front end accessible. I agree: a toolbar cannot repair an unlabeled form or a dialog that traps the keyboard.</p>
+<p>For a private company, any legal or contract duty depends on your sector, customers and tender requirements. I treat WCAG 2.2 AA as a strong engineering target, not as a certificate I can claim after one automated scan.</p>
+<p>The <a href="https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/" target="_blank" rel="noopener noreferrer">W3C summary of what is new in WCAG 2.2</a> lists six new criteria at Level A and AA. WCAG 2.2 also removed the old 4.1.1 Parsing criterion. These are the ones I check first:</p>
+<ul>
+<li><strong>2.4.11 Focus Not Obscured (AA):</strong> a focused item must not be fully hidden by sticky content.</li>
+<li><strong>2.5.7 Dragging Movements (AA):</strong> anything done by dragging needs a simple click or tap alternative.</li>
+<li><strong>2.5.8 Target Size, Minimum (AA):</strong> targets should be at least 24 by 24 CSS pixels, or have enough spacing.</li>
+<li><strong>3.3.8 Accessible Authentication, Minimum (AA):</strong> login must not depend on memory or puzzles without an alternative.</li>
+<li><strong>3.3.7 Redundant Entry (A):</strong> do not ask users to retype information they already gave in the same process.</li>
+<li><strong>3.2.6 Consistent Help (A):</strong> help links, chat or contact options repeat in the same place on every page.</li>
+</ul>
 <h2 class="scroll-mt-28" id="uae-wcag-2-2-website-accessibility-checklist">UAE WCAG 2.2 website accessibility checklist</h2>
-<h3>1. Start with semantic HTML and a predictable page structure</h3>
-<p>Use real headings, navigation landmarks, lists, buttons and form controls before adding ARIA. Each page needs one clear H1 followed by a logical H2 and H3 hierarchy. A screen-reader user should be able to jump between the header, navigation, main content and footer without listening to the whole page.</p>
-<p>A common front-end mistake is turning a styled <code>div</code> into a button. It may respond to a mouse click but provide no keyboard behaviour, role or accessible name. A native <code>button</code> already supplies those behaviours and is easier to maintain across React, Next.js, Angular and plain HTML.</p>
+<p>Each item below ends with a pass test. If you cannot say yes to it, it is a fail.</p>
+<h3>1. Use semantic HTML and a predictable page structure</h3>
+<p>Use real headings, landmarks, lists, buttons and form controls before adding ARIA. One H1 per page, then a logical H2 and H3 order. A common mistake is a styled <code>div</code> used as a button. It takes a mouse click but has no keyboard behaviour, role or name. A native <code>button</code> gives all three for free.</p>
+<p><strong>Pass:</strong> every control has an accessible name, and a screen-reader user can jump from header to navigation to main content to footer.</p>
 <h3>2. Complete every important journey with a keyboard</h3>
-<p>Disconnect the mouse and test the navigation, menus, filters, modal dialogs, pricing tabs, forms and checkout flow using Tab, Shift+Tab, Enter, Space and Escape. Focus order should follow the visual and reading order. There should be no keyboard traps, and focus should return to a sensible place when a dialog closes.</p>
-<p>Sticky headers, cookie notices and chat widgets can cover the active element. WCAG 2.2 adds a Level AA requirement for focus not to be entirely hidden by author-created content. I check this on desktop and mobile-sized viewports, not only in a wide browser.</p>
-<h3>3. Make focus visible and touch targets usable</h3>
-<p>Do not remove the browser outline unless you replace it with an equally clear focus style. The indicator needs enough contrast against light and dark states. Test focus on cards, icon buttons and controls inside menus, because those are where custom CSS often hides it.</p>
-<p>WCAG 2.2 Level AA introduces a minimum target-size criterion of 24 by 24 CSS pixels, with defined exceptions. In production design I usually aim for larger controls where the layout allows it, especially for mobile navigation, pagination, close buttons and compact dashboard actions.</p>
-<h3>4. Give forms real labels, instructions and recoverable errors</h3>
-<p>Placeholder text is not a label. Associate every input with a visible label and connect supporting help or error text through <code>aria-describedby</code> when needed. Required status should be communicated in text and programmatically, not by colour alone.</p>
-<p>When submission fails, move focus to an error summary or announce the result with a polite live region. Preserve the values the user already entered. For payment, legal or destructive actions, provide a review or confirmation step so the user can correct a mistake.</p>
+<p>Put the mouse aside and use Tab, Shift+Tab, Enter, Space and Escape on menus, filters, dialogs, pricing tabs, forms and checkout. Focus should follow the visual order, and return to a sensible place when a dialog closes.</p>
+<p><strong>Pass:</strong> no keyboard traps, no skipped controls, and every action available with a mouse is available without one.</p>
+<h3>3. Keep focus visible and not hidden (2.4.11)</h3>
+<p>Do not remove the browser outline unless you replace it with a clear style that has at least 3:1 contrast against its surroundings. Sticky headers, cookie banners and chat widgets often cover the focused element, so test on a phone-sized viewport too.</p>
+<p><strong>Pass:</strong> when you tab through the page, the focused item is never completely covered and you can always see where you are.</p>
+<h3>4. Make targets large enough (2.5.8)</h3>
+<p>The WCAG 2.2 minimum is 24 by 24 CSS pixels, with exceptions for spacing, inline links and some other cases. I aim higher for mobile navigation, close buttons, pagination and dense dashboard actions.</p>
+<p><strong>Pass:</strong> every icon button and small control is at least 24 by 24 CSS pixels, or has enough space around it that a 24 pixel circle centred on it does not touch another target.</p>
+<h3>5. Offer alternatives to dragging (2.5.7)</h3>
+<p>Kanban boards, sliders, file reorder lists and map pins are common dragging traps. Add buttons such as "Move up" and "Move down", or a numeric input.</p>
+<p><strong>Pass:</strong> a user with one finger or a keyboard can finish the same task without dragging.</p>
+<h3>6. Give forms real labels and recoverable errors</h3>
+<p>Placeholder text is not a label. Every input needs a visible label, and help or error text should be linked with <code>aria-describedby</code>. Do not ask for the same data twice in one flow (3.3.7): pre-fill it or let the user pick the earlier value. Keep the same help link or chat button in the same spot on every page (3.2.6).</p>
+<p>When submission fails, move focus to an error summary or announce it in a live region, and keep what the user typed.</p>
+<p><strong>Pass:</strong> each field has a label you can click, errors say what to fix in plain words, and nothing already entered is lost.</p>
+<h3>7. Design accessible authentication (3.3.8)</h3>
+<p>Allow paste and password managers. Do not force users to transcribe a code from memory or solve a puzzle without another way in. Label one-time code fields clearly and support autofill. This applies to UAE PASS flows too: the identity check is external, but the redirect, callback errors and recovery screens are yours. My <a href="/blog/uae-pass-nextjs-nodejs-integration.html">UAE PASS integration guide for Next.js and Node.js</a> covers the technical side of that flow.</p>
+<p><strong>Pass:</strong> a user can sign in with a password manager and no cognitive test, or an alternative is offered.</p>
+<h3>8. Respect zoom, reflow, contrast and motion</h3>
+<p>Text and controls need enough contrast in hover, disabled and error states, not only the default state. Animations should respect <code>prefers-reduced-motion</code>, and auto-updating content needs a pause control.</p>
+<p><strong>Pass:</strong> normal text meets 4.5:1, large text and UI parts meet 3:1, and the page reflows at 400% zoom (320 CSS pixels wide) with no horizontal scrolling for ordinary content.</p>
+<h3>9. Provide alternatives for images, charts and media</h3>
+<p>Informative images need alt text that explains their purpose in context. Decorative images use <code>alt=""</code>. Charts need a short summary and access to the key values. Video needs captions, and audio needs a transcript.</p>
+<p><strong>Pass:</strong> no information exists only inside an image, chart or video.</p>
+<h2 class="scroll-mt-28" id="how-i-would-test-a-uae-website-or-saas-release">How to test a UAE website or SaaS release</h2>
+<p>I use automation as a first pass, not the verdict. A rules engine cannot tell whether a workflow makes sense. Here is the routine I follow on the main journeys: sign in, search, submit a lead form, pay, change settings, recover from an error.</p>
+<ol>
+<li><strong>Run an automated scan.</strong> Open Chrome DevTools and run Lighthouse (Accessibility category), or install the axe DevTools extension and scan each shared template. Fix missing names, contrast and structure errors first. Treat a good score as a starting point only.</li>
+<li><strong>Do a keyboard-only pass.</strong> Reload the page, press Tab from the top and walk the whole journey. Note any control you cannot reach, any hidden focus and any trap.</li>
+<li><strong>Check zoom and reflow.</strong> Set the browser zoom to 400% in a desktop window about 1280 pixels wide. That equals roughly 320 CSS pixels. Content should stack into one column without sideways scrolling or clipped text.</li>
+<li><strong>Measure target size.</strong> In DevTools, inspect small buttons and read the box size. Anything under 24 by 24 CSS pixels with tight neighbours is a fail.</li>
+<li><strong>Listen with a screen reader.</strong> Use NVDA on Windows (free) or VoiceOver on Mac (Cmd+F5). Open the form journey, look away from the screen for a minute and check that every field, button and error is announced with a sensible name.</li>
+<li><strong>Repeat in Arabic.</strong> Switch the language and run steps 2 to 5 again. Layout bugs often show up only in the right-to-left version.</li>
+</ol>
+<p>For component-based apps, put accessibility tests next to the design system. A button or dialog fixed once improves every screen that uses it. I also log accessibility defects in the normal issue tracker with an owner and severity, not in a separate document nobody reopens.</p>
+<h3>A common failure, before and after</h3>
+<p>The most frequent bug I find in reviews is an input with only a placeholder and no connection to its error message.</p>
+<p><strong>Before (fails):</strong></p>
+<pre><code>&lt;input type=&quot;email&quot; placeholder=&quot;Email&quot;&gt;
+&lt;span class=&quot;err&quot;&gt;Invalid email&lt;/span&gt;</code></pre>
+<p><strong>After (passes):</strong></p>
 <pre><code>&lt;label for=&quot;email&quot;&gt;Work email&lt;/label&gt;
 &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot;
-  autocomplete=&quot;email&quot; aria-describedby=&quot;email-error&quot;&gt;
+  autocomplete=&quot;email&quot; aria-invalid=&quot;true&quot;
+  aria-describedby=&quot;email-error&quot;&gt;
 &lt;p id=&quot;email-error&quot; role=&quot;alert&quot;&gt;
   Enter an email address such as name@company.ae.
 &lt;/p&gt;</code></pre>
-<p>In a React or Angular component, render the message only when an error exists, but keep the association and focus-management logic predictable. Do not announce validation on every keystroke unless the feedback genuinely helps.</p>
-<h3>5. Design accessible authentication</h3>
-<p>Login flows deserve their own review. Allow password managers and paste. Provide a reveal-password control with an accessible name. Avoid puzzles or memory tests unless an accessible alternative exists. If the product uses one-time codes, label the fields clearly, support autofill where possible and give users enough time to complete the process.</p>
-<p>This matters for UAE PASS integrations as well as local authentication. External identity verifies a person, but your application still owns the usability of the redirect, callback errors, account linking and recovery screens.</p>
-<h3>6. Test Arabic, English and right-to-left layouts</h3>
-<p>Accessibility and internationalisation overlap. Set the correct page language and mark isolated phrases when the language changes. For Arabic, use proper right-to-left layout rather than visually reversing individual components. Check reading order, icon direction, form alignment, validation messages and mixed Arabic-English values such as email addresses or reference numbers. For the full Arabic and English page plan, see my guide to <a href="/blog/web-design-dubai-arabic-english-websites.html">bilingual web design for Dubai businesses</a>.</p>
-<p>Text expansion can expose layout failures even before translation is complete. Buttons should not clip longer labels, headings should reflow and cards should grow without hiding content. Do not lock essential text inside images.</p>
-<h3>7. Respect zoom, reflow, contrast and reduced motion</h3>
-<p>Test at 200% zoom and at a narrow viewport. Users should not need horizontal scrolling to read ordinary content, and fixed-height containers should not cut off enlarged text. Maintain sufficient contrast for body text, controls, icons and focus indicators, including hover, disabled and error states.</p>
-<p>Animations should respect <code>prefers-reduced-motion</code>. A decorative hero effect can be removed without affecting the message. A carousel, progress animation or auto-updating dashboard needs pause controls and an alternative that does not make the task depend on motion.</p>
-<h3>8. Provide meaningful alternatives for images, charts and media</h3>
-<p>Informative images need alt text that explains their purpose in context. Decorative images should use an empty alt attribute. Charts need a concise summary and access to the underlying important values; screenshots should not be the only way technical instructions are communicated. Video needs captions, and audio-only information needs a transcript.</p>
-<h2 class="scroll-mt-28" id="how-i-would-test-a-uae-website-or-saas-release">How I would test a UAE website or SaaS release</h2>
-<p>I use automation as the first pass, not the final verdict. Lighthouse, axe or another rules engine can detect missing names, contrast failures and structural problems, but it cannot decide whether a workflow makes sense or whether an alt description communicates the right information.</p>
-<p>My release process starts with representative journeys: sign in, search, filter, submit a lead form, complete a payment, update account settings and recover from an error. I run automated checks on the shared templates, then perform keyboard-only testing, zoom and reflow checks, reduced-motion testing and screen-reader checks with tools such as NVDA or Narrator. Mobile testing includes touch targets, orientation and visible focus where an external keyboard is used.</p>
-<p>For component-based applications, accessibility tests should sit close to the design system. A button, dialog or input fixed once should improve every screen that uses it. I also keep accessibility regressions in the normal issue tracker with an owner and severity instead of placing them in a separate document that nobody revisits.</p>
+<p>The label stays visible after typing, the screen reader reads the error with the field, and <code>autocomplete</code> helps users and password managers. In React or Angular, render the message only when an error exists, and do not announce validation on every keystroke.</p>
+<p>A matching focus fix: replace <code>outline: none</code> with <code>:focus-visible { outline: 3px solid #106473; outline-offset: 2px; }</code> and check that colour against your background.</p>
+<h2 class="scroll-mt-28" id="arabic-and-rtl-checks-for-uae-sites">Arabic and RTL checks that matter for UAE sites</h2>
+<p>Accessibility and internationalisation overlap, and this is where many bilingual UAE sites slip.</p>
+<ul>
+<li>Set <code>lang="ar"</code> and <code>dir="rtl"</code> on the <code>html</code> element of Arabic pages, and <code>lang="en"</code> with <code>dir="ltr"</code> on English pages. Screen readers use <code>lang</code> to pick the right voice.</li>
+<li>Mark language changes inside a page, for example <code>&lt;span lang="en"&gt;Dubai Marina&lt;/span&gt;</code> inside Arabic text.</li>
+<li>Mixed-direction values such as email addresses, phone numbers and reference codes can scramble. Use <code>dir="ltr"</code> on those fields, or wrap inline values in <code>&lt;bdi&gt;</code>.</li>
+<li>Use CSS logical properties (<code>margin-inline-start</code>, <code>padding-inline-end</code>) so layouts mirror correctly.</li>
+<li>Mirror directional icons such as arrows and back buttons, but not logos, phone icons or media controls.</li>
+<li>Check that validation messages, focus order and table reading order follow right-to-left flow.</li>
+<li>Never put essential text inside images. Longer Arabic or English labels should not clip buttons.</li>
+</ul>
+<p>For the full page plan, see my guide to <a href="/blog/web-design-dubai-arabic-english-websites.html">bilingual web design for Dubai businesses</a>.</p>
 <h2 class="scroll-mt-28" id="production-readiness-checklist">Production readiness checklist</h2>
-<ul><li>Every page has a unique title, one H1 and clear landmarks.</li><li>All controls have accessible names and correct native semantics.</li><li>Important journeys work with keyboard only.</li><li>Focus remains visible and is not covered by sticky content.</li><li>Forms provide labels, instructions and useful error recovery.</li><li>Authentication supports password managers and accessible alternatives.</li><li>Text, controls and focus indicators meet contrast requirements.</li><li>Pages reflow at zoom without clipping essential content.</li><li>Arabic and English layouts have correct language and reading direction.</li><li>Motion can be reduced and auto-updating content can be controlled.</li><li>Images, charts and media provide appropriate alternatives.</li><li>Automated checks are backed by manual and assistive-technology testing.</li></ul>
-<p>If you are already reviewing security and privacy, accessibility belongs in the same production gate. My <a href='/blog/nextjs-security-checklist-2026.html'>Next.js security checklist</a> covers another part of that release process, while the <a href='/full-stack-development-services-dubai.html'>UAE full-stack development page</a> explains how I approach complete product delivery.</p>
+<ul><li>Every page has a unique title, one H1 and clear landmarks.</li><li>All controls have accessible names and native semantics.</li><li>Important journeys work with keyboard only.</li><li>Focus is visible and not covered by sticky content.</li><li>Targets are at least 24 by 24 CSS pixels or properly spaced.</li><li>Drag actions have a click or tap alternative.</li><li>Forms have labels, linked errors and no repeated entry.</li><li>Login supports password managers with no puzzle-only step.</li><li>Contrast passes, and pages reflow at 400% zoom.</li><li>Arabic and English pages have correct <code>lang</code> and <code>dir</code>.</li><li>Motion can be reduced and auto-updating content paused.</li><li>Images, charts and media have alternatives.</li><li>Automated results are backed by keyboard and screen-reader testing.</li></ul>
+<p>Accessibility belongs in the same release gate as security and privacy. My <a href="/blog/nextjs-security-checklist-2026.html">Next.js security checklist</a> and the <a href="/blog/uae-pdpl-compliance-saas.html">UAE PDPL compliance checklist for SaaS</a> cover two other parts of that gate, and the <a href='/full-stack-development-services-dubai.html'>UAE full-stack development page</a> explains how I approach complete product delivery.</p>
 <h2 class="scroll-mt-28" id="practical-takeaway">Practical takeaway</h2>
-<p>An accessible UAE website is not created by adding a badge or passing one score. It comes from semantic components, visible focus, usable forms, keyboard support, bilingual testing and repeated checks on the actual journeys customers need to complete.</p>
-<p>Start with the highest-value workflow and fix the shared components underneath it. That creates a better product for people of determination, older users, mobile users, keyboard users and customers working in difficult conditions. It also produces cleaner front-end code and fewer surprises during procurement or audit.</p>
+<p>An accessible UAE website does not come from a badge or one good score. It comes from semantic components, visible focus, usable forms, keyboard support, bilingual testing and repeated checks on the journeys customers actually use.</p>
+<p>Start with your highest-value workflow and fix the shared components underneath it. You get a better product for keyboard users, older users, mobile users and people of determination, plus cleaner front-end code and fewer surprises in procurement.</p>
 <p>If you need a practical accessibility review or want to build a WCAG-aware SaaS platform for the UAE, <a href='/#contact'>send me the project details</a>.</p>
                         <!-- ARTICLE_CONTENT_END -->
                     </div>

@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="Muhammad Mustafa">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-11-24T01:57:14.960Z">
-    <meta property="article:modified_time" content="2026-11-24T01:57:14.960Z">
+    <meta property="article:modified_time" content="2026-12-01T00:00:00+05:00">
     <meta property="article:author" content="Muhammad Mustafa">
     <meta property="article:section" content="AI Engineering">
     <meta property="article:tag" content="Build MCP Server">
@@ -85,7 +85,7 @@
           "description": "How to build an MCP server in Node.js from a real project: zod tools, stdio, a real client test, npm publish and the MCP Registry, plus the bug I hit.",
           "image": "https://aisaaswithmustafa.com/blog/images/build-mcp-server-nodejs-developer-terminal.jpg",
           "datePublished": "2026-11-24T01:57:14.960Z",
-          "dateModified": "2026-11-24T01:57:14.960Z",
+          "dateModified": "2026-12-01T00:00:00+05:00",
           "articleSection": "AI Engineering",
           "keywords": ["Build MCP Server","Model Context Protocol","MCP Registry","Node.js","AI API Cost"],
           "author": { "@id": "https://aisaaswithmustafa.com/#person" },
@@ -112,7 +112,7 @@
                             <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
                             <div>
                                 <strong>Muhammad Mustafa</strong>
-                                <span>Published <time datetime="2026-11-24T01:57:14.960Z">November 24, 2026</time> <i aria-hidden="true"></i> 9 min read</span>
+                                <span>Published <time datetime="2026-11-24T01:57:14.960Z">November 24, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-12-01T00:00:00+05:00">December 1, 2026</time> <i aria-hidden="true"></i> 10 min read</span>
                             </div>
                         </div>
                         <div class="article-topics" aria-label="Article topics">
@@ -138,7 +138,11 @@
                 <p>In this guide</p>
                 <h2 id="table-of-contents">Table of contents</h2>
                 <ol>
+                    <li><a href="#what-mcp-actually-is">What MCP actually is</a></li>
+                    <li><a href="#do-you-need-node-js-for-mcp">Do you need Node.js for MCP?</a></li>
+                    <li><a href="#local-stdio-vs-hosted-streamable-http">Local (stdio) vs hosted (Streamable HTTP)</a></li>
                     <li><a href="#how-to-build-an-mcp-server-in-node-js">How to build an MCP server in Node.js</a></li>
+                    <li><a href="#wrap-a-rest-api-as-an-mcp-tool">Wrap a REST API as an MCP tool</a></li>
                     <li><a href="#live-rates-without-breaking-offline-use">Live rates without breaking offline use</a></li>
                     <li><a href="#testing-an-mcp-server-with-a-real-client">Testing an MCP server with a real client</a></li>
                     <li><a href="#how-to-publish-an-mcp-server-npm-the-registry-and-directories">How to publish an MCP server: npm, the Registry and directories</a></li>
@@ -156,17 +160,47 @@
                     <div class="article-prose prose prose-invert max-w-none">
                         <!-- ARTICLE_CONTENT_START -->
                         <p>I wanted first-hand experience before writing more about MCP, so I built and shipped a real server: <code>ai-api-cost-mcp</code>, a small tool that lets an AI assistant estimate and compare OpenAI, Claude and Gemini API costs. This guide shows how to build an MCP server in Node.js the way I did it, from the first tool to npm and the official MCP Registry.</p>
-<p>I cover the tool definitions, the one stdio rule you cannot break, live prices with a safe fallback, the timeout I had to fix, testing with a real MCP client, and what publishing really involved. It all happened between 22 and 24 November 2026, and the code is public on <a href="https://github.com/m-mustufa/ai-api-cost-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+<p>This guide explains what MCP is, whether you need Node.js, local versus hosted servers, and then walks through my build and publish steps, including the bug I hit.</p>
+
+<h2 class="scroll-mt-28" id="what-mcp-actually-is">What MCP actually is</h2>
+<p>The Model Context Protocol (MCP) is an open standard that lets an AI app use tools and data someone else wrote. The <a href="https://modelcontextprotocol.io/docs/learn/architecture" target="_blank" rel="noopener noreferrer">official architecture overview</a> names three parts:</p>
+<ul>
+<li><strong>Host:</strong> the AI app you use, such as Claude Desktop, Claude Code or VS Code.</li>
+<li><strong>Client:</strong> a piece inside the host that keeps one connection to one server. The host creates a client for each server.</li>
+<li><strong>Server:</strong> your program. It provides context to the client.</li>
+</ul>
+<p>A server can offer three kinds of things: tools (functions the AI can call), resources (data it can read) and prompts (reusable templates). Most servers, including mine, only need tools. A tool is a name, a plain-English description and an input schema. The client lists the tools, the model picks one when a question needs it, and the client sends the call to your server.</p>
+<p>MCP is not a framework or a hosting product. It is an agreed message format, JSON-RPC 2.0, plus two ways to carry it. If you are still deciding whether you need MCP at all, I compared it with plain HTTP APIs in <a href="/blog/mcp-vs-rest-api-ai-agents.html">MCP vs REST API for AI agents</a>.</p>
+
+<h2 class="scroll-mt-28" id="do-you-need-node-js-for-mcp">Do you need Node.js for MCP?</h2>
+<p>No. MCP is a protocol, so any language that can read and write the messages can build a server. You also do not have to write the protocol code yourself. The <a href="https://modelcontextprotocol.io/docs/sdk" target="_blank" rel="noopener noreferrer">official SDK page</a> lists TypeScript, Python, C#, Go, Rust and Ruby as Tier 1 SDKs, Java as Tier 2, and Swift, PHP and Kotlin as Tier 3.</p>
+<p>I picked Node.js for two practical reasons. My calculator was already JavaScript, and a Node package runs on a user's machine with one line, <code>npx -y ai-api-cost-mcp</code>. If your code is Python or Go, use that SDK instead. The ideas below stay the same.</p>
+
+<h2 class="scroll-mt-28" id="local-stdio-vs-hosted-streamable-http">Local (stdio) vs hosted (Streamable HTTP)</h2>
+<p>The same server logic can run in two ways. The official docs describe two transports: stdio, where the host starts your server as a local process and they talk through standard input and output, and Streamable HTTP, where the server runs somewhere else and clients reach it over HTTP.</p>
+<div class="overflow-x-auto">
+<table>
+<caption>Local stdio server compared with a hosted Streamable HTTP server</caption>
+<thead>
+<tr><th scope="col">Question</th><th scope="col">Local (stdio)</th><th scope="col">Hosted (Streamable HTTP)</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Where it runs</th><td>On the user's machine</td><td>On your server or cloud</td></tr>
+<tr><th scope="row">Who it serves</th><td>Usually one client</td><td>Many clients</td></tr>
+<tr><th scope="row">Sign-in</th><td>None, it is a local process</td><td>You must add it (the docs recommend OAuth)</td></tr>
+<tr><th scope="row">Updates</th><td>Users update the package</td><td>You deploy once for everyone</td></tr>
+<tr><th scope="row">Best for</th><td>Local files, small tools, pure calculations</td><td>Shared company data, accounts, paid products</td></tr>
+</tbody>
+</table>
+</div>
+<p>Pick stdio when the tool is small and needs nothing private from you. Pick hosted when users should connect without installing anything, or when the tool touches shared data that needs real access control. A hybrid is fine too: local tools for simple jobs, a hosted server for data that must stay with you.</p>
+<p>My server is the local kind. I did not build a hosted one, so I will not pretend to give a hosted tutorial. If you go that way, authentication becomes the main job, and my <a href="/blog/mcp-server-authentication.html">MCP server authentication guide</a> and <a href="/blog/mcp-server-security-uae-ai-saas.html">MCP server security checklist</a> cover it.</p>
 
 <h2 class="scroll-mt-28" id="how-to-build-an-mcp-server-in-node-js">How to build an MCP server in Node.js</h2>
-
-<h3>What an MCP server is, in plain words</h3>
-<p>The Model Context Protocol (MCP) is an open standard that lets AI apps such as Claude Desktop, Claude Code or Cursor use tools that someone else wrote. Your server describes its tools: a name, a description and the inputs each one accepts. The AI app, called the client, reads that list and calls a tool when a question needs it.</p>
-<p>My server uses the stdio transport. The client starts the server as a child process, and the two exchange JSON messages through standard input and output. There is no port, no hosting and no login, which makes stdio the simplest place to start. If you are still deciding whether you need MCP at all, I compared it with plain HTTP APIs in <a href="/blog/mcp-vs-rest-api-ai-agents.html">MCP vs REST API for AI agents</a>.</p>
+<p>The server has three read-only tools: <code>list_models</code> shows the models and rates it knows, <code>estimate_cost</code> prices one model for a workload, and <code>compare_models</code> ranks every model for the same workload.</p>
 
 <h3>One calculator for the website and the server</h3>
-<p>The server has three read-only tools: <code>list_models</code> shows the models and rates it knows, <code>estimate_cost</code> prices one model for a workload, and <code>compare_models</code> ranks every model for the same workload. Those numbers already existed on my site in the free <a href="/tools/ai-api-cost-calculator.html">AI API Cost Calculator</a>.</p>
-<p>I did not want two copies of the pricing logic drifting apart, so the server runs the same calculator module as the web page. A small script, <code>scripts/sync-calculator.mjs</code>, copies the website file into the package, and npm runs it on <code>prepack</code> before every publish. The page and the server cannot disagree about a rate or a formula. If you are wrapping an existing product in MCP, start the same way: reuse code your product already trusts and keep the MCP layer thin.</p>
+<p>The rates already lived on my site in the free <a href="/tools/ai-api-cost-calculator.html">AI API Cost Calculator</a>. To avoid two copies of the pricing logic drifting apart, the server runs the same calculator module. A small script, <code>scripts/sync-calculator.mjs</code>, copies the website file into the package on <code>prepack</code>, before every publish. If you are wrapping an existing product in MCP, start the same way: reuse code your product already trusts and keep the MCP layer thin.</p>
 
 <h3>Registering tools with zod</h3>
 <p>I used the official TypeScript SDK from plain JavaScript (<code>@modelcontextprotocol/sdk</code> 1.32.2 with zod 4.6.7). Each tool is one <code>registerTool</code> call with a name, a config object and a handler. This is the shortest one, simplified a little:</p>
@@ -194,49 +228,53 @@ server.registerTool(
 );
 
 await server.connect(new StdioServerTransport());</code></pre>
-<p>The zod schema does two jobs: the SDK turns it into the JSON Schema the client sees, and it checks arguments before my handler runs. Descriptions matter more than I expected: the model reads them to pick a tool and fill each field, so write them like help text for a new colleague.</p>
-<p>The annotations tell the client these tools only read and calculate. They are hints, not a security boundary.</p>
+<p>The zod schema does two jobs: the SDK turns it into the JSON Schema the client sees, and it checks arguments before my handler runs. Descriptions matter more than I expected: the model reads them to pick a tool and fill each field, so write them like help text for a new colleague. The annotations tell the client these tools only read and calculate. They are hints, not a security boundary.</p>
 
 <h3>Text for the model, structuredContent for code</h3>
-<p>Every tool returns a readable text answer, usually a Markdown table, plus the same numbers as <code>structuredContent</code>, a plain JSON object. The assistant shows and reasons about the text. My test reads the JSON, and so can any program, without parsing text.</p>
-<p>When someone asks for a model the server does not know, the handler does not throw. It returns a normal result with <code>isError: true</code> and a message listing the known model ids, so the model can correct itself and try again.</p>
+<p>Every tool returns a readable text answer, usually a Markdown table, plus the same numbers as <code>structuredContent</code>, a plain JSON object. The assistant reasons about the text, and my test reads the JSON. When someone asks for a model the server does not know, the handler does not throw. It returns a normal result with <code>isError: true</code> and a message listing the known model ids, so the model can correct itself and try again.</p>
 
 <h3>On stdio, logs go to stderr</h3>
 <p>This rule breaks most first servers. On stdio, standard output is the protocol channel, so a stray <code>console.log</code> puts text there that the client cannot parse. The official <a href="https://modelcontextprotocol.io/docs/tools/debugging" target="_blank" rel="noopener noreferrer">MCP debugging guide</a> says local servers should not log to stdout. My server logs with <code>console.error</code>, which goes to stderr, and the host app captures it.</p>
+
+<h2 class="scroll-mt-28" id="wrap-a-rest-api-as-an-mcp-tool">Wrap a REST API as an MCP tool</h2>
+<p>Many readers ask how to turn an existing API into an MCP server, for example a Reddit or GitHub one. The pattern is always the same: one tool per useful question, a narrow zod schema, one HTTP call, a trimmed result, and a clear error when the call fails. This is an illustrative example, not something I built or shipped. It reads public repository details from the GitHub REST API and uses the same SDK style as above:</p>
+<pre><code>server.registerTool(
+  "get_repo",
+  {
+    description: "Get the description, stars and open issues of a public GitHub repo.",
+    inputSchema: { owner: z.string(), repo: z.string() },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  async ({ owner, repo }) =&gt; {
+    const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const res = await fetch(url, {
+      headers: { "User-Agent": "my-mcp-example", Accept: "application/vnd.github+json" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      return { isError: true, content: [{ type: "text", text: `GitHub returned ${res.status}.` }] };
+    }
+    const r = await res.json();
+    const summary = { name: r.full_name, description: r.description, stars: r.stargazers_count, openIssues: r.open_issues_count };
+    return { content: [{ type: "text", text: JSON.stringify(summary, null, 2) }], structuredContent: summary };
+  }
+);</code></pre>
+<p>Four habits help. Return a small summary, not the raw response, so you do not fill the model's context. Keep API keys in environment variables, never in tool arguments. Set a timeout. Return <code>isError</code> instead of throwing. An API with its own rules, such as Reddit's login and rate limits, needs those handled inside the handler.</p>
 
 <h2 class="scroll-mt-28" id="live-rates-without-breaking-offline-use">Live rates without breaking offline use</h2>
 <p>AI API prices change, and I did not want a new npm release for every price update. So the site build also publishes a public file, <code>/tools/ai-api-pricing.json</code>, generated from the same calculator module. The server tries that file and falls back to the rates bundled in the package.</p>
 
 <h3>Validate everything you download</h3>
-<p>The server treats the live file as untrusted input:</p>
-<ul>
-<li>It checks every model entry: text fields must be present, and every rate, including promotional rates, must be a finite number of zero or more.</li>
-<li>It uses the live table only if its verified date is at least as new as the bundled one, so an old copy can never roll prices back.</li>
-<li>It caches the result for 12 hours.</li>
-<li>Setting <code>AI_API_COST_MCP_OFFLINE=1</code> skips the request completely.</li>
-</ul>
-<p>It is a plain GET of a static file. Nothing the user types is sent anywhere, and the README says so.</p>
+<p>The server treats the live file as untrusted input. It checks every entry, requires every rate to be a finite number of zero or more, and uses the live table only if its verified date is at least as new as the bundled one, so an old copy can never roll prices back. The result is cached for 12 hours, and <code>AI_API_COST_MCP_OFFLINE=1</code> skips the request. It is a plain GET of a static file, and nothing the user types is sent anywhere.</p>
 
 <h3>The timeout that was too tight</h3>
-<p>My first version gave that request 2.5 seconds. In my tests, a cold first request, which needs a DNS lookup and a TLS handshake, took roughly 0.9 to 1.8 seconds. That was too close. On a slower connection the request would be cut off, and a fresh install would quietly answer with bundled rates.</p>
-<p>The fix had three parts: a 5-second timeout, a warm-up call right after <code>server.connect</code>, and one shared in-flight promise so the warm-up and an early tool call never send two requests:</p>
-<pre><code>let inflight = null;
+<p>My first version gave that request 2.5 seconds. In my tests a cold first request, with its DNS lookup and TLS handshake, took roughly 0.9 to 1.8 seconds. That was too close, and a slow connection would quietly fall back to bundled rates. The fix: a 5-second timeout, a warm-up call after <code>server.connect</code>, and one shared in-flight promise so the warm-up and an early tool call never send two requests. Every answer also says which rate table it used and when those rates were verified, because a silent fallback is good for users and bad for debugging.</p>
 
-export async function getRateTable() {
-  if (cache &amp;&amp; Date.now() - cache.loadedAt &lt; REFRESH_MS) return cache.table;
-  if (!inflight) inflight = loadRateTable().finally(() =&gt; (inflight = null));
-  return inflight;
-}
-
-// index.js, right after server.connect(transport)
-getRateTable().catch(() =&gt; {});</code></pre>
-<p>A silent fallback is good for users and bad for debugging, so every answer says which rate table it used and when those rates were verified.</p>
 
 <h2 class="scroll-mt-28" id="testing-an-mcp-server-with-a-real-client">Testing an MCP server with a real client</h2>
-<p>I wanted a check I could rerun with one command, so I wrote <code>test/smoke.mjs</code> with the SDK's own <code>Client</code> and <code>StdioClientTransport</code>. It starts the real server and talks to it exactly as an AI app would.</p>
-<p>The test checks that exactly three tools are listed and compares <code>estimate_cost</code> results with the calculator module directly, to six decimal places. It also tries custom rates, confirms that an unknown model returns <code>isError: true</code>, and checks that <code>compare_models</code> covers every model, sorted from cheapest. It runs offline by default; <code>LIVE=1</code> lets the server fetch the live file.</p>
+<p>I wanted a check I could rerun with one command, so I wrote <code>test/smoke.mjs</code> with the SDK's own <code>Client</code> and <code>StdioClientTransport</code>. It starts the real server and talks to it exactly as an AI app would. It checks that exactly three tools are listed, compares <code>estimate_cost</code> with the calculator module to six decimal places, and confirms that an unknown model returns <code>isError: true</code>.</p>
 <figure><img src="images/mcp-server-tool-test-desktop-ai-chat.jpg" alt="Developer testing an MCP server tool inside a desktop AI chat app on a laptop" width="1200" height="675" loading="lazy" decoding="async"><figcaption>After the scripted test passed, I checked the tools inside a real AI app.</figcaption></figure>
-<p>Then I tested it the way a user would. After publishing, I ran <code>npx -y ai-api-cost-mcp</code> with a real client, and it read the live rates. I also added the server to Claude Desktop and asked it to compare models for a support bot priced at $49 per user. Claude called <code>compare_models</code> with the support preset and that price. A user only needs this config:</p>
+<p>Then I tested it the way a user would. After publishing, I ran <code>npx -y ai-api-cost-mcp</code> with a real client, and it read the live rates. In Claude Desktop I asked it to compare models for a support bot priced at $49 per user, and Claude called <code>compare_models</code> with that price. A user only needs this config:</p>
 <pre><code>{
   "mcpServers": {
     "ai-api-cost": { "command": "npx", "args": ["-y", "ai-api-cost-mcp"] }
@@ -246,8 +284,7 @@ getRateTable().catch(() =&gt; {});</code></pre>
 <h2 class="scroll-mt-28" id="how-to-publish-an-mcp-server-npm-the-registry-and-directories">How to publish an MCP server: npm, the Registry and directories</h2>
 
 <h3>npm first</h3>
-<p>Three <code>package.json</code> fields do most of the work: <code>bin</code> so <code>npx</code> can run the server, <code>files</code> so only the source, README and license ship, and <code>engines</code> for the Node.js version. The entry file starts with <code>#!/usr/bin/env node</code>.</p>
-<p>My npm account uses a security key for two-factor authentication, so <code>npm publish --access public</code> waited until I approved it in the browser. Right after that, npm showed a <code>0.0.0-stage</code> placeholder for a few minutes before 0.1.0 became <code>latest</code>.</p>
+<p>Three <code>package.json</code> fields do most of the work: <code>bin</code> so <code>npx</code> can run the server, <code>files</code> so only the source, README and license ship, and <code>engines</code> for the Node.js version. The entry file starts with <code>#!/usr/bin/env node</code>. My npm account uses a security key, so <code>npm publish --access public</code> waited until I approved it in the browser.</p>
 <figure><img src="images/npm-publish-security-key-2fa-approval.jpg" alt="Developer approving an npm package publish with a USB security key next to a laptop" width="1200" height="675" loading="lazy" decoding="async"><figcaption>With a security key, an npm publish waits for a human approval in the browser.</figcaption></figure>
 
 <h3>The official MCP Registry</h3>
@@ -260,32 +297,24 @@ getRateTable().catch(() =&gt; {});</code></pre>
 <li>Run <code>mcp-publisher login github</code> and approve the device code on GitHub.</li>
 <li>Run <code>mcp-publisher publish</code>.</li>
 </ol>
-<p>Step 3 is my warning. The template added a required API-key variable that my server does not have, and it copied my Bitbucket git remote, while the public code lives on GitHub. I fixed both by hand and declared the one real, optional variable:</p>
+<p>Step 3 is my warning. The template added a required API-key variable my server does not have, and it copied my Bitbucket remote while the public code lives on GitHub. I fixed both by hand and declared the one real, optional variable:</p>
 <pre><code>"environmentVariables": [{
   "name": "AI_API_COST_MCP_OFFLINE",
   "isRequired": false,
   "isSecret": false
 }]</code></pre>
 
-<h3>Directories: what worked and what did not</h3>
-<p>Directories read a GitHub repository, but my source lives in my website's repo, so I mirror the package folder into a standalone public repo with <code>git subtree</code>.</p>
-<ul>
-<li><strong>Glama:</strong> listed through its Add Server form after review and a Docker check. A small <code>glama.json</code> names me as the maintainer.</li>
-<li><strong>Smithery:</strong> closed self-listing on 31 October 2026, so there was nothing to submit.</li>
-<li><strong>mcp.so:</strong> the web form was paid only, $39 for a dofollow link. I opened a free GitHub issue instead, because I do not pay for links.</li>
-</ul>
+<h3>Directories</h3>
+<p>Directories read a GitHub repository, so I mirror the package folder into a standalone public repo with <code>git subtree</code>. Glama listed it after a review. Smithery had closed self-listing on 31 October 2026. mcp.so's web form was paid only, so I opened a free GitHub issue instead.</p>
 
 <h2 class="scroll-mt-28" id="what-i-would-tell-you-before-you-start">What I would tell you before you start</h2>
 <ol>
-<li>Reuse logic your product already trusts and keep the MCP layer thin.</li>
-<li>Write tool and field descriptions for the model, not for yourself.</li>
-<li>Return text and <code>structuredContent</code>, and use <code>isError</code> for bad input.</li>
+<li>Keep the MCP layer thin and write descriptions for the model.</li>
 <li>Never write to stdout on a stdio server.</li>
-<li>Validate anything you download, fall back safely and give cold network calls room.</li>
 <li>Test with a real client, then test the published package with <code>npx</code>.</li>
 <li>Read every line <code>mcp-publisher init</code> writes before you publish.</li>
 </ol>
-<p>One honest note: I built this on the v1 SDK. There is now also a v2 line with separate packages such as <code>@modelcontextprotocol/server</code>. <code>registerTool</code> keeps its shape, but the upgrade guide wraps plain zod shapes like mine in <code>z.object()</code>, so check the <a href="https://ts.sdk.modelcontextprotocol.io/v2/" target="_blank" rel="noopener noreferrer">current SDK docs</a> before copying older examples, including mine.</p>
+<p>One honest note: I built this on the v1 TypeScript SDK. There is also a v2 line with separate packages such as <code>@modelcontextprotocol/server</code>, and its upgrade guide wraps plain zod shapes like mine in <code>z.object()</code>. The protocol keeps moving too: the docs I read on 1 December 2026 describe the 2026-07-28 revision. Check the <a href="https://ts.sdk.modelcontextprotocol.io/v2/" target="_blank" rel="noopener noreferrer">current SDK docs</a> before copying examples, including mine.</p>
 <p>Try it with <code>npx -y ai-api-cost-mcp</code>, or use the <a href="/tools/ai-api-cost-calculator.html">AI API Cost Calculator</a> in the browser. My <a href="/blog/openai-claude-gemini-api-pricing.html">OpenAI vs Claude vs Gemini API pricing guide</a> explains the numbers. If your server will touch customer data, read my <a href="/blog/mcp-server-security-uae-ai-saas.html">MCP server security checklist</a> first. Need an MCP server or AI feature in your SaaS product? See my <a href="/ai-saas-development-services.html">AI SaaS development services</a> or <a href="/#contact">get in touch</a>.</p>
                         <!-- ARTICLE_CONTENT_END -->
                     </div>

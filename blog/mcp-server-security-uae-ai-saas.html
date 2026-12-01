@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="Muhammad Mustafa">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-10-08T20:32:33+05:00">
-    <meta property="article:modified_time" content="2026-10-13T00:00:00.000Z">
+    <meta property="article:modified_time" content="2026-12-01T00:00:00+05:00">
     <meta property="article:author" content="Muhammad Mustafa">
     <meta property="article:section" content="AI Engineering">
     <meta property="article:tag" content="MCP Server Security">
@@ -85,7 +85,7 @@
           "description": "A practical MCP server security checklist for AI SaaS teams: OAuth, least privilege, tool approval, tenant isolation, audit logs and abuse testing before launch.",
           "image": "https://aisaaswithmustafa.com/blog/images/mcp-server-security-uae-ai-saas.jpg",
           "datePublished": "2026-10-08T20:32:33+05:00",
-          "dateModified": "2026-10-13T00:00:00.000Z",
+          "dateModified": "2026-12-01T00:00:00+05:00",
           "articleSection": "AI Engineering",
           "keywords": ["MCP Server Security","Model Context Protocol","AI Agent Security","Enterprise AI","Node.js MCP"],
           "author": { "@id": "https://aisaaswithmustafa.com/#person" },
@@ -112,7 +112,7 @@
                             <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
                             <div>
                                 <strong>Muhammad Mustafa</strong>
-                                <span>Published <time datetime="2026-10-08T20:32:33+05:00">October 8, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-10-13T00:00:00.000Z">October 13, 2026</time> <i aria-hidden="true"></i> 4 min read</span>
+                                <span>Published <time datetime="2026-10-08T20:32:33+05:00">October 8, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-12-01T00:00:00+05:00">December 1, 2026</time> <i aria-hidden="true"></i> 8 min read</span>
                             </div>
                         </div>
                         <div class="article-topics" aria-label="Article topics">
@@ -139,10 +139,10 @@
                 <h2 id="table-of-contents">Table of contents</h2>
                 <ol>
                     <li><a href="#mcp-server-security-starts-with-a-strict-trust-boundary">MCP server security starts with a strict trust boundary</a></li>
-                    <li><a href="#use-oauth-and-least-privilege-for-every-mcp-request">Use OAuth and least privilege for every MCP request</a></li>
-                    <li><a href="#add-human-approval-before-high-impact-ai-actions">Add human approval before high-impact AI actions</a></li>
+                    <li><a href="#mcp-threat-table">The main MCP threats and their fixes</a></li>
+                    <li><a href="#local-stdio-vs-remote-mcp-server-risk">Local stdio vs remote server: how the risk changes</a></li>
+                    <li><a href="#hardening-tutorial-step-by-step">Hardening tutorial: six steps with code</a></li>
                     <li><a href="#protect-data-secrets-and-uae-customer-context">Protect data, secrets and UAE customer context</a></li>
-                    <li><a href="#log-decisions-and-test-abuse-cases">Log decisions and test abuse cases</a></li>
                     <li><a href="#mcp-security-checklist-before-production">MCP security checklist before production</a></li>
                     <li><a href="#practical-takeaway">Practical takeaway</a></li>
                 </ol>
@@ -157,34 +157,119 @@
                 <div class="article-reading-column">
                     <div class="article-prose prose prose-invert max-w-none">
                         <!-- ARTICLE_CONTENT_START -->
-                        <p>MCP server security is becoming a real production concern for SaaS teams building AI agents, internal copilots and automated workflows. Model Context Protocol makes it easier for an AI system to discover tools and call business APIs, but it also gives the model a path to customer data and operational actions. This guide explains the controls I would require before connecting an MCP server to a live product.</p>
-<p>The official <a href='https://blog.modelcontextprotocol.io/posts/2026-07-28/' target='_blank' rel='noopener noreferrer'>MCP 2026-07-28 release</a> moved the core protocol to stateless requests and updated authorization. The <a href='https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4496698/nsa-releases-security-design-considerations-for-ai-driven-automation-leveraging/' target='_blank' rel='noopener noreferrer'>NSA MCP guidance</a> also warns about dynamic tool calls, implicit trust and shared context. As more companies, including UAE organisations, move services towards AI-led operations, these controls need to exist before agents receive real permissions.</p>
+                        <p>MCP server security is a real production concern for SaaS teams building AI agents, internal copilots and automated workflows. Model Context Protocol makes it easy for an AI system to discover tools and call business APIs, but it also gives the model a path to customer data and real actions. This guide lists the main threats, shows a step-by-step hardening tutorial with code, and ends with the checklist I would require before connecting an MCP server to a live product.</p>
+<p>A quick note on my own experience, so you know where I am coming from. I built and published a local stdio MCP server, <a href="/blog/build-mcp-server.html">an AI API cost calculator</a>. It has read-only tools, no secrets and no user data, so most of the risks below do not apply to it. I have not run a hosted, multi-user MCP server. The advice here comes from the official MCP documents, OWASP guidance, and from years of securing multi-tenant SaaS APIs, which is the same job with a new kind of caller.</p>
+<p>The official <a href='https://blog.modelcontextprotocol.io/posts/2026-07-28/' target='_blank' rel='noopener noreferrer'>MCP 2026-07-28 release</a> moved the core protocol to stateless requests and updated authorization. The <a href='https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4496698/nsa-releases-security-design-considerations-for-ai-driven-automation-leveraging/' target='_blank' rel='noopener noreferrer'>NSA MCP guidance</a> also warns about dynamic tool calls, implicit trust and shared context. As more UAE organisations move services towards AI-led operations, these controls need to exist before agents receive real permissions.</p>
 <h2 class="scroll-mt-28" id="mcp-server-security-starts-with-a-strict-trust-boundary">MCP server security starts with a strict trust boundary</h2>
-<p>An MCP server should be treated as a privileged API, not a harmless chatbot plugin. The model can be manipulated by untrusted documents, web pages or user input. Your server must decide what is allowed even when the model asks confidently.</p>
-<p>I would separate read tools from write tools, avoid generic database or shell access, and publish narrow actions such as <code>get_invoice_status</code> or <code>create_support_draft</code>. Tool schemas and dependencies should be versioned and reviewed like normal production code.</p>
-<h2 class="scroll-mt-28" id="use-oauth-and-least-privilege-for-every-mcp-request">Use OAuth and least privilege for every MCP request</h2>
-<p>A remote MCP server needs authenticated callers, short-lived tokens and scopes tied to the exact resource. The official <a href='https://ts.sdk.modelcontextprotocol.io/v2/serving/authorization' target='_blank' rel='noopener noreferrer'>MCP TypeScript SDK authorization guide</a> shows bearer-token enforcement, audience validation and per-operation scope checks. Validating only a token signature is not enough; a token issued for another API must not work against your MCP endpoint.</p>
+<p>An MCP server should be treated as a privileged API, not a harmless chatbot plugin. The model can be manipulated by untrusted documents, web pages or user input. This is called prompt injection, and <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/" target="_blank" rel="noopener noreferrer">OWASP lists it as the top risk for LLM applications</a>, including the indirect kind where the bad instruction hides inside a file or web page the model reads. OWASP's advice includes least privilege, human approval for high-risk actions and adversarial testing.</p>
+<p>So your server must decide what is allowed even when the model asks confidently. I would separate read tools from write tools, avoid generic database or shell access, and publish narrow actions such as <code>get_invoice_status</code> or <code>create_support_draft</code>. Tool schemas and dependencies should be versioned and reviewed like normal production code.</p>
+<h2 class="scroll-mt-28" id="mcp-threat-table">The main MCP threats and their fixes</h2>
+<p>The official <a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices" target="_blank" rel="noopener noreferrer">MCP security best practices</a> page names most of the attacks below. I added prompt injection from OWASP. The "what it looks like" column is my plain-English reading of each one.</p>
+<table>
+<caption>MCP threats, what they look like in a server, and the fix</caption>
+<thead><tr><th scope="col">Threat</th><th scope="col">What it looks like in an MCP server</th><th scope="col">The fix</th></tr></thead>
+<tbody>
+<tr><th scope="row">Prompt injection and tool misuse</th><td>A web page or document tells the model to call a delete or export tool.</td><td>Narrow tools, read-only by default, server-side approval for writes, adversarial tests.</td></tr>
+<tr><th scope="row">Token passthrough</th><td>The server accepts any token and forwards it to another API.</td><td>Accept only tokens issued for your server (audience check). Never forward them. The spec forbids it.</td></tr>
+<tr><th scope="row">Confused deputy</th><td>A proxy MCP server in front of a third-party API reuses one client ID, so an attacker skips the user's consent.</td><td>Per-client consent page, exact redirect URI matching, a single-use <code>state</code> value.</td></tr>
+<tr><th scope="row">SSRF</th><td>A tool or OAuth discovery step fetches a URL that points to an internal address or cloud metadata.</td><td>HTTPS only, block private and link-local ranges, validate redirects, use an egress proxy.</td></tr>
+<tr><th scope="row">State handle hijacking</th><td>An attacker guesses a cart or workflow ID and the server trusts it.</td><td>Random IDs, bound to the verified user, ownership check on every call.</td></tr>
+<tr><th scope="row">Local server compromise</th><td>A downloaded server or a config startup command runs harmful code on the user's machine.</td><td>Review the exact command, sandbox the process, prefer stdio, pin and audit packages.</td></tr>
+<tr><th scope="row">Over-broad scopes</th><td>One stolen token with <code>admin:*</code> opens everything.</td><td>Start with a minimal scope, ask for more only when needed, log elevations.</td></tr>
+</tbody>
+</table>
+<h2 class="scroll-mt-28" id="local-stdio-vs-remote-mcp-server-risk">Local stdio vs remote server: how the risk changes</h2>
+<p>The two transports have very different risk. The authorization spec says stdio servers should not follow the OAuth flow and should read credentials from the environment instead. Remote HTTP servers should follow it.</p>
+<table>
+<caption>Risk comparison: local stdio server vs remote HTTP server</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Local stdio server</th><th scope="col">Remote HTTP server</th></tr></thead>
+<tbody>
+<tr><th scope="row">Who can reach it</th><td>Only the client that started it</td><td>Anyone who can reach the URL</td></tr>
+<tr><th scope="row">Authentication</th><td>None needed, credentials come from the environment</td><td>OAuth 2.1 bearer token on every request</td></tr>
+<tr><th scope="row">Main risk</th><td>Malicious package or startup command running as the user</td><td>Stolen tokens, cross-tenant access, SSRF, abuse</td></tr>
+<tr><th scope="row">Blast radius</th><td>One user's machine</td><td>Every tenant behind the server</td></tr>
+<tr><th scope="row">Rate limits and audit logs</th><td>Rarely needed</td><td>Required</td></tr>
+</tbody>
+</table>
+<p>My cost calculator sits in the left column with almost nothing to steal. A SaaS server sits in the right column, and the rest of this guide is written for it.</p>
+<h2 class="scroll-mt-28" id="hardening-tutorial-step-by-step">Hardening tutorial: six steps with code</h2>
+<p>These snippets are small, illustrative examples in TypeScript. Adapt the names to your own project and test them before relying on them.</p>
+<h3 id="step-1-validate-every-input-with-a-schema">Step 1: validate every input with a schema</h3>
+<p>Never trust the arguments a model sends. Define the exact shape and reject everything else. A schema also stops the model from smuggling in extra fields.</p>
+<pre><code>import { z } from 'zod';
+
+const InvoiceInput = z.object({
+  invoiceId: z.string().regex(/^inv_[a-zA-Z0-9]{8,32}$/)
+}).strict(); // unknown keys are rejected
+
+const input = InvoiceInput.parse(args); // throws on bad input</code></pre>
+<p>Note what is missing: there is no <code>tenantId</code> field. That leads to step 2.</p>
+<h3 id="step-2-use-least-privilege-and-read-only-tools-by-default">Step 2: least privilege, read-only by default</h3>
+<p>Resolve the tenant from the verified token, never from the model. The same rule applies to roles. Here is the shape of a read-only tool handler:</p>
+<pre><code>async function getInvoiceStatus(args, auth) {
+  const { invoiceId } = InvoiceInput.parse(args);
+
+  // tenant comes from the verified token, not from args
+  const invoice = await db.invoices.findFirst({
+    where: { id: invoiceId, tenantId: auth.tenantId }
+  });
+  if (!invoice) {
+    return { isError: true, content: [{ type: 'text', text: 'Not found' }] };
+  }
+  return { content: [{ type: 'text', text: `Status: ${invoice.status}` }] };
+}</code></pre>
+<p>Returning "Not found" for another tenant's invoice, instead of "Forbidden", avoids confirming that the ID exists. Write tools get their own scope, such as <code>invoices:write</code>, and a server-checked approval step.</p>
+<h3 id="step-3-verify-the-token-audience-and-never-pass-it-through">Step 3: verify the token and never pass it through</h3>
+<p>The spec requires an MCP server to accept only tokens issued for itself, and says it must not accept or pass on any other tokens. The <a href='https://ts.sdk.modelcontextprotocol.io/v2/serving/authorization' target='_blank' rel='noopener noreferrer'>MCP TypeScript SDK authorization guide</a> shows bearer enforcement with audience validation and scope checks:</p>
 <pre><code>const auth = requireBearerAuth({
   verifier: verifyAccessToken,
   requiredScopes: ['mcp:read'],
   expectedResource: new URL('https://api.example.ae/mcp')
 });
 app.all('/mcp', auth, handler);</code></pre>
-<p>In a multi-tenant SaaS product, the verified identity must flow into every tool handler. Never accept a tenant ID from the model and trust it directly. Resolve the tenant from the authenticated user, then apply the same row-level and role-based rules used by the normal application.</p>
-<h2 class="scroll-mt-28" id="add-human-approval-before-high-impact-ai-actions">Add human approval before high-impact AI actions</h2>
-<p>Reading a knowledge article is not equal to issuing a refund, updating payroll or deleting a record. High-impact tools need a confirmation screen showing the exact action, target and important parameters. Approval should expire and must be checked by the server, not represented by a sentence in the prompt.</p>
-<p>The new MCP specification supports multi round-trip requests for missing input and confirmation. That improves the flow, but it does not replace business authorization. A finance user may approve an invoice action; a support user should not gain that permission because the agent selected the same tool.</p>
+<p>On the client side, the spec requires the <code>resource</code> parameter from RFC 8707 in authorization and token requests, so the token is bound to your server. If your tool must call another API, use a separate credential for that API (your own service account, or a token exchange), never the user's incoming token.</p>
+<h3 id="step-4-allow-list-outbound-urls">Step 4: allow-list outbound URLs</h3>
+<p>If a tool fetches a URL, the model can be tricked into pointing it at an internal address. The MCP guide recommends HTTPS, blocking private and link-local ranges (including <code>169.254.169.254</code>, the cloud metadata address), checking redirects and using an egress proxy. It also warns not to write IP validation by hand. The simplest strong control for your own tools is an allow-list of hosts:</p>
+<pre><code>const ALLOWED_HOSTS = new Set(['api.example.ae', 'docs.example.ae']);
+
+function checkUrl(raw: string): URL {
+  const url = new URL(raw);
+  if (url.protocol !== 'https:') throw new Error('HTTPS only');
+  if (!ALLOWED_HOSTS.has(url.hostname)) throw new Error('Host not allowed');
+  return url;
+}
+
+// redirect: 'manual' so you can check each hop yourself
+const res = await fetch(checkUrl(userUrl), { redirect: 'manual' });</code></pre>
+<p>An allow-list does not replace network controls. Pair it with firewall rules so the server cannot reach internal services anyway.</p>
+<h3 id="step-5-log-decisions-and-add-rate-limits">Step 5: log decisions and add rate limits</h3>
+<p>Log who called which tool, for which tenant, and whether it was allowed. Do not log secrets or full prompts. Add a limit per tenant and tool so a looping agent cannot flood you. This is a simple in-memory version, fine for one instance:</p>
+<pre><code>const hits = new Map&lt;string, number[]&gt;();
+
+function allow(tenantId: string, tool: string, max = 30, windowMs = 60_000) {
+  const key = `${tenantId}:${tool}`;
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter(t =&gt; now - t &lt; windowMs);
+  recent.push(now);
+  hits.set(key, recent);
+  return recent.length &lt;= max;
+}
+
+if (!allow(auth.tenantId, 'get_invoice_status')) {
+  audit({ tenant: auth.tenantId, tool: 'get_invoice_status', decision: 'rate_limited' });
+  throw new Error('Too many requests');
+}</code></pre>
+<p>With several server instances, keep the counters in a shared store such as Redis.</p>
+<h3 id="step-6-require-approval-for-sensitive-writes-and-test-abuse">Step 6: approve sensitive writes and test abuse cases</h3>
+<p>Reading a knowledge article is not the same as issuing a refund or deleting a record. High-impact tools need a confirmation showing the exact action and target, and the server must check that approval. A sentence in the prompt is not an approval. A finance user may approve an invoice action; a support user should not gain that permission because the agent picked the same tool.</p>
+<p>Then try to break it. My test list covers prompt injection, cross-tenant IDs, expired tokens, missing scopes, malicious URLs, retries and partial failures. I also test what happens when the model chooses the wrong tool. The safe result is a denied or reversible action.</p>
 <h2 class="scroll-mt-28" id="protect-data-secrets-and-uae-customer-context">Protect data, secrets and UAE customer context</h2>
-<p>Send the minimum context required for each call. Keep API keys in a server-side secret store, redact sensitive fields from model-visible responses and block unrestricted outbound requests. Tool output is untrusted input too, so validate it before another privileged tool can act on it.</p>
-<p>For UAE products handling personal data, map which provider receives the prompt, where logs are stored, how long traces remain and whether data crosses borders. My <a href='/blog/uae-pdpl-compliance-saas.html'>UAE PDPL SaaS checklist</a> covers the wider privacy questions.</p>
-<h2 class="scroll-mt-28" id="log-decisions-and-test-abuse-cases">Log decisions and test abuse cases</h2>
-<p>Production logs should capture the caller, tenant, tool, policy decision, outcome and trace ID without dumping secrets or private prompts. Set rate limits per tenant and tool. Alert on repeated denials, unusual write volume, changed tool catalogs and calls outside normal workflows.</p>
-<p>Testing must include prompt injection, cross-tenant IDs, expired tokens, missing scopes, malicious URLs, retries and partial failures. I also test what happens when the model chooses the wrong tool. The safe result is a denied or reversible action, not a clever prompt that usually works.</p>
-<p>The July 2026 MCP specification also tightened OAuth handling: clients validate the authorization-server issuer, credentials stay bound to the server that issued them, and step-up authorization can request additional scopes without silently broadening every session. These protocol controls close real attack paths, but the server still needs resource checks, tenant-aware authorization and explicit policies around every tool call.</p>
+<p>Send the minimum context required for each call. Keep API keys in a server-side secret store and redact sensitive fields from model-visible responses. Tool output is untrusted input too, so validate it before another privileged tool can act on it.</p>
+<p>For UAE products handling personal data, map which provider receives the prompt, where logs are stored, how long traces remain and whether data crosses borders. My <a href='/blog/uae-pdpl-compliance-saas.html'>UAE PDPL SaaS checklist</a> covers the wider privacy questions. For the sign-in side of a remote server, read my guide to <a href="/blog/mcp-server-authentication.html">MCP server authentication</a>. If you are still deciding whether you need MCP at all, see <a href="/blog/mcp-vs-rest-api-ai-agents.html">MCP vs REST API for AI agents</a>.</p>
 <h2 class="scroll-mt-28" id="mcp-security-checklist-before-production">MCP security checklist before production</h2>
-<ul><li>Inventory every server, tool, owner and deployed version.</li><li>Require OAuth, audience checks and short-lived credentials.</li><li>Apply tenant isolation and role checks inside each handler.</li><li>Remove shell, raw SQL and broad file access.</li><li>Require server-verified approval for sensitive writes.</li><li>Validate inputs, outputs, destinations and updates.</li><li>Record audit evidence without unnecessary secrets.</li><li>Run adversarial tests and define a fast kill switch.</li></ul>
+<ul><li>Inventory every server, tool, owner and deployed version.</li><li>Every tool input is checked by a strict schema.</li><li>Tools are narrow and read-only by default; writes have their own scope.</li><li>OAuth is required for remote servers, with audience checks and short-lived tokens.</li><li>Tenant and role come from the verified token, never from tool arguments.</li><li>No token passthrough to other APIs.</li><li>Outbound URLs are allow-listed, HTTPS only, with private ranges blocked.</li><li>Shell, raw SQL and broad file access are removed.</li><li>Sensitive writes need server-verified approval.</li><li>Logs record caller, tenant, tool and decision without secrets.</li><li>Rate limits exist per tenant and tool, and a kill switch is ready.</li><li>Prompt injection, cross-tenant and expired-token tests pass.</li></ul>
 <h2 class="scroll-mt-28" id="practical-takeaway">Practical takeaway</h2>
-<p>A secure MCP server is still a carefully designed backend service. The protocol can simplify AI integration, but OAuth, tenant isolation, approvals, observability and failure handling remain your responsibility. For UAE AI SaaS, I would launch with a small read-only tool set, measure real usage, then add tightly scoped actions one at a time.</p>
+<p>A secure MCP server is still a carefully designed backend service. The protocol simplifies AI integration, but schema validation, OAuth, tenant isolation, approvals and logging remain your job. For UAE AI SaaS, I would launch with a small read-only tool set, measure real usage, then add tightly scoped actions one at a time.</p>
 <p>If you need help designing a secure AI agent or MCP integration for a UAE product, see my <a href='/ai-saas-development-services.html'>AI SaaS development services</a> or <a href='/#contact'>send me your project details</a>.</p>
                         <!-- ARTICLE_CONTENT_END -->
                     </div>
