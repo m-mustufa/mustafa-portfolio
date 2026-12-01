@@ -51,6 +51,8 @@ claude mcp add ai-api-cost -- npx -y ai-api-cost-mcp
 
 **Cursor** (`.cursor/mcp.json`): the same `mcpServers` block as Claude Desktop.
 
+**Agensi:** also listed as a free skill with the same setup steps: [agensi.io/skills/ai-api-cost-mcp](https://www.agensi.io/skills/ai-api-cost-mcp).
+
 ## Where the rates come from
 
 - The package bundles the rate table, verified against the official OpenAI, Anthropic and Google pricing pages (the verified date is shown in every answer).
