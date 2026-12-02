@@ -27,7 +27,7 @@
     <meta property="og:site_name" content="Muhammad Mustafa">
     <meta property="og:locale" content="en_US">
     <meta property="article:published_time" content="2026-11-12T00:35:58.849Z">
-    <meta property="article:modified_time" content="2026-11-12T00:35:58.849Z">
+    <meta property="article:modified_time" content="2026-12-03T09:00:00.000Z">
     <meta property="article:author" content="Muhammad Mustafa">
     <meta property="article:section" content="AI Engineering">
     <meta property="article:tag" content="Claude API Pricing">
@@ -85,7 +85,7 @@
           "description": "Compare OpenAI vs Claude vs Gemini API pricing, then turn token rates into monthly cost per user and margin with a worked example and free calculator.",
           "image": "https://aisaaswithmustafa.com/blog/images/openai-claude-gemini-api-pricing-hero.jpg",
           "datePublished": "2026-11-12T00:35:58.849Z",
-          "dateModified": "2026-11-12T00:35:58.849Z",
+          "dateModified": "2026-12-03T09:00:00.000Z",
           "articleSection": "AI Engineering",
           "keywords": ["Claude API Pricing","OpenAI API Pricing","Gemini API Pricing","AI API Cost","SaaS Pricing"],
           "author": { "@id": "https://aisaaswithmustafa.com/#person" },
@@ -158,11 +158,11 @@
                         <p>OpenAI, Claude and Gemini all publish their API pricing per million tokens, but that number alone does not tell you what an AI feature will cost each month, or whether your subscription price still leaves a profit. I built a free <a href="/tools/ai-api-cost-calculator.html">AI API Cost Calculator</a> to turn token prices into a monthly number before choosing a model.</p>
 <p>In this guide I compare current OpenAI vs Claude vs Gemini API pricing, show how to turn those rates into cost per user with a worked example, explain what changes the bill more than the model, and how to check your margin before you launch.</p>
 <h2 class="scroll-mt-28" id="openai-vs-claude-vs-gemini-api-pricing-at-a-glance">OpenAI vs Claude vs Gemini API pricing at a glance</h2>
-<p>A token is a small piece of text, roughly three quarters of an English word. Providers charge separately for input tokens (what you send), cached input (repeated text the provider has already processed) and output tokens (what the model writes back). The table shows standard-tier rates in US dollars per 1 million tokens, taken from each provider's official pricing page on 11 November 2026.</p>
-<table><thead><tr><th>Model</th><th>Input</th><th>Cached input</th><th>Output</th></tr></thead><tbody><tr><td>OpenAI GPT-6 Luna</td><td>$0.10</td><td>$0.01</td><td>$0.50</td></tr><tr><td>OpenAI GPT-6.1 Sol</td><td>$2.00</td><td>$0.10</td><td>$10.00</td></tr><tr><td>OpenAI GPT-6 Astra</td><td>$10.00</td><td>$1.00</td><td>$50.00</td></tr><tr><td>Claude Haiku 5.5 (prompts up to 100K tokens)</td><td>$0.10</td><td>$0.01</td><td>$0.50</td></tr><tr><td>Claude Sonnet 5.5</td><td>$2.00</td><td>$0.10</td><td>$10.00</td></tr><tr><td>Claude Opus 5.5</td><td>$4.00</td><td>$0.20</td><td>$20.00</td></tr><tr><td>Gemini 3.5 Flash-Lite</td><td>$0.30</td><td>$0.03</td><td>$2.50</td></tr><tr><td>Gemini 3.8 Flash (promo until 31 Dec 2026)</td><td>$0.75</td><td>$0.075</td><td>$3.75</td></tr><tr><td>Gemini 4 Carbon (promo until 30 Nov 2026)</td><td>$2.00</td><td>$0.10</td><td>$10.00</td></tr></tbody></table>
+<p>A token is a small piece of text, roughly three quarters of an English word. Providers charge separately for input tokens (what you send), cached input (repeated text the provider has already processed) and output tokens (what the model writes back). The table shows standard-tier rates in US dollars per 1 million tokens, taken from each provider's official pricing page on 3 December 2026.</p>
+<table><thead><tr><th>Model</th><th>Input</th><th>Cached input</th><th>Output</th></tr></thead><tbody><tr><td>OpenAI GPT-6 Luna</td><td>$0.10</td><td>$0.01</td><td>$0.50</td></tr><tr><td>OpenAI GPT-6.1 Sol</td><td>$2.00</td><td>$0.10</td><td>$10.00</td></tr><tr><td>OpenAI GPT-6 Astra</td><td>$10.00</td><td>$1.00</td><td>$50.00</td></tr><tr><td>Claude Haiku 5.5 (prompts up to 100K tokens)</td><td>$0.10</td><td>$0.01</td><td>$0.50</td></tr><tr><td>Claude Sonnet 5.5</td><td>$2.00</td><td>$0.10</td><td>$10.00</td></tr><tr><td>Claude Opus 5.5</td><td>$4.00</td><td>$0.20</td><td>$20.00</td></tr><tr><td>Gemini 3.5 Flash-Lite</td><td>$0.30</td><td>$0.03</td><td>$2.50</td></tr><tr><td>Gemini 3.8 Flash (promo until 31 Dec 2026)</td><td>$0.75</td><td>$0.075</td><td>$3.75</td></tr><tr><td>Gemini 4 Carbon</td><td>$4.00</td><td>$0.20</td><td>$20.00</td></tr></tbody></table>
 <p>Check the <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI pricing</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">Claude pricing</a> and <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener noreferrer">Gemini pricing</a> pages before you commit, because rates move. Four details matter more than the headline numbers:</p>
 <ul>
-<li><strong>Promotions end.</strong> Gemini 3.8 Flash doubles to $1.50 input and $7.50 output on 1 January 2027. Gemini 4 Carbon goes to $4.00 and $20.00 on 1 December 2026.</li>
+<li><strong>Promotions end.</strong> Gemini 3.8 Flash doubles to $1.50 input and $7.50 output on 1 January 2027. Gemini 4 Carbon's launch promo ended on 30 November 2026, so it now costs $4.00 input and $20.00 output.</li>
 <li><strong>"Cached" works differently.</strong> On Claude, writing a prompt to the 5-minute cache costs 1.25 times the base input price, and later reads are cheap. Gemini context caching adds an hourly storage fee. Compare the mechanics, not just the column.</li>
 <li><strong>Long prompts can cost more.</strong> OpenAI charges higher rates above 272K input tokens, Claude Haiku 5.5 above 100K and Gemini 3.1 Pro above 200K. Claude Sonnet 5.5 and Opus 5.5 keep the same rate across their full 1M context.</li>
 <li><strong>Batch is half price.</strong> All three offer roughly 50% off for jobs that can wait, such as nightly summaries.</li>

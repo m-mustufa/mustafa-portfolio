@@ -3,7 +3,7 @@
 
   // Date the rates below were last checked against the official pricing pages.
   // Shown on the page and published in /tools/ai-api-pricing.json for the MCP server.
-  const RATES_VERIFIED = "2026-11-12";
+  const RATES_VERIFIED = "2026-12-03";
   const GOOGLE_PRICING = "https://aistudio.google.com/docs/pricing";
   // Promotional rates carry their end date and the standard rate that follows,
   // so a preset never shows an expired promotion (see withCurrentRates).
