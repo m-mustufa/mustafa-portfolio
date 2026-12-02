@@ -386,3 +386,26 @@ details.ai-service-faq:hover {
         transition: none !important;
     }
 }
+
+.ai-price-grid, .ai-quote-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .ai-price-grid, .ai-quote-grid { grid-template-columns: repeat(3, 1fr); } }
+.ai-price-card, .ai-quote-card { border: 1px solid rgb(55 65 81); border-radius: 1rem; background: rgba(255, 255, 255, 0.05); padding: 1.5rem; margin: 0; }
+.ai-price-label { color: #5eead4; font-size: 0.875rem; font-weight: 600; margin: 0 0 0.5rem; }
+.ai-price-amount { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 0 0 0.75rem; }
+.ai-price-amount small { font-size: 0.95rem; font-weight: 500; color: #9ca3af; }
+.ai-price-text { color: #d1d5db; line-height: 1.6; margin: 0; }
+.ai-price-note { color: #d1d5db; margin: 1.5rem 0 0; }
+.ai-quote-card blockquote { color: #e5e7eb; line-height: 1.65; margin: 0 0 1rem; }
+.ai-quote-card figcaption { color: #9ca3af; font-size: 0.9rem; }
+.ai-quote-card figcaption strong { color: #fff; margin-right: 0.5rem; }
+.ai-lead-form { display: grid; gap: 1rem; }
+.ai-lead-form label { display: grid; gap: 0.4rem; font-weight: 600; color: #e5e7eb; }
+.ai-lead-row { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .ai-lead-row { grid-template-columns: 1fr 1fr; } }
+.ai-lead-form input, .ai-lead-form textarea { width: 100%; box-sizing: border-box; border: 1px solid rgb(75 85 99); border-radius: 0.5rem; background: rgba(17, 24, 39, 0.8); color: #fff; padding: 0.75rem 1rem; font: inherit; font-weight: 400; }
+.ai-lead-form input:focus, .ai-lead-form textarea:focus { outline: 2px solid #2dd4bf; outline-offset: 1px; }
+.ai-lead-form button { justify-self: start; border: 0; border-radius: 0.5rem; background: #106473; color: #fff; padding: 0.75rem 1.5rem; font: inherit; font-weight: 600; cursor: pointer; }
+.ai-lead-form button:hover { background: #0d5968; }
+.ai-lead-form button:disabled { opacity: 0.7; cursor: wait; }
+.ai-lead-status { margin: 0; color: #d1d5db; }
+.ai-lead-status.is-error { color: #fca5a5; }

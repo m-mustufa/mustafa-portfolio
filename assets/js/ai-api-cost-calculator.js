@@ -11,11 +11,15 @@
     { id: "gpt-6-luna", provider: "OpenAI", name: "GPT-6 Luna", input: 0.10, cached: 0.01, output: 0.50, source: "https://developers.openai.com/api/docs/pricing" },
     { id: "gpt-6.1-terra", provider: "OpenAI", name: "GPT-6.1 Terra", input: 1.00, cached: 0.05, output: 5.00, source: "https://developers.openai.com/api/docs/pricing" },
     { id: "gpt-6.1-sol", provider: "OpenAI", name: "GPT-6.1 Sol", input: 2.00, cached: 0.10, output: 10.00, source: "https://developers.openai.com/api/docs/pricing" },
+    { id: "gpt-6.2-astra", provider: "OpenAI", name: "GPT-6.2 Astra", input: 8.00, cached: 0.40, output: 40.00, source: "https://developers.openai.com/api/docs/pricing" },
     { id: "gpt-6-astra", provider: "OpenAI", name: "GPT-6 Astra", input: 10.00, cached: 1.00, output: 50.00, source: "https://developers.openai.com/api/docs/pricing" },
     { id: "claude-haiku-5.5", provider: "Anthropic", name: "Claude Haiku 5.5 (prompts <=100K)", input: 0.10, cached: 0.01, output: 0.50, source: "https://platform.claude.com/docs/en/about-claude/pricing" },
     { id: "claude-sonnet-5.5", provider: "Anthropic", name: "Claude Sonnet 5.5", input: 2.00, cached: 0.10, output: 10.00, source: "https://platform.claude.com/docs/en/about-claude/pricing" },
+    { id: "claude-fable-5.2", provider: "Anthropic", name: "Claude Fable 5.2", input: 8.00, cached: 0.20, output: 40.00, source: "https://platform.claude.com/docs/en/about-claude/pricing" },
     { id: "claude-opus-5.5", provider: "Anthropic", name: "Claude Opus 5.5", input: 4.00, cached: 0.20, output: 20.00, source: "https://platform.claude.com/docs/en/about-claude/pricing" },
     { id: "gemini-3.5-flash-lite", provider: "Google", name: "Gemini 3.5 Flash-Lite", input: 0.30, cached: 0.03, output: 2.50, source: GOOGLE_PRICING },
+    { id: "gemini-4-hydrogen", provider: "Google", name: "Gemini 4 Hydrogen", input: 1.50, cached: 0.075, output: 7.50, source: GOOGLE_PRICING },
+    { id: "gemini-4-neon", provider: "Google", name: "Gemini 4 Neon", input: 3.00, cached: 0.15, output: 15.00, source: GOOGLE_PRICING },
     { id: "gemini-3.8-flash-promo", provider: "Google", name: "Gemini 3.8 Flash", input: 0.75, cached: 0.075, output: 3.75, source: GOOGLE_PRICING, promo: { ends: "2026-12-31", label: "Dec 31, 2026", after: { input: 1.50, cached: 0.15, output: 7.50 } } },
     { id: "gemini-4-carbon", provider: "Google", name: "Gemini 4 Carbon", input: 2.00, cached: 0.10, output: 10.00, source: GOOGLE_PRICING, promo: { ends: "2026-11-30", label: "Nov 30, 2026", after: { input: 4.00, cached: 0.20, output: 20.00 } } }
   ];
