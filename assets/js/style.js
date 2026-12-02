@@ -709,6 +709,51 @@ document.addEventListener("DOMContentLoaded", () => {
   const confirmedLeadStorageKey = "mustafa_confirmed_project_request_v1";
   const consentStylesVersion = "20261010";
   const startedForms = new WeakSet();
+
+  // Cloudflare Turnstile keeps Formspree spam out without sending visitors to
+  // Formspree's own captcha page. The script loads only when someone first
+  // touches a project form, and the widget stays hidden unless it needs a click.
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAGdSw9i814zCCyHt";
+  const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  let turnstileLoading = null;
+
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (!turnstileLoading) {
+      turnstileLoading = new Promise(function (resolve, reject) {
+        const script = document.createElement("script");
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        script.onload = function () { resolve(window.turnstile); };
+        script.onerror = function () { turnstileLoading = null; reject(new Error("Turnstile failed to load")); };
+        document.head.appendChild(script);
+      });
+    }
+    return turnstileLoading;
+  }
+
+  function mountTurnstile(form) {
+    if (!form || form.dataset.turnstileReady) return;
+    form.dataset.turnstileReady = "1";
+    const mount = document.createElement("div");
+    mount.setAttribute("data-turnstile", "");
+    mount.style.margin = "0.75rem 0";
+    const submitButton = form.querySelector('button[type="submit"]');
+    const anchorEl = submitButton ? (submitButton.closest(".contact-form-footer") || submitButton) : null;
+    if (anchorEl && anchorEl.parentNode) anchorEl.parentNode.insertBefore(mount, anchorEl);
+    else form.appendChild(mount);
+    loadTurnstile().then(function (turnstile) {
+      turnstile.render(mount, { sitekey: TURNSTILE_SITE_KEY, theme: "dark", appearance: "interaction-only" });
+    }).catch(function () {
+      form.dataset.turnstileReady = "";
+      mount.remove();
+    });
+  }
+
+  document.addEventListener("focusin", function (event) {
+    const form = event.target.closest && event.target.closest("form[data-contact-form]");
+    if (form && form.action && form.action.includes("formspree.io")) mountTurnstile(form);
+  });
   const currentScript = document.currentScript;
   const isProduction = productionHosts.has(window.location.hostname);
   const canShowConsentUi = isProduction || previewHosts.has(window.location.hostname);
@@ -980,6 +1025,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const submitButton = form.querySelector('button[type="submit"]');
     const status = form.querySelector("[data-contact-form-status]");
     const originalButtonHtml = submitButton ? submitButton.innerHTML : "";
+
+    mountTurnstile(form);
+    const tokenField = form.querySelector('[name="cf-turnstile-response"]');
+    if (form.querySelector("[data-turnstile]") && (!tokenField || !tokenField.value)) {
+      if (status) {
+        status.hidden = false;
+        status.classList.remove("is-error");
+        status.textContent = "Checking that you are human. Please press Send again in a moment.";
+      }
+      return;
+    }
+
     form.dataset.submitting = "true";
 
     if (submitButton) {
@@ -1035,6 +1092,10 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.assign("/thanks.html");
     } catch (error) {
       form.dataset.submitting = "false";
+      const turnstileMount = form.querySelector("[data-turnstile]");
+      if (turnstileMount && window.turnstile) {
+        try { window.turnstile.reset(turnstileMount); } catch (resetError) { /* widget not ready */ }
+      }
       if (submitButton) {
         submitButton.disabled = false;
         submitButton.innerHTML = originalButtonHtml;
