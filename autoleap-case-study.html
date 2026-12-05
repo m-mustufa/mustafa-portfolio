@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="assets/img/logo-2-48.png" sizes="48x48" />
+
+    <title>AutoLeap Case Study: Angular v8 to v19 and Workboard 2.0</title>
+    <meta name="description"
+        content="How I upgraded a live SaaS used by 5,000+ auto repair shops from Angular v8 to v19 and rebuilt Workboard 2.0 with a new UI and new data fields.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="Muhammad Mustafa">
+    <link rel="canonical" href="https://aisaaswithmustafa.com/autoleap-case-study.html">
+
+    <meta property="og:title" content="AutoLeap Case Study: Angular v8 to v19 and Workboard 2.0">
+    <meta property="og:description"
+        content="An Angular v8 to v19 upgrade on a live SaaS for 5,000+ auto repair shops, plus a full rebuild of the Workboard 2.0 module.">
+    <meta property="og:image"
+        content="https://aisaaswithmustafa.com/assets/img/portfolio/autoleap-integration-custom-web-app-kodlers.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="AutoLeap auto repair shop SaaS interface">
+    <meta property="og:url" content="https://aisaaswithmustafa.com/autoleap-case-study.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Muhammad Mustafa">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-05T00:00:00+05:00">
+    <meta property="article:author" content="Muhammad Mustafa">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AutoLeap Case Study: Angular v8 to v19 and Workboard 2.0">
+    <meta name="twitter:description"
+        content="Angular v8 to v19 on a live SaaS for 5,000+ auto repair shops, and a rebuilt Workboard 2.0.">
+    <meta name="twitter:image"
+        content="https://aisaaswithmustafa.com/assets/img/portfolio/autoleap-integration-custom-web-app-kodlers.jpg">
+    <meta name="twitter:image:alt" content="AutoLeap auto repair shop SaaS interface">
+
+    <meta name="theme-color" content="#00C19D">
+    <link rel="apple-touch-icon" href="assets/img/logo-2-180.png">
+    <link rel="manifest" href="assets/site.webmanifest">
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/ai-saas-services.css">
+    <script src="assets/js/style.js?v=20261013-service-cta" defer></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://aisaaswithmustafa.com/autoleap-case-study.html#article",
+          "headline": "AutoLeap Case Study: Angular v8 to v19 and the Workboard 2.0 Rebuild",
+          "description": "How I upgraded a live SaaS used by 5,000+ auto repair shops from Angular v8 to v19 and rebuilt Workboard 2.0 with a new UI and new data fields.",
+          "image": "https://aisaaswithmustafa.com/assets/img/portfolio/autoleap-integration-custom-web-app-kodlers.jpg",
+          "datePublished": "2026-12-05T00:00:00+05:00",
+          "dateModified": "2026-12-05T00:00:00+05:00",
+          "author": { "@id": "https://aisaaswithmustafa.com/#person" },
+          "publisher": { "@id": "https://aisaaswithmustafa.com/#person" },
+          "mainEntityOfPage": "https://aisaaswithmustafa.com/autoleap-case-study.html",
+          "about": {
+            "@type": "SoftwareApplication",
+            "name": "AutoLeap",
+            "applicationCategory": "BusinessApplication",
+            "url": "https://autoleap.com/"
+          },
+          "keywords": ["AutoLeap", "Angular upgrade", "Angular v8 to v19", "SaaS case study", "Workboard 2.0"]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://aisaaswithmustafa.com/#person",
+          "name": "Muhammad Mustafa",
+          "url": "https://aisaaswithmustafa.com/",
+          "jobTitle": "Senior Full-Stack SaaS & AI Developer"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://aisaaswithmustafa.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Projects", "item": "https://aisaaswithmustafa.com/portfolio.html" },
+            { "@type": "ListItem", "position": 3, "name": "AutoLeap Case Study", "item": "https://aisaaswithmustafa.com/autoleap-case-study.html" }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+
+<body class="ai-saas-services-page bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 min-h-screen text-white"
+    data-service-page="case-study-autoleap">
+    <!--@site-header-->
+
+    <main class="pt-36">
+        <section class="ai-service-hero px-6 pt-10 pb-12 md:pt-16">
+            <div class="max-w-6xl mx-auto">
+                <nav aria-label="Breadcrumb" class="text-sm text-gray-400 mb-8">
+                    <ol class="flex flex-wrap gap-2">
+                        <li><a href="/" class="hover:text-primary transition">Home</a></li>
+                        <li aria-hidden="true">/</li>
+                        <li><a href="/portfolio.html" class="hover:text-primary transition">Projects</a></li>
+                        <li aria-hidden="true">/</li>
+                        <li aria-current="page" class="text-gray-300">AutoLeap case study</li>
+                    </ol>
+                </nav>
+
+                <div class="grid gap-12 lg:grid-cols-[3fr_2fr] items-start">
+                    <div class="ai-service-hero-copy">
+                        <p class="text-primary font-semibold mb-4">Case study &middot; Production SaaS</p>
+                        <h1 class="text-4xl md:text-5xl font-extrabold leading-tight mb-6">
+                            AutoLeap Case Study: Angular v8 to v19 and the Workboard 2.0 Rebuild
+                        </h1>
+                        <p class="text-xl text-gray-300 leading-relaxed mb-5">
+                            This AutoLeap case study covers two pieces of work on a live SaaS that auto repair shops use every day: upgrading the Angular frontend from v8 to v19, and rebuilding the Workboard module as Workboard 2.0 with a new interface and new data fields.
+                        </p>
+                        <p class="text-gray-300 leading-relaxed mb-8">
+                            AutoLeap serves more than 5,000 shops in North America. When a product is used that widely, every change has to ship safely on top of a running system.
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <a href="/#contact" data-service-cta="contact" data-cta-location="hero"
+                                class="px-6 py-3 bg-primary text-white rounded-lg font-semibold hover:bg-[#0d5968] transition">Discuss your SaaS</a>
+                            <a href="https://autoleap.com/" target="_blank" rel="noopener noreferrer"
+                                class="px-6 py-3 border border-primary text-primary rounded-lg font-semibold hover:bg-[#0d5968] hover:text-white transition">Visit AutoLeap <span aria-hidden="true">&nearr;</span></a>
+                        </div>
+                    </div>
+
+                    <aside class="ai-service-hero-card rounded-2xl border border-gray-700 bg-white/5 p-7" aria-label="AutoLeap project facts">
+                        <h2 class="text-lg font-bold mb-5">Project facts</h2>
+                        <dl class="space-y-4">
+                            <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
+                                <dt class="text-gray-400">Product</dt>
+                                <dd class="font-bold text-right">AutoLeap, SaaS for auto repair shops</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
+                                <dt class="text-gray-400">Market</dt>
+                                <dd class="font-bold text-right">North America</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
+                                <dt class="text-gray-400">Scale</dt>
+                                <dd class="font-bold text-right">5,000+ shops</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
+                                <dt class="text-gray-400">My role</dt>
+                                <dd class="font-bold text-right">Senior full-stack engineer, 2021 to present</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
+                                <dt class="text-gray-400">Scope</dt>
+                                <dd class="font-bold text-right">Angular v8 to v19, Workboard 2.0, Repair Orders, Purchase Orders</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
+                                <dt class="text-gray-400">Stack</dt>
+                                <dd class="font-bold text-right">Angular, TypeScript, Node.js, REST APIs, MongoDB</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
+                                <dt class="text-gray-400">Contribution</dt>
+                                <dd class="font-bold text-right">2,800+ commits</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <dt class="text-gray-400">Status</dt>
+                                <dd class="font-bold text-right">Live, used daily</dd>
+                            </div>
+                        </dl>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <figure class="px-6 pb-16">
+            <div class="max-w-4xl mx-auto">
+                <img src="assets/img/portfolio/autoleap-integration-custom-web-app-kodlers.jpg"
+                    width="1024" height="1024" decoding="async"
+                    alt="AutoLeap auto repair shop SaaS interface"
+                    class="w-full h-auto rounded-2xl border border-gray-700">
+                <figcaption class="text-sm text-gray-400 mt-3">The AutoLeap product.</figcaption>
+            </div>
+        </figure>
+
+        <section id="product" class="ai-service-reveal scroll-mt-28 px-6 py-16 bg-gray-900/60">
+            <div class="max-w-3xl mx-auto article-prose prose prose-invert">
+                <h2>The product</h2>
+                <p>AutoLeap is a production SaaS that auto repair shops use every day to run the shop floor. Shops use it to track work, repair orders and purchase orders. Because it is used daily across more than 5,000 shops, changes have to be safe to ship on a live product.</p>
+
+                <h2>My role</h2>
+                <p>I joined as a senior full-stack engineer in 2021 and I own core modules end to end: Workboard 2.0, Repair Orders and Purchase Orders. That means the Angular interface, the Node.js REST APIs behind it and the MongoDB data. I have made more than 2,800 commits to the product.</p>
+            </div>
+        </section>
+
+        <section id="what-i-built" class="ai-service-reveal scroll-mt-28 px-6 py-20">
+            <div class="max-w-6xl mx-auto">
+                <div class="max-w-3xl mb-12">
+                    <p class="text-primary font-semibold mb-3">What I did</p>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-5">Two large pieces of work on a live product</h2>
+                    <p class="text-gray-300 text-lg leading-relaxed">
+                        One was about the foundation under the product. The other was about what shops see and use on the board.
+                    </p>
+                </div>
+
+                <div class="grid gap-6 md:grid-cols-2">
+                    <article class="ai-service-card rounded-2xl border border-gray-700 bg-white/5 p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Angular v8 to v19 upgrade</h3>
+                        <p class="text-gray-300">The frontend was built on Angular v8. I upgraded it to v19 on the live product. A jump of this size is not one command. Each major version has its own breaking changes, and the supporting libraries (UI components, state management, RxJS, TypeScript and test tooling) have to move in step.</p>
+                        <p class="text-gray-300 mt-3">I treated it as a sequence of controlled steps so the product stayed shippable, instead of one big rewrite. The product now runs on a current Angular version, which keeps it supported and easier to extend.</p>
+                    </article>
+                    <article class="ai-service-card rounded-2xl border border-gray-700 bg-white/5 p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Workboard 2.0 rebuild</h3>
+                        <p class="text-gray-300">I revamped the whole Workboard module as Workboard 2.0. I updated the user interface and added new data fields, so shops can see and work with more of the information they need directly on the board.</p>
+                    </article>
+                    <article class="ai-service-card rounded-2xl border border-gray-700 bg-white/5 p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Repair Orders and Purchase Orders</h3>
+                        <p class="text-gray-300">I own these modules end to end, from the Angular screens to the Node.js REST APIs and the MongoDB data behind them.</p>
+                    </article>
+                    <article class="ai-service-card rounded-2xl border border-gray-700 bg-white/5 p-6">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Daily production work</h3>
+                        <p class="text-gray-300">I have worked on the product since 2021, shipping features and fixes on a system that shops rely on every day.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="lessons" class="ai-service-reveal scroll-mt-28 px-6 py-20 bg-gray-900/60">
+            <div class="max-w-3xl mx-auto article-prose prose prose-invert">
+                <h2>What I would tell a team planning a similar upgrade</h2>
+                <ul>
+                    <li><strong>Keep each release to one kind of change.</strong> Changing the framework, the interface and the backend contract in one release makes bugs hard to place.</li>
+                    <li><strong>Upgrade in steps and commit at each stable step.</strong> A failure at the next major version then has a clean point to return to.</li>
+                    <li><strong>Keep the backend contract stable</strong> while the interface changes.</li>
+                </ul>
+                <p>I wrote the full method up in <a href="/blog/extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization.html">my Angular upgrade guide</a>.</p>
+
+                <h2>Tech stack</h2>
+                <ul class="flex flex-wrap gap-2 not-prose" aria-label="AutoLeap tech stack">
+                    <li class="rounded-full border border-gray-700 px-4 py-2 text-sm text-gray-300">Angular</li>
+                    <li class="rounded-full border border-gray-700 px-4 py-2 text-sm text-gray-300">TypeScript</li>
+                    <li class="rounded-full border border-gray-700 px-4 py-2 text-sm text-gray-300">Node.js</li>
+                    <li class="rounded-full border border-gray-700 px-4 py-2 text-sm text-gray-300">REST APIs</li>
+                    <li class="rounded-full border border-gray-700 px-4 py-2 text-sm text-gray-300">MongoDB</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="related" class="ai-service-reveal scroll-mt-28 px-6 py-20">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold mb-8">Related reading</h2>
+                <div class="grid gap-6 md:grid-cols-3">
+                    <a href="/blog/extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization.html" class="ai-service-boundary group rounded-2xl border border-gray-700 bg-white/5 p-6 hover:border-primary transition">
+                        <p class="text-primary text-sm font-semibold mb-2">Guide</p>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-primary transition">Angular upgrade guide: ExtJS and AngularJS to modern Angular</h3>
+                        <p class="text-gray-300">The step-by-step method behind a large Angular upgrade.</p>
+                    </a>
+                    <a href="/cultureai-case-study.html" class="ai-service-boundary group rounded-2xl border border-gray-700 bg-white/5 p-6 hover:border-primary transition">
+                        <p class="text-primary text-sm font-semibold mb-2">Case study</p>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-primary transition">CultureAI: multi-tenant AI SaaS built solo</h3>
+                        <p class="text-gray-300">Anonymous surveys, AI summaries and Stripe per-seat billing.</p>
+                    </a>
+                    <a href="/bwl-league-case-study.html" class="ai-service-boundary group rounded-2xl border border-gray-700 bg-white/5 p-6 hover:border-primary transition">
+                        <p class="text-primary text-sm font-semibold mb-2">Case study</p>
+                        <h3 class="text-xl font-bold mb-2 group-hover:text-primary transition">BWL League: a multi-role platform on Supabase</h3>
+                        <p class="text-gray-300">Admins, coaches and teams with access enforced in the database.</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="ai-service-reveal px-6 py-24">
+            <div class="ai-service-cta max-w-4xl mx-auto rounded-3xl border border-primary/40 bg-primary/10 p-8 md:p-12 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-5">Need a senior engineer for a live SaaS product?</h2>
+                <p class="text-gray-300 text-lg mb-8">Tell me about your product and what you want to change. I can help with Angular upgrades, new modules and APIs. See my <a href="/ai-saas-development-services.html" class="text-primary font-semibold">AI SaaS development services</a> and my <a href="/full-stack-development-services-dubai.html" class="text-primary font-semibold">full-stack development services</a> for how I work.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="/#contact" data-service-cta="contact" data-cta-location="final"
+                        class="px-6 py-3 bg-primary text-white rounded-lg font-semibold hover:bg-[#0d5968] transition">Send project details</a>
+                    <a href="https://calendly.com/mustdev/30min-consultation" target="_blank" rel="noopener noreferrer"
+                        data-service-cta="book_call" data-cta-location="final"
+                        class="px-6 py-3 border border-primary text-primary rounded-lg font-semibold hover:bg-[#0d5968] hover:text-white transition">Book a call</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!--@site-footer-->
+</body>
+
+</html>
