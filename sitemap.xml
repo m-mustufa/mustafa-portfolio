@@ -104,13 +104,19 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/index.html</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://aisaaswithmustafa.com/blog/claude-md-for-codex.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://aisaaswithmustafa.com/blog/agents-md-vs-claude-md.html</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -122,7 +128,7 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/build-mcp-server.html</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -134,7 +140,7 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/big-o-calculator-javascript.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -164,7 +170,7 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/mcp-vs-rest-api-ai-agents.html</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -176,7 +182,7 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/gemini-api-groq-fallback-nodejs.html</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -188,25 +194,25 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/scalable-nodejs-apis-modern-saas-2026.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/web-design-dubai-arabic-english-websites.html</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/ai-saas-development-strategies-uae-startups-2026.html</loc>
-    <lastmod>2026-10-18</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/tesla-roadster-web-application-performance.html</loc>
-    <lastmod>2026-10-16</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -224,13 +230,13 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/mcp-server-security-uae-ai-saas.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/uae-wcag-2-2-website-accessibility-checklist.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -278,19 +284,19 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/dubai-ai-seal-ai-saas-guide.html</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/adhics-v2-healthcare-saas-abu-dhabi.html</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/uae-pdpl-compliance-saas.html</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -314,7 +320,7 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/nextjs-security-checklist-2026.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -326,7 +332,7 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization.html</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -338,7 +344,7 @@
   </url>
   <url>
     <loc>https://aisaaswithmustafa.com/blog/stripe-per-seat-billing-multi-tenant-saas.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

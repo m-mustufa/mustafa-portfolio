@@ -185,5 +185,14 @@
     ],
     "publishAt": "2026-11-29T15:00:00+05:00",
     "series": "MCP and AI Agents"
+  },
+  "/blog/claude-md-for-codex.html": {
+    "tags": [
+      "agents",
+      "ai",
+      "webdev"
+    ],
+    "publishAt": "2026-12-10T15:00:00+05:00",
+    "series": "MCP and AI Agents"
   }
 }

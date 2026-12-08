@@ -1,5 +1,31 @@
 [
   {
+    "slug": "claude-md-for-codex",
+    "title": "CLAUDE.md for Codex: Move to AGENTS.md Step by Step",
+    "metaDescription": "Codex does not read CLAUDE.md. Learn how to move your rules into AGENTS.md, keep a thin CLAUDE.md, and check what Codex really loaded, with a worked example.",
+    "heroImageFile": "claude-md-for-codex-developer-moving-rules-to-agents-md.jpg",
+    "heroImageAlt": "Developer moving project rules from one instruction file to another on a laptop at a desk",
+    "heroVideoFile": "",
+    "heroVideoAlt": "",
+    "publishDate": "December 8, 2026",
+    "publishDateIso": "2026-12-08T02:47:23.530Z",
+    "readingTime": 8,
+    "category": "AI Engineering",
+    "tags": [
+      "CLAUDE.md",
+      "AGENTS.md",
+      "Codex",
+      "Claude Code",
+      "AI Coding Agents"
+    ],
+    "relatedSlugs": [
+      "agents-md-vs-claude-md",
+      "claude-code-vs-codex-ai-coding-agents-2026",
+      "build-mcp-server"
+    ],
+    "serviceLandingPage": "/ai-saas-development-services.html"
+  },
+  {
     "slug": "agents-md-vs-claude-md",
     "title": "AGENTS.md vs CLAUDE.md: Which One Your Repo Needs",
     "metaDescription": "AGENTS.md vs CLAUDE.md explained: which file Codex, Claude Code and Copilot read, how to share one set of rules with @AGENTS.md, and the size limits that bite.",
