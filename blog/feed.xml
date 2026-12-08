@@ -20,7 +20,7 @@
       <category>Codex</category>
       <category>Claude Code</category>
       <category>AI Coding Agents</category>
-      <enclosure url="https://aisaaswithmustafa.com/blog/images/claude-md-for-codex-developer-moving-rules-to-agents-md.jpg" length="44378" type="image/jpeg"/>
+      <enclosure url="https://aisaaswithmustafa.com/blog/images/claude-md-for-codex-developer-moving-rules-to-agents-md.jpg" length="99246" type="image/jpeg"/>
       <content:encoded><![CDATA[<p>Codex does not read CLAUDE.md. If your repository has rules in a CLAUDE.md and you open it with Codex, those rules are simply not there. The fix is small, but there are three ways to do it and two of them cause trouble later.</p>
 
 <p>This guide shows how to get CLAUDE.md rules working in Codex by moving the shared part into AGENTS.md, keeping a thin CLAUDE.md for Claude Code, and checking what Codex actually loaded. If you only need the short answers, the FAQ in my <a href="https://aisaaswithmustafa.com/blog/agents-md-vs-claude-md.html">AGENTS.md vs CLAUDE.md guide</a> covers them. This post is the step-by-step version.</p>

@@ -151,5 +151,24 @@
       "SoftwareEngineering"
     ],
     "publishAt": "2026-12-01T14:00:00+05:00"
+  },
+  "/blog/claude-md-for-codex.html": {
+    "hook": "Does Codex follow the rules in your CLAUDE.md? No. It never even opens that file.",
+    "intro": "Use Claude Code and Codex on the same repo? Then one of them is missing half your rules. I wrote the fix as a 4-step guide.",
+    "points": [
+      "Why Codex skips CLAUDE.md, and the 3 ways to fix it",
+      "A before and after you can copy into your repo",
+      "How to check what Codex really loaded"
+    ],
+    "hashtags": [
+      "Codex",
+      "ClaudeCode",
+      "AGENTSmd",
+      "AIAgents",
+      "AICoding",
+      "DeveloperTools",
+      "SoftwareEngineering"
+    ],
+    "publishAt": "2026-12-09T14:00:00+05:00"
   }
 }
