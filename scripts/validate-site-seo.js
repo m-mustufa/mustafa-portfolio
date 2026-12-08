@@ -21,6 +21,11 @@ const pages = [
     primaryPhrase: "full-stack development services",
   },
   {
+    file: "full-stack-development-services-abu-dhabi.html",
+    canonical: `${SITE_URL}/full-stack-development-services-abu-dhabi.html`,
+    primaryPhrase: "full-stack developer in abu dhabi",
+  },
+  {
     file: "ai-saas-development-services.html",
     canonical: `${SITE_URL}/ai-saas-development-services.html`,
     primaryPhrase: "ai saas development services",
@@ -148,6 +153,7 @@ for (const page of pages) {
 
 const serviceLandingPages = [
   { file: "full-stack-development-services-dubai.html", analyticsName: "uae-full-stack-development" },
+  { file: "full-stack-development-services-abu-dhabi.html", analyticsName: "abu-dhabi-full-stack-development" },
   { file: "ai-saas-development-services.html", analyticsName: "ai-saas-development" },
 ];
 
@@ -259,6 +265,7 @@ const legacyHostnameFiles = [
   "thanks.html",
   "ai-saas-development-services.html",
   "full-stack-development-services-dubai.html",
+  "full-stack-development-services-abu-dhabi.html",
   "cultureai-case-study.html",
   "bwl-league-case-study.html",
   "autoleap-case-study.html",
