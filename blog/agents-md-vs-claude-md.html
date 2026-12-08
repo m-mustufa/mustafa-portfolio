@@ -85,7 +85,7 @@
           "description": "AGENTS.md vs CLAUDE.md explained: which file Codex, Claude Code and Copilot read, how to share one set of rules with @AGENTS.md, and the size limits that bite.",
           "image": "https://aisaaswithmustafa.com/blog/images/agents-md-vs-claude-md-developer-reviewing-repo-rules.jpg",
           "datePublished": "2026-11-27T13:26:39.209Z",
-          "dateModified": "2026-11-27T13:26:39.209Z",
+          "dateModified": "2026-12-08T00:00:00+05:00",
           "articleSection": "AI Engineering",
           "keywords": ["AGENTS.md","CLAUDE.md","Claude Code","Codex","AI Coding Agents"],
           "author": { "@id": "https://aisaaswithmustafa.com/#person" },
@@ -112,7 +112,7 @@
                             <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
                             <div>
                                 <strong>Muhammad Mustafa</strong>
-                                <span>Published <time datetime="2026-11-27T13:26:39.209Z">November 27, 2026</time> <i aria-hidden="true"></i> 8 min read</span>
+                                <span>Published <time datetime="2026-11-27T13:26:39.209Z">November 27, 2026</time> <i aria-hidden="true"></i> Updated <time datetime="2026-12-08T00:00:00+05:00">December 8, 2026</time> <i aria-hidden="true"></i> 8 min read</span>
                             </div>
                         </div>
                         <div class="article-topics" aria-label="Article topics">
@@ -142,6 +142,7 @@
                     <li><a href="#how-each-coding-agent-finds-its-instructions">How each coding agent finds its instructions</a></li>
                     <li><a href="#the-setup-i-recommend-one-agents-md-and-a-thin-claude-md">The setup I recommend: one AGENTS.md and a thin CLAUDE.md</a></li>
                     <li><a href="#what-i-learned-from-a-321-line-agents-md">What I learned from a 321-line AGENTS.md</a></li>
+                    <li><a href="#common-questions-about-agents-md-and-claude-md">Common questions about AGENTS.md and CLAUDE.md</a></li>
                     <li><a href="#my-recommendation">My recommendation</a></li>
                 </ol>
             </nav>
@@ -260,6 +261,42 @@ project_doc_max_bytes = 65536</code></pre>
 <h3>Check what your agent actually loaded</h3>
 
 <p>Do not assume an agent read your file. In Claude Code, run <code>/context all</code> and look at the list under Memory files. In Codex, ask it to summarize the current instructions, and it should list the files it loaded in order. If a rule is missing, it is usually a file name, a folder or a size limit problem, not the agent ignoring you.</p>
+
+<h2 class="scroll-mt-28" id="common-questions-about-agents-md-and-claude-md">Common questions about AGENTS.md and CLAUDE.md</h2>
+
+<p>These are the questions people ask most about these two files. I checked the Copilot and Antigravity answers against their official docs on 8 December 2026. These tools change often, so open the linked page before you rely on a detail.</p>
+
+<h3>Does Codex have a CLAUDE.md?</h3>
+
+<p>No. The Codex file is AGENTS.md. Codex does not look for CLAUDE.md unless you list that name in <code>project_doc_fallback_filenames</code>, and that is a setting on your own machine. If a repository only has a CLAUDE.md, move the real rules into AGENTS.md and make CLAUDE.md import it, as shown above.</p>
+
+<h3>Can I give my CLAUDE.md to Codex?</h3>
+
+<p>You can copy its content into AGENTS.md, but read it first. Lines such as "use plan mode" only make sense in Claude Code, and an <code>@path</code> import line means nothing to Codex, so paste the real text instead of the import.</p>
+
+<h3>Does GitHub Copilot use AGENTS.md or CLAUDE.md?</h3>
+
+<p>It depends on where you use it. GitHub's <a href="https://docs.github.com/en/copilot/reference/custom-instructions-support" target="_blank" rel="noopener noreferrer">custom instructions support table</a> lists AGENTS.md, CLAUDE.md and GEMINI.md for the Copilot cloud agent, the Copilot CLI and code review on GitHub.com. In VS Code, Copilot Chat lists only AGENTS.md. So AGENTS.md is the one name that works on every one of those surfaces.</p>
+
+<h3>What is the CLAUDE.md equivalent in Antigravity?</h3>
+
+<p>Antigravity reads <code>GEMINI.md</code> or <code>AGENTS.md</code>. Its <a href="https://antigravity.google/docs/rules" target="_blank" rel="noopener noreferrer">rules docs</a> list AGENTS.md, GEMINI.md and <code>.agents/rules/*.md</code> in the project folder or any parent folder up to the repository root, and they do not mention CLAUDE.md. Files are limited to 24,000 bytes each. The docs say rules are cumulative but do not say which file wins in a conflict, so do not put conflicting rules in both files. When I tested the Antigravity CLI in one of my own projects, it loaded that project's AGENTS.md.</p>
+
+<h3>What is the .agents folder, and is it the same as .claude?</h3>
+
+<p>It is not a shared standard for instructions. Codex looks for skills in <code>.agents/skills</code> (see the <a href="https://developers.openai.com/codex/skills" target="_blank" rel="noopener noreferrer">Codex skills docs</a>), and Antigravity reads rules from <code>.agents/rules</code>. Claude Code keeps its own files in <code>.claude/</code>. I did not verify whether OpenCode or other tools read <code>.agents</code>, so check their docs. For rules every tool should follow, a root AGENTS.md is still the safest place.</p>
+
+<h3>Is a Claude agent just a CLAUDE.md file?</h3>
+
+<p>No. CLAUDE.md is instruction text that Claude Code loads at the start of every session. Files in <code>.claude/agents/</code> define subagents, which are helpers with their own role and instructions. They do different jobs.</p>
+
+<h3>Is AGENTS.md replacing CLAUDE.md?</h3>
+
+<p>Not in the docs I read. Claude Code still uses CLAUDE.md, and since version 2.1.277 it falls back to AGENTS.md only when no CLAUDE.md exists. AGENTS.md is the file most tools share, which is why I keep my rules there.</p>
+
+<h3>Is it safe to share my whole CLAUDE.md?</h3>
+
+<p>Only after you clean it. Remove keys, tokens, client names and private paths first, and treat the file as public, as explained in the section above.</p>
 
 <h2 class="scroll-mt-28" id="my-recommendation">My recommendation</h2>
 
