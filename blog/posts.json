@@ -202,7 +202,8 @@
     "socialImageFile": "openai-claude-gemini-api-pricing-social.jpg",
     "socialImageWidth": 1200,
     "socialImageHeight": 627,
-    "socialImageAlt": "Guide card: OpenAI vs Claude vs Gemini API pricing, with monthly cost per model for a support assistant"
+    "socialImageAlt": "Guide card: OpenAI vs Claude vs Gemini API pricing, with monthly cost per model for a support assistant",
+    "modifiedDateIso": "2026-12-03T09:00:00.000Z"
   },
   {
     "slug": "shopify-ai-store-builder-custom-app",
@@ -907,7 +908,7 @@
     "heroImageAlt": "UAE e-invoicing integration architecture connecting a SaaS platform, accredited service providers, Peppol and the Federal Tax Authority",
     "publishDate": "August 1, 2026",
     "publishDateIso": "2026-08-01T15:25:39+05:00",
-    "modifiedDateIso": "2026-10-21T00:00:00.000Z",
+    "modifiedDateIso": "2026-12-03T09:00:00.000Z",
     "readingTime": 9,
     "category": "UAE Integrations",
     "tags": [
@@ -979,7 +980,7 @@
     "heroImageAlt": "ExtJS and AngularJS enterprise dashboard migrating to a modern Angular 19 interface",
     "publishDate": "July 17, 2026",
     "publishDateIso": "2026-07-17T17:50:07+05:00",
-    "modifiedDateIso": "2026-12-01T00:00:00+05:00",
+    "modifiedDateIso": "2026-12-09T00:00:00+05:00",
     "readingTime": 8,
     "category": "Web Engineering",
     "tags": [
