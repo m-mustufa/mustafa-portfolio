@@ -194,5 +194,15 @@
     ],
     "publishAt": "2026-12-10T15:00:00+05:00",
     "series": "MCP and AI Agents"
+  },
+  "/blog/ai-agent-cost.html": {
+    "tags": [
+      "agents",
+      "ai",
+      "saas",
+      "webdev"
+    ],
+    "publishAt": "2026-12-12T15:00:00+05:00",
+    "series": "MCP and AI Agents"
   }
 }

@@ -170,5 +170,25 @@
       "SoftwareEngineering"
     ],
     "publishAt": "2026-12-09T14:00:00+05:00"
+  },
+  "/blog/ai-agent-cost.html": {
+    "hook": "Pricing an AI agent per call? The real cost per task is about 3x higher.",
+    "intro": "I worked out one six-step agent task with real token rates, then how to cap it with step limits, retry limits and a budget per customer.",
+    "points": [
+      "Why context replay and retries inflate the bill",
+      "Claude Sonnet 5.5 vs Haiku 5.5 on the same task, per 10,000 tasks",
+      "A budget guard in TypeScript you can copy"
+    ],
+    "cta": "Read the guide",
+    "hashtags": [
+      "AIAgents",
+      "LLM",
+      "SaaS",
+      "CostControl",
+      "NodeJS",
+      "AIEngineering",
+      "FullStack"
+    ],
+    "publishAt": "2026-12-15T14:00:00+05:00"
   }
 }

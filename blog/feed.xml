@@ -6,7 +6,147 @@
     <atom:link href="https://aisaaswithmustafa.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Practical guides on SaaS, AI integrations, Node.js, React and web engineering by Muhammad Mustafa, from real project experience.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 08 Dec 2026 02:47:23 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 08:08:37 GMT</lastBuildDate>
+    <item>
+      <title>AI Agent Cost: Build Price, Run Cost and How to Cap It</title>
+      <link>https://aisaaswithmustafa.com/blog/ai-agent-cost.html</link>
+      <guid isPermaLink="true">https://aisaaswithmustafa.com/blog/ai-agent-cost.html</guid>
+      <pubDate>Thu, 10 Dec 2026 08:08:37 GMT</pubDate>
+      <dc:creator>Muhammad Mustafa</dc:creator>
+      <description>What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.</description>
+      <category>AI Engineering</category>
+      <category>AI Agent Cost</category>
+      <category>AI Agents</category>
+      <category>LLM Cost Control</category>
+      <category>SaaS</category>
+      <category>Token Budgets</category>
+      <enclosure url="https://aisaaswithmustafa.com/blog/images/ai-agent-cost-developer-reviewing-token-usage-dashboard.jpg" length="41287" type="image/jpeg"/>
+      <content:encoded><![CDATA[<p>An AI agent costs two different amounts: a one-time price to build it, and a running cost every time it does a task. Most guides only talk about the first one. The second is the one that surprises teams, because an agent calls the model many times per task and each call is bigger than the last.</p>
+
+<p>This guide shows how I think about AI agent cost: what drives the build price, how to work out the running cost per completed task, and how to put a hard cap on it. The worked example uses real token rates, and the cap comes from a live SaaS I built.</p>
+
+<p><strong>Tested with:</strong> Node 22.15 for the code, and token rates from my <a href="https://aisaaswithmustafa.com/tools/ai-api-cost-calculator.html">AI API cost calculator</a>, last verified on 3 December 2026 against the official OpenAI and Anthropic pricing pages. The example task is made up to show the shape of the math. It is not measured data from a client.</p>
+
+<h2>What an AI agent costs to build</h2>
+
+<p>Agency guides quote anything from a few thousand dollars to several hundred thousand. Those are vendor estimates, I cannot verify them, so I do not repeat them here. What I can tell you is what moves the price, because that part is the same on every project I have worked on:</p>
+
+<ul>
+<li><strong>Tools and integrations:</strong> every system the agent can read or change (a database, Stripe, Slack, a CRM) needs its own code, permissions and error handling. This is usually the biggest piece.</li>
+<li><strong>Permissions and approval:</strong> deciding what the agent may do alone and what needs a human click costs design time. It is also what keeps the agent safe.</li>
+<li><strong>Testing the answers:</strong> a normal app has unit tests. An agent also needs a set of example tasks with known good outcomes, so you can tell whether a change made it better or worse.</li>
+<li><strong>Monitoring:</strong> logs per step, cost per task and alerts when something loops.</li>
+</ul>
+
+<p>A single-purpose agent with two or three tools is a small project. An agent that touches billing, customer data and email is a large one. If you are planning a product, my <a href="https://aisaaswithmustafa.com/blog/saas-mvp-cost.html">SaaS MVP cost breakdown</a> shows how I itemize the rest of the build, and the <a href="https://aisaaswithmustafa.com/pricing.html">pricing page</a> shows how I package projects.</p>
+
+<h2>What an AI agent costs to run</h2>
+
+<p>Running cost is easy to underestimate, because one user request is not one model call. An agent works in a loop: it reads the task, calls the model, runs a tool, adds the result to the conversation, and calls the model again. The simple formula is:</p>
+
+<p><strong>cost per task = model tokens across all steps + tool calls + hosting</strong></p>
+
+<p>Three things make that number grow faster than people expect.</p>
+
+<h3>Context replay</h3>
+
+<p>The model has no memory between calls. On every step you send the whole conversation again: the instructions, the tool descriptions and everything that happened so far. Step one is small. Step six carries all of steps one to five. So input tokens grow with every step, and a six-step task costs far more than six times a one-step task.</p>
+
+<h3>Retries</h3>
+
+<p>When a step fails, you usually run it again, and the retry costs fresh tokens. If 80 out of 100 attempts succeed, you do not pay for 100 tasks to get 100 results. You pay for about 125 attempts. The useful number is cost per <em>successful</em> task, not cost per call.</p>
+
+<h3>Tool calls and loops</h3>
+
+<p>Each tool call has its own cost (an API fee, a database query), and long tool descriptions are sent with every model call. The worst case is a loop: the agent keeps trying a step that cannot work. Without a limit, that is how one bad task turns into a large bill.</p>
+
+<h2>A worked example with real token rates</h2>
+
+<p>Here is a made-up but typical task. The agent takes six steps. The instructions and tool descriptions are 2,000 tokens. After each step, the conversation grows by 1,100 tokens (300 from the model and 800 from the tool result). Each step produces 300 output tokens.</p>
+
+<p>Because of context replay, the input over six steps is 2,000 + 3,100 + 4,200 + 5,300 + 6,400 + 7,500 = 28,500 tokens, plus 1,800 output tokens. I calculated this with my own calculator code and the current rates. I also assume 1 in 5 attempts fails and is run again, which is 1.25 attempts per success.</p>
+
+<div class="table-wrap"><table><caption>Cost of the same six-step task on two models (rates verified 3 December 2026)</caption><thead><tr><th scope="col">Model</th><th scope="col">Rate per 1M tokens (input / output)</th><th scope="col">One run</th><th scope="col">Per successful task</th><th scope="col">10,000 tasks a month</th></tr></thead><tbody><tr><th scope="row">Claude Sonnet 5.5</th><td>$2 / $10</td><td>$0.075</td><td>$0.094</td><td>$937.50</td></tr><tr><th scope="row">Claude Haiku 5.5</th><td>$0.10 / $0.50</td><td>$0.00375</td><td>$0.0047</td><td>$46.88</td></tr></tbody></table></div>
+
+<figure><img src="https://aisaaswithmustafa.com/blog/images/ai-agent-cost-per-task-notebook-calculation.jpg" alt="Three photos of a developer working out AI agent cost per task on a laptop and in a notebook" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Work the cost per successful task on paper first. The figures in this photo are placeholders, not the example in this guide.</figcaption></figure>
+
+<p>Two lessons come out of this table. First, if you had priced the task as one call with the final context, you would get about $0.033 on Sonnet. The real cost per successful task, $0.094, is almost three times that. Second, the model choice is a 20 times difference. But the cheaper model is only cheaper if it finishes the task. A model that fails more often costs more per success, so test both on your own tasks before you decide.</p>
+
+<p>You can run this math for your own numbers with the <a href="https://aisaaswithmustafa.com/tools/ai-api-cost-calculator.html">free calculator</a>. I also published an MCP server that lets an AI assistant do the same estimate, which I describe in my <a href="https://aisaaswithmustafa.com/blog/build-mcp-server.html">guide to building an MCP server</a>.</p>
+
+<h2>How to cap AI agent cost</h2>
+
+<p>Knowing the cost is half of it. The other half is making sure it cannot run away. These are the limits I put in.</p>
+
+<h3>A budget per customer</h3>
+
+<p>In CultureAI, a multi-tenant SaaS I built, every tenant has a monthly token budget that depends on its plan. Before a model call, the server reserves the tokens in one atomic update, so two requests at the same moment cannot both spend the last tokens. At 80% the tenant sees a warning. When the budget is gone, the AI features stop, but the rest of the product keeps working. That last rule matters: a spent budget should never take down the whole app.</p>
+
+<h3>A step limit and a retry limit</h3>
+
+<p>Every agent loop needs a maximum number of steps and a maximum number of retries. When the limit is hit, the task ends with a clear status instead of trying forever. Here is a small version of the idea. I ran it on Node 22.15 with type stripping and a fake model, not with a full TypeScript compile.</p>
+
+<pre><code>type Budget = { limit: number; used: number };
+const budgets = new Map&lt;string, Budget&gt;([["acme", { limit: 20000, used: 0 }]]);
+
+function reserveTokens(tenantId: string, tokens: number): boolean {
+  const b = budgets.get(tenantId);
+  if (!b || b.used + tokens &gt; b.limit) return false;
+  b.used += tokens; // reserve before the call
+  return true;
+}
+
+const MAX_STEPS = 6;
+const MAX_RETRIES = 2;
+
+type ModelReply = { text: string; done: boolean };
+
+async function runTask(
+  tenantId: string,
+  task: string,
+  callModel: (context: string[]) =&gt; Promise&lt;ModelReply&gt;
+) {
+  const context: string[] = [task];
+  let retries = 0;
+  for (let step = 1; step &lt;= MAX_STEPS; step++) {
+    const worstCase = 2000 + 1100 * (step - 1) + 300; // input grows each step
+    if (!reserveTokens(tenantId, worstCase)) {
+      return { status: "budget_exhausted" as const, step };
+    }
+    try {
+      const reply = await callModel(context);
+      context.push(reply.text);
+      if (reply.done) return { status: "done" as const, step };
+    } catch {
+      if (++retries &gt; MAX_RETRIES) return { status: "failed" as const, step };
+      step--; // retry the same step; it still spends budget
+    }
+  }
+  return { status: "step_limit" as const, step: MAX_STEPS };
+}</code></pre>
+
+<p>Two details matter. The budget is reserved <em>before</em> the call, using the worst-case size for that step, so a task cannot overspend halfway through. And a retry still spends budget, so a failing step cannot loop for free. The in-memory map here is only for illustration. In production, the reservation must be one atomic update in your database.</p>
+
+<figure><img src="https://aisaaswithmustafa.com/blog/images/ai-agent-budget-limit-team-reviewing-usage.jpg" alt="Three photos of colleagues reviewing an AI usage and budget report on a laptop at a desk" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Someone should look at usage every week. A budget you never check is only a hope. The figures on these screens are placeholders.</figcaption></figure>
+
+<h3>The cheaper model for the easy steps</h3>
+
+<p>Not every step needs the strongest model. Reading a short tool result and choosing the next tool is often fine on a small model. Save the expensive model for the step that writes the final answer or makes the risky decision. Measure success per step before you split the work, or you will save money and lose quality.</p>
+
+<h3>A log line for every step</h3>
+
+<p>Log the tenant, the step number, input and output tokens, the tool called and the result. Without it, you only see a monthly total and cannot tell which step is expensive. With it, a loop shows up in the first hour instead of on the invoice.</p>
+
+<h2>Mistakes to avoid</h2>
+
+<div class="table-wrap"><table><caption>Common AI agent cost mistakes and the fix</caption><thead><tr><th scope="col">Mistake</th><th scope="col">What happens</th><th scope="col">Fix</th></tr></thead><tbody><tr><th scope="row">Pricing by cost per call</th><td>The real bill is two to three times higher</td><td>Calculate cost per successful task, with context replay and retries</td></tr><tr><th scope="row">No step or retry limit</th><td>One stuck task loops and spends the budget</td><td>Set a maximum, and end with a clear status</td></tr><tr><th scope="row">One shared budget for everyone</th><td>One heavy customer uses the whole month</td><td>Give each tenant its own budget</td></tr><tr><th scope="row">Switching to a cheap model without testing</th><td>More failures, more retries, higher cost</td><td>Compare cost per success on your own tasks</td></tr><tr><th scope="row">Budget spent means the app breaks</th><td>Customers lose features that never needed AI</td><td>Turn off only the AI part</td></tr></tbody></table></div>
+
+<h2>My recommendation</h2>
+
+<p>Before you build an agent, write down the cost per successful task and the hard limits: steps, retries and a budget per customer. Those three lines will tell you whether the idea can make money at your price. They also decide how you design the loop, so it is much cheaper to decide them first than to add them after a surprising invoice. If you are still deciding between an agent and a simpler chatbot, my comparison of <a href="https://aisaaswithmustafa.com/blog/ai-agent-vs-chatbot.html">AI agents and chatbots</a> covers cost and risk, and the <a href="https://aisaaswithmustafa.com/blog/openai-agents-api-saas-production-guide.html">OpenAI Agents SDK production guide</a> shows the agent side in more detail.</p>
+
+<p>I build SaaS products with AI features, including per-customer budgets and limits like these. If you want help planning the cost of an agent for your product, <a href="https://aisaaswithmustafa.com/#contact">get in touch</a>, or see how I build <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">AI SaaS products</a>.</p>]]></content:encoded>
+    </item>
     <item>
       <title>CLAUDE.md for Codex: Move to AGENTS.md Step by Step</title>
       <link>https://aisaaswithmustafa.com/blog/claude-md-for-codex.html</link>
@@ -2183,98 +2323,6 @@ export function withRequestContext(req, res, next) {
 <li><a href="https://developers.openai.com/api/docs/guides/agent-builder-safety">OpenAI: Safety in building agents</a></li>
 <li><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">OWASP: Agentic AI threats and mitigations</a></li>
 </ul>]]></content:encoded>
-    </item>
-    <item>
-      <title>AI Agent vs Chatbot: Differences, Costs &amp; SaaS Use Cases</title>
-      <link>https://aisaaswithmustafa.com/blog/ai-agent-vs-chatbot.html</link>
-      <guid isPermaLink="true">https://aisaaswithmustafa.com/blog/ai-agent-vs-chatbot.html</guid>
-      <pubDate>Mon, 12 Oct 2026 07:19:27 GMT</pubDate>
-      <dc:creator>Muhammad Mustafa</dc:creator>
-      <description>Compare AI agents and chatbots by architecture, cost, security and SaaS use case. Use this practical checklist to choose the right approach for your product.</description>
-      <category>AI &amp; Automation</category>
-      <category>AI Agent vs Chatbot</category>
-      <category>AI Agents</category>
-      <category>AI Chatbots</category>
-      <category>Agentic AI</category>
-      <category>SaaS Architecture</category>
-      <enclosure url="https://aisaaswithmustafa.com/blog/images/ai-agent-vs-chatbot.jpg" length="100968" type="image/jpeg"/>
-      <content:encoded><![CDATA[<p><strong>AI agent vs chatbot</strong> is not just a naming debate. It is an architecture decision that changes what your product can do, how much it costs to run and how seriously you must treat permissions, testing and failure recovery. A chatbot usually answers inside a conversation. An agent can decide which steps to take, use tools and continue until it reaches a goal or needs human help.</p>
-<p>I have built both patterns. The Ask Mustafa assistant on this website is intentionally bounded: it answers questions about my experience, projects and services. My JobHunter project is different. It finds roles, scores fit, prepares truthful CV changes and pauses for human review. Calling both products an agent would hide the engineering difference that matters.</p>
-<p>This guide explains that difference in plain English. I will compare the control loop, tools, state, cost and risk, then show when a chatbot, a fixed workflow or an AI agent is the right choice.</p>
-<h2>AI agent vs chatbot: the practical difference</h2>
-<p>A chatbot is primarily a conversational interface. It receives a message, combines it with approved context and produces a response. It may search a knowledge base or call one retrieval function, but the application still controls the path. The model is answering a question, not deciding how an external workflow should run.</p>
-<p>An AI agent has a goal and some freedom over how to reach it. The model can select tools, observe their results, adjust its plan and repeat. OpenAI's <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">practical guide to building agents</a> describes the core as a model, tools and instructions. Anthropic makes another useful distinction in its <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener noreferrer">guide to effective agents</a>: workflows follow predefined code paths, while agents let the model dynamically direct its process and tool usage.</p>
-<p>That gives us three useful product categories:</p>
-<ul>
-<li><strong>Chatbot:</strong> answer a question, explain information or guide a user through a conversation.</li>
-<li><strong>AI workflow:</strong> run a known sequence, such as classify, extract, validate and draft.</li>
-<li><strong>AI agent:</strong> decide which steps and tools are required for a less predictable task.</li>
-</ul>
-<p>The middle option is easy to overlook. Many products advertised as agents are better implemented as workflows. If the steps are known, normal application code gives you clearer control, lower variance and easier tests. The model can still help inside individual steps without controlling the whole process.</p>
-<h3>A useful test: can it change the world?</h3>
-<p>A chatbot's normal output is text. An agent's output may be a changed record, a sent message, a created document or a completed transaction. Tool use is therefore not a small feature. The moment a model can perform an action, you need to decide who authorised it, what data it may access, how it can be reversed and what evidence will be kept.</p>
-<p>A support assistant that explains a refund policy is a chatbot. A system that looks up the order, checks eligibility, calculates the amount and issues the refund is an agent or agentic workflow. The second system needs much stronger safeguards even if both use the same language model.</p>
-<h2>How architecture, cost and reliability change</h2>
-<p>The simplest chatbot request is close to a single pipeline: validate input, retrieve relevant context, call the model, check the output and return the answer. Its recent conversation history may be included, but the server still knows what happens next.</p>
-<p>An agent adds a loop. After every model decision, the application may call a tool, return the observation to the model and ask it to choose the next step. That loop may be useful, but each turn adds latency, model tokens and another place where the task can fail.</p>
-<pre><code class="language-ts">async function runAgent(goal: string) {
-  for (let step = 0; step &lt; MAX_STEPS; step++) {
-    const decision = await model.decide({ goal, tools, history });
-
-    if (decision.type === "finish") return decision.result;
-    if (isHighRisk(decision.tool)) await requireHumanApproval(decision);
-
-    const observation = await runAllowedTool(decision);
-    history.push({ decision, observation });
-  }
-
-  throw new Error("Agent stopped at the step limit");
-}</code></pre>
-<p>This simplified loop exposes several production requirements. The agent needs an explicit step limit. Tools must be allow-listed. High-risk actions need approval. Tool results and model decisions need traceable identifiers. Timeouts, duplicate requests and partial failures need predictable handling.</p>
-<h3>Cost is more than the model price</h3>
-<p>A chatbot often uses one main generation per user turn. An agent may use several generations, searches and external API calls for one task. More context is carried between steps, so token usage can grow as the run continues. Some tools also have their own usage charges.</p>
-<p>I would measure cost per completed task, not cost per model call. A cheaper model that retries or chooses poor tools can cost more overall. Record the number of turns, tool calls, input and output tokens, elapsed time and completion result. Then compare that total with the business value of the completed task.</p>
-<p>Use smaller models for narrow routing or extraction when evaluations show they are reliable enough. Reserve stronger models for ambiguous decisions. Cache stable retrieval results, limit conversation history and stop runs that exceed their time or spending budget.</p>
-<h3>Reliability depends on the whole path</h3>
-<p>A good final answer does not prove that an agent is reliable. You must test the path it took. What happens when a tool returns stale data, a third-party API times out or two identical write requests arrive? Can the agent cross a tenant boundary by supplying another account ID? Will it ask for help when the evidence is insufficient?</p>
-<p>For writes, I use the same principles as any serious SaaS backend: server-side authorisation, strict schemas, idempotency keys, audit logs and retries that cannot repeat an irreversible action. The model proposes; the application enforces.</p>
-<h2>When a chatbot is the better product</h2>
-<p>Choose a chatbot when the user's goal is to understand, compare or find information and the product does not need to act across external systems. Common examples include documentation help, pre-sales questions, onboarding guidance, policy explanations and internal knowledge search.</p>
-<p>The Ask Mustafa assistant is a practical example. A visitor may ask how many years of full-stack experience I have, which Angular versions I work with or which SaaS products I have built. The assistant should answer from the approved profile and project knowledge. It does not need permission to send email, edit a CRM or apply for a job.</p>
-<p>Keeping that boundary narrow improves the product:</p>
-<ul>
-<li>responses are faster because there is no multi-step tool loop;</li>
-<li>cost per question is easier to predict;</li>
-<li>tests can focus on factual accuracy, relevance and safe refusal;</li>
-<li>there are fewer credentials and external systems to protect;</li>
-<li>a failure produces a poor answer, not an unwanted business action.</li>
-</ul>
-<p>A chatbot still needs engineering. Its knowledge must stay current, private data must be excluded, and prompts should not be trusted as access control. But it does not need agent complexity merely to look modern.</p>
-<h2>When an AI agent earns the extra complexity</h2>
-<p>Use an agent when a task has a clear goal but the correct sequence cannot be fully known in advance. The work may require choosing among tools, gathering evidence from several systems, revising a plan after a failed step or asking a person for judgement.</p>
-<p>My <a href="https://aisaaswithmustafa.com/blog/ai-job-application-agent-human-review.html">AI job application agent</a> is a useful example. Job discovery, fit scoring, truthful CV tailoring and application preparation form a multi-step process. Different vacancies require different evidence from the candidate's experience. The system can help decide which role deserves attention and prepare a draft, but a person should approve the final claims and submission.</p>
-<p>Other reasonable agent use cases include investigating an operational incident across logs and monitoring tools, reconciling inconsistent records, preparing a research report from multiple approved sources or coordinating a support case that spans several internal systems. In each case, the goal is clear while the exact path depends on what the system discovers.</p>
-<p>Do not use an agent simply because a workflow has several steps. If every invoice follows the same validation and posting sequence, deterministic code or a queue is usually safer. Add model decisions only where the rules genuinely cannot express the judgement you need.</p>
-<h3>Human approval should match the risk</h3>
-<p>Not every tool call needs a confirmation dialog. Read-only search over approved data can often run automatically. Drafting a response is also lower risk than sending it. External communication, account changes, financial operations and destructive actions deserve stronger controls.</p>
-<p>The approval screen should show the exact action, target, important arguments and expected effect. A vague button labelled “Continue” is not informed approval. OpenAI's current <a href="https://developers.openai.com/api/docs/guides/agent-builder-safety" target="_blank" rel="noopener noreferrer">agent safety guidance</a> similarly recommends tool approvals, guardrails and careful handling of untrusted input.</p>
-<h2>A practical decision checklist</h2>
-<p>Before choosing an AI agent vs chatbot, answer these questions:</p>
-<ol>
-<li><strong>Is the outcome an answer or an action?</strong> If the user only needs information, start with a chatbot.</li>
-<li><strong>Are the steps known?</strong> If yes, use a fixed workflow and place AI inside the steps that need it.</li>
-<li><strong>Must the model choose tools?</strong> If no, an agent loop probably adds little value.</li>
-<li><strong>What can go wrong?</strong> List data exposure, incorrect writes, duplicate actions, financial impact and reputational risk.</li>
-<li><strong>Can important actions be reversed?</strong> Require human approval when they cannot.</li>
-<li><strong>Can you measure success?</strong> Define completion, accuracy, latency, cost and escalation metrics before launch.</li>
-<li><strong>Is there a safe stopping condition?</strong> Set maximum turns, time, budget and a fallback to a person.</li>
-</ol>
-<p>My default recommendation is to build the smallest system that solves the real problem. Start with one model call. Add retrieval if the answer needs private or current knowledge. Add a fixed workflow if the task has known stages. Introduce an agent loop only when model-directed planning creates measurable value.</p>
-<p>This progression also makes future decisions easier. You gain real usage data before granting broader permissions or paying for more tool calls. If a bounded chatbot already solves the customer's problem, that is a successful product decision, not a failed attempt at autonomy.</p>
-<h2>Practical takeaway</h2>
-<p>The important difference between an AI agent and a chatbot is control. A chatbot talks with the user. A workflow follows a path your code defines. An agent can choose the path and act through tools. Every increase in freedom brings more potential value and more responsibility.</p>
-<p>For most SaaS products, the strongest design is hybrid: deterministic code owns identity, permissions, billing and final writes; a chatbot handles straightforward questions; and an agent is introduced only for bounded tasks that genuinely require flexible planning. That architecture is less dramatic than “fully autonomous AI,” but it is easier to operate, test and trust.</p>
-<p>If you are deciding between a chatbot, an AI workflow and an agent for your product, <a href="https://aisaaswithmustafa.com/#contact">tell me what the task needs to achieve</a> or review my <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">AI agent and chatbot development services</a>. I can help define the smallest reliable architecture before tool permissions and orchestration become expensive to unwind.</p>]]></content:encoded>
     </item>
   </channel>
 </rss>

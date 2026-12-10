@@ -1,5 +1,35 @@
 [
   {
+    "slug": "ai-agent-cost",
+    "title": "AI Agent Cost: Build Price, Run Cost and How to Cap It",
+    "metaDescription": "What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.",
+    "heroImageFile": "ai-agent-cost-developer-reviewing-token-usage-dashboard.jpg",
+    "heroImageAlt": "Three photos of a developer reviewing an AI agent token usage and cost report on a laptop at a desk",
+    "heroVideoFile": "",
+    "heroVideoAlt": "",
+    "publishDate": "December 10, 2026",
+    "publishDateIso": "2026-12-10T08:08:37.265Z",
+    "readingTime": 9,
+    "category": "AI Engineering",
+    "tags": [
+      "AI Agent Cost",
+      "AI Agents",
+      "LLM Cost Control",
+      "SaaS",
+      "Token Budgets"
+    ],
+    "relatedSlugs": [
+      "openai-claude-gemini-api-pricing",
+      "ai-agent-vs-chatbot",
+      "openai-agents-api-saas-production-guide"
+    ],
+    "serviceLandingPage": "/ai-saas-development-services.html",
+    "socialImageFile": "ai-agent-cost-social.jpg",
+    "socialImageWidth": 1200,
+    "socialImageHeight": 627,
+    "socialImageAlt": "Guide card: AI agent cost per task, with Claude Haiku 5.5 and Sonnet 5.5 cost per successful task and per 10,000 tasks"
+  },
+  {
     "slug": "claude-md-for-codex",
     "title": "CLAUDE.md for Codex: Move to AGENTS.md Step by Step",
     "metaDescription": "Codex does not read CLAUDE.md. Learn how to move your rules into AGENTS.md, keep a thin CLAUDE.md, and check what Codex really loaded, with a worked example.",

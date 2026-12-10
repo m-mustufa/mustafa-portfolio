@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../assets/img/logo-2-48.png" sizes="48x48" />
+
+    <!-- SEO Meta -->
+    <title>AI Agent Cost: Build Price, Run Cost and How to Cap It</title>
+    <meta name="description" content="What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="Muhammad Mustafa">
+    <link rel="canonical" href="https://aisaaswithmustafa.com/blog/ai-agent-cost.html">
+
+    <!-- Open Graph / Social Meta -->
+    <meta property="og:title" content="AI Agent Cost: Build Price, Run Cost and How to Cap It">
+    <meta property="og:description" content="What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.">
+    <meta property="og:image" content="https://aisaaswithmustafa.com/blog/images/ai-agent-cost-social.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
+    <meta property="og:image:alt" content="Guide card: AI agent cost per task, with Claude Haiku 5.5 and Sonnet 5.5 cost per successful task and per 10,000 tasks">
+    <meta property="og:url" content="https://aisaaswithmustafa.com/blog/ai-agent-cost.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Muhammad Mustafa">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-10T08:08:37.265Z">
+    <meta property="article:modified_time" content="2026-12-10T08:08:37.265Z">
+    <meta property="article:author" content="Muhammad Mustafa">
+    <meta property="article:section" content="AI Engineering">
+    <meta property="article:tag" content="AI Agent Cost">
+    <meta property="article:tag" content="AI Agents">
+    <meta property="article:tag" content="LLM Cost Control">
+    <meta property="article:tag" content="SaaS">
+    <meta property="article:tag" content="Token Budgets">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI Agent Cost: Build Price, Run Cost and How to Cap It">
+    <meta name="twitter:description" content="What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.">
+    <meta name="twitter:image" content="https://aisaaswithmustafa.com/blog/images/ai-agent-cost-social.jpg">
+    <meta name="twitter:image:alt" content="Guide card: AI agent cost per task, with Claude Haiku 5.5 and Sonnet 5.5 cost per successful task and per 10,000 tasks">
+
+    <meta name="theme-color" content="#00C19D" />
+    <link rel="apple-touch-icon" href="../assets/img/logo-2-180.png">
+    <link rel="manifest" href="../assets/site.webmanifest">
+
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=20261013-reading">
+    <script src="../assets/js/style.js?v=20261013-reading2" defer></script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://aisaaswithmustafa.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://aisaaswithmustafa.com/blog/index.html" },
+            { "@type": "ListItem", "position": 3, "name": "AI Agent Cost: Build Price, Run Cost and How to Cap It", "item": "https://aisaaswithmustafa.com/blog/ai-agent-cost.html" }
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://aisaaswithmustafa.com/#person",
+          "name": "Muhammad Mustafa",
+          "url": "https://aisaaswithmustafa.com/profile.html",
+          "image": "https://aisaaswithmustafa.com/assets/img/muhammad-mustafa-ai-saas-developer.webp",
+          "jobTitle": "Full-Stack SaaS and AI Engineer",
+          "sameAs": [
+            "https://www.linkedin.com/in/muhammad-mustafa-16477a99/",
+            "https://www.upwork.com/freelancers/mustafafullstack",
+            "https://contra.com/muhammad_mustafa_hg8nbcx2",
+            "https://clutch.co/profile/ai-saas-mustafa",
+            "https://techbehemoths.com/company/ai-saas-with-mustafa"
+          ]
+        },
+        {
+          "@type": "BlogPosting",
+          "headline": "AI Agent Cost: Build Price, Run Cost and How to Cap It",
+          "description": "What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.",
+          "image": "https://aisaaswithmustafa.com/blog/images/ai-agent-cost-developer-reviewing-token-usage-dashboard.jpg",
+          "datePublished": "2026-12-10T08:08:37.265Z",
+          "dateModified": "2026-12-10T08:08:37.265Z",
+          "articleSection": "AI Engineering",
+          "keywords": ["AI Agent Cost","AI Agents","LLM Cost Control","SaaS","Token Budgets"],
+          "author": { "@id": "https://aisaaswithmustafa.com/#person" },
+          "publisher": { "@id": "https://aisaaswithmustafa.com/#person" },
+          "mainEntityOfPage": "https://aisaaswithmustafa.com/blog/ai-agent-cost.html"
+        }
+      ]
+    }
+    </script>
+</head>
+
+<body class="blog-post-page bg-gray-900 min-h-screen text-gray-100 font-sans">
+    <!--@site-header-->
+
+    <main class="article-main">
+        <article>
+            <header class="article-hero" aria-labelledby="article-title">
+                <div class="article-shell article-hero-grid">
+                    <div class="article-hero-copy">
+                        <p class="article-kicker"><span aria-hidden="true"></span>AI Engineering</p>
+                        <h1 id="article-title">AI Agent Cost: Build Price, Run Cost and How to Cap It</h1>
+                        <p class="article-summary">What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.</p>
+                        <div class="article-byline">
+                            <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
+                            <div>
+                                <strong>Muhammad Mustafa</strong>
+                                <span>Published <time datetime="2026-12-10T08:08:37.265Z">December 10, 2026</time> <i aria-hidden="true"></i> 9 min read</span>
+                            </div>
+                        </div>
+                        <div class="article-topics" aria-label="Article topics">
+                <span>AI Engineering</span>
+                <span>AI Agent Cost</span>
+                <span>AI Agents</span>
+                <span>LLM Cost Control</span>
+                <span>SaaS</span>
+                <span>Token Budgets</span>
+            </div>
+                    </div>
+
+                    <figure class="article-hero-visual">
+                        <img src="images/ai-agent-cost-developer-reviewing-token-usage-dashboard.jpg" alt="Three photos of a developer reviewing an AI agent token usage and cost report on a laptop at a desk" width="1200" height="675" loading="eager" />
+                        <figcaption>AI Engineering <span aria-hidden="true">/</span> Practical engineering guide</figcaption>
+                    </figure>
+                </div>
+            </header>
+
+            <div class="article-shell article-content-grid">
+                <aside class="article-sidebar">
+                    <nav class="article-toc" aria-labelledby="table-of-contents">
+                <p>In this guide</p>
+                <h2 id="table-of-contents">Table of contents</h2>
+                <ol>
+                    <li><a href="#what-an-ai-agent-costs-to-build">What an AI agent costs to build</a></li>
+                    <li><a href="#what-an-ai-agent-costs-to-run">What an AI agent costs to run</a></li>
+                    <li><a href="#worked-example-with-real-token-rates">A worked example with real token rates</a></li>
+                    <li><a href="#how-to-cap-ai-agent-cost">How to cap AI agent cost</a></li>
+                    <li><a href="#mistakes-to-avoid">Mistakes to avoid</a></li>
+                    <li><a href="#my-recommendation">My recommendation</a></li>
+                </ol>
+            </nav>
+                    <div class="article-sidebar-cta">
+                        <p>Have a project in mind?</p>
+                        <strong>Get a senior engineer involved early.</strong>
+                        <a href="/#contact">Start a conversation <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </aside>
+
+                <div class="article-reading-column">
+                    <div class="article-prose prose prose-invert max-w-none">
+                        <!-- ARTICLE_CONTENT_START -->
+                        <p>An AI agent costs two different amounts: a one-time price to build it, and a running cost every time it does a task. Most guides only talk about the first one. The second is the one that surprises teams, because an agent calls the model many times per task and each call is bigger than the last.</p>
+
+<p>This guide shows how I think about AI agent cost: what drives the build price, how to work out the running cost per completed task, and how to put a hard cap on it. The worked example uses real token rates, and the cap comes from a live SaaS I built.</p>
+
+<p><strong>Tested with:</strong> Node 22.15 for the code, and token rates from my <a href="/tools/ai-api-cost-calculator.html">AI API cost calculator</a>, last verified on 3 December 2026 against the official OpenAI and Anthropic pricing pages. The example task is made up to show the shape of the math. It is not measured data from a client.</p>
+
+<h2 class="scroll-mt-28" id="what-an-ai-agent-costs-to-build">What an AI agent costs to build</h2>
+
+<p>Agency guides quote anything from a few thousand dollars to several hundred thousand. Those are vendor estimates, I cannot verify them, so I do not repeat them here. What I can tell you is what moves the price, because that part is the same on every project I have worked on:</p>
+
+<ul>
+<li><strong>Tools and integrations:</strong> every system the agent can read or change (a database, Stripe, Slack, a CRM) needs its own code, permissions and error handling. This is usually the biggest piece.</li>
+<li><strong>Permissions and approval:</strong> deciding what the agent may do alone and what needs a human click costs design time. It is also what keeps the agent safe.</li>
+<li><strong>Testing the answers:</strong> a normal app has unit tests. An agent also needs a set of example tasks with known good outcomes, so you can tell whether a change made it better or worse.</li>
+<li><strong>Monitoring:</strong> logs per step, cost per task and alerts when something loops.</li>
+</ul>
+
+<p>A single-purpose agent with two or three tools is a small project. An agent that touches billing, customer data and email is a large one. If you are planning a product, my <a href="/blog/saas-mvp-cost.html">SaaS MVP cost breakdown</a> shows how I itemize the rest of the build, and the <a href="/pricing.html">pricing page</a> shows how I package projects.</p>
+
+<h2 class="scroll-mt-28" id="what-an-ai-agent-costs-to-run">What an AI agent costs to run</h2>
+
+<p>Running cost is easy to underestimate, because one user request is not one model call. An agent works in a loop: it reads the task, calls the model, runs a tool, adds the result to the conversation, and calls the model again. The simple formula is:</p>
+
+<p><strong>cost per task = model tokens across all steps + tool calls + hosting</strong></p>
+
+<p>Three things make that number grow faster than people expect.</p>
+
+<h3>Context replay</h3>
+
+<p>The model has no memory between calls. On every step you send the whole conversation again: the instructions, the tool descriptions and everything that happened so far. Step one is small. Step six carries all of steps one to five. So input tokens grow with every step, and a six-step task costs far more than six times a one-step task.</p>
+
+<h3>Retries</h3>
+
+<p>When a step fails, you usually run it again, and the retry costs fresh tokens. If 80 out of 100 attempts succeed, you do not pay for 100 tasks to get 100 results. You pay for about 125 attempts. The useful number is cost per <em>successful</em> task, not cost per call.</p>
+
+<h3>Tool calls and loops</h3>
+
+<p>Each tool call has its own cost (an API fee, a database query), and long tool descriptions are sent with every model call. The worst case is a loop: the agent keeps trying a step that cannot work. Without a limit, that is how one bad task turns into a large bill.</p>
+
+<h2 class="scroll-mt-28" id="worked-example-with-real-token-rates">A worked example with real token rates</h2>
+
+<p>Here is a made-up but typical task. The agent takes six steps. The instructions and tool descriptions are 2,000 tokens. After each step, the conversation grows by 1,100 tokens (300 from the model and 800 from the tool result). Each step produces 300 output tokens.</p>
+
+<p>Because of context replay, the input over six steps is 2,000 + 3,100 + 4,200 + 5,300 + 6,400 + 7,500 = 28,500 tokens, plus 1,800 output tokens. I calculated this with my own calculator code and the current rates. I also assume 1 in 5 attempts fails and is run again, which is 1.25 attempts per success.</p>
+
+<div class="table-wrap"><table><caption>Cost of the same six-step task on two models (rates verified 3 December 2026)</caption><thead><tr><th scope="col">Model</th><th scope="col">Rate per 1M tokens (input / output)</th><th scope="col">One run</th><th scope="col">Per successful task</th><th scope="col">10,000 tasks a month</th></tr></thead><tbody><tr><th scope="row">Claude Sonnet 5.5</th><td>$2 / $10</td><td>$0.075</td><td>$0.094</td><td>$937.50</td></tr><tr><th scope="row">Claude Haiku 5.5</th><td>$0.10 / $0.50</td><td>$0.00375</td><td>$0.0047</td><td>$46.88</td></tr></tbody></table></div>
+
+<figure><img src="images/ai-agent-cost-per-task-notebook-calculation.jpg" alt="Three photos of a developer working out AI agent cost per task on a laptop and in a notebook" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Work the cost per successful task on paper first. The figures in this photo are placeholders, not the example in this guide.</figcaption></figure>
+
+<p>Two lessons come out of this table. First, if you had priced the task as one call with the final context, you would get about $0.033 on Sonnet. The real cost per successful task, $0.094, is almost three times that. Second, the model choice is a 20 times difference. But the cheaper model is only cheaper if it finishes the task. A model that fails more often costs more per success, so test both on your own tasks before you decide.</p>
+
+<p>You can run this math for your own numbers with the <a href="/tools/ai-api-cost-calculator.html">free calculator</a>. I also published an MCP server that lets an AI assistant do the same estimate, which I describe in my <a href="/blog/build-mcp-server.html">guide to building an MCP server</a>.</p>
+
+<h2 class="scroll-mt-28" id="how-to-cap-ai-agent-cost">How to cap AI agent cost</h2>
+
+<p>Knowing the cost is half of it. The other half is making sure it cannot run away. These are the limits I put in.</p>
+
+<h3>A budget per customer</h3>
+
+<p>In CultureAI, a multi-tenant SaaS I built, every tenant has a monthly token budget that depends on its plan. Before a model call, the server reserves the tokens in one atomic update, so two requests at the same moment cannot both spend the last tokens. At 80% the tenant sees a warning. When the budget is gone, the AI features stop, but the rest of the product keeps working. That last rule matters: a spent budget should never take down the whole app.</p>
+
+<h3>A step limit and a retry limit</h3>
+
+<p>Every agent loop needs a maximum number of steps and a maximum number of retries. When the limit is hit, the task ends with a clear status instead of trying forever. Here is a small version of the idea. I ran it on Node 22.15 with type stripping and a fake model, not with a full TypeScript compile.</p>
+
+<pre><code>type Budget = { limit: number; used: number };
+const budgets = new Map&lt;string, Budget&gt;([["acme", { limit: 20000, used: 0 }]]);
+
+function reserveTokens(tenantId: string, tokens: number): boolean {
+  const b = budgets.get(tenantId);
+  if (!b || b.used + tokens &gt; b.limit) return false;
+  b.used += tokens; // reserve before the call
+  return true;
+}
+
+const MAX_STEPS = 6;
+const MAX_RETRIES = 2;
+
+type ModelReply = { text: string; done: boolean };
+
+async function runTask(
+  tenantId: string,
+  task: string,
+  callModel: (context: string[]) =&gt; Promise&lt;ModelReply&gt;
+) {
+  const context: string[] = [task];
+  let retries = 0;
+  for (let step = 1; step &lt;= MAX_STEPS; step++) {
+    const worstCase = 2000 + 1100 * (step - 1) + 300; // input grows each step
+    if (!reserveTokens(tenantId, worstCase)) {
+      return { status: "budget_exhausted" as const, step };
+    }
+    try {
+      const reply = await callModel(context);
+      context.push(reply.text);
+      if (reply.done) return { status: "done" as const, step };
+    } catch {
+      if (++retries &gt; MAX_RETRIES) return { status: "failed" as const, step };
+      step--; // retry the same step; it still spends budget
+    }
+  }
+  return { status: "step_limit" as const, step: MAX_STEPS };
+}</code></pre>
+
+<p>Two details matter. The budget is reserved <em>before</em> the call, using the worst-case size for that step, so a task cannot overspend halfway through. And a retry still spends budget, so a failing step cannot loop for free. The in-memory map here is only for illustration. In production, the reservation must be one atomic update in your database.</p>
+
+<figure><img src="images/ai-agent-budget-limit-team-reviewing-usage.jpg" alt="Three photos of colleagues reviewing an AI usage and budget report on a laptop at a desk" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Someone should look at usage every week. A budget you never check is only a hope. The figures on these screens are placeholders.</figcaption></figure>
+
+<h3>The cheaper model for the easy steps</h3>
+
+<p>Not every step needs the strongest model. Reading a short tool result and choosing the next tool is often fine on a small model. Save the expensive model for the step that writes the final answer or makes the risky decision. Measure success per step before you split the work, or you will save money and lose quality.</p>
+
+<h3>A log line for every step</h3>
+
+<p>Log the tenant, the step number, input and output tokens, the tool called and the result. Without it, you only see a monthly total and cannot tell which step is expensive. With it, a loop shows up in the first hour instead of on the invoice.</p>
+
+<h2 class="scroll-mt-28" id="mistakes-to-avoid">Mistakes to avoid</h2>
+
+<div class="table-wrap"><table><caption>Common AI agent cost mistakes and the fix</caption><thead><tr><th scope="col">Mistake</th><th scope="col">What happens</th><th scope="col">Fix</th></tr></thead><tbody><tr><th scope="row">Pricing by cost per call</th><td>The real bill is two to three times higher</td><td>Calculate cost per successful task, with context replay and retries</td></tr><tr><th scope="row">No step or retry limit</th><td>One stuck task loops and spends the budget</td><td>Set a maximum, and end with a clear status</td></tr><tr><th scope="row">One shared budget for everyone</th><td>One heavy customer uses the whole month</td><td>Give each tenant its own budget</td></tr><tr><th scope="row">Switching to a cheap model without testing</th><td>More failures, more retries, higher cost</td><td>Compare cost per success on your own tasks</td></tr><tr><th scope="row">Budget spent means the app breaks</th><td>Customers lose features that never needed AI</td><td>Turn off only the AI part</td></tr></tbody></table></div>
+
+<h2 class="scroll-mt-28" id="my-recommendation">My recommendation</h2>
+
+<p>Before you build an agent, write down the cost per successful task and the hard limits: steps, retries and a budget per customer. Those three lines will tell you whether the idea can make money at your price. They also decide how you design the loop, so it is much cheaper to decide them first than to add them after a surprising invoice. If you are still deciding between an agent and a simpler chatbot, my comparison of <a href="/blog/ai-agent-vs-chatbot.html">AI agents and chatbots</a> covers cost and risk, and the <a href="/blog/openai-agents-api-saas-production-guide.html">OpenAI Agents SDK production guide</a> shows the agent side in more detail.</p>
+
+<p>I build SaaS products with AI features, including per-customer budgets and limits like these. If you want help planning the cost of an agent for your product, <a href="/#contact">get in touch</a>, or see how I build <a href="/ai-saas-development-services.html">AI SaaS products</a>.</p>
+                        <!-- ARTICLE_CONTENT_END -->
+                    </div>
+
+<aside class="article-service-cta" aria-labelledby="ai-saas-development-help">
+                <div>
+                    <p>Available for global remote projects</p>
+                    <h2 id="ai-saas-development-help">Building a SaaS or AI product?</h2>
+                    <span>See how I approach full-stack SaaS and AI development, from architecture and integrations to launch support.</span>
+                </div>
+                <a href="/ai-saas-development-services.html">Explore AI SaaS services <span aria-hidden="true">&rarr;</span></a>
+            </aside>
+
+
+                    <section class="article-author" aria-labelledby="about-author">
+                        <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa, full-stack SaaS and AI engineer" width="600" height="750" loading="lazy" decoding="async" class="article-author-photo" />
+                        <div>
+                            <p>Written from production experience</p>
+                            <h2 id="about-author">Muhammad Mustafa</h2>
+                            <span>Full-Stack SaaS &amp; AI Engineer with 10+ years of experience across Angular, React, Next.js, Node.js, Supabase, PostgreSQL, Stripe and production AI integrations. I write from the architecture, security and delivery trade-offs I handle in real product work.</span>
+                            <div class="article-author-credentials" aria-label="Author experience">
+                                <span>10+ years</span>
+                                <span>Production SaaS</span>
+                                <span>AI integrations</span>
+                                <span>UAE projects</span>
+                            </div>
+                            <div class="article-author-links">
+                                <a href="/profile.html">About the author</a>
+                                <a href="/portfolio.html">View portfolio</a>
+                                <a href="https://www.linkedin.com/in/muhammad-mustafa-16477a99/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                                <a href="/#contact">Discuss a project <span aria-hidden="true">&rarr;</span></a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <section class="article-shell article-related" aria-labelledby="related-articles">
+                <div class="article-related-heading">
+                    <div>
+                        <p>Keep reading</p>
+                        <h2 id="related-articles">Related engineering guides</h2>
+                    </div>
+                    <a href="/blog/index.html">Explore all articles <span aria-hidden="true">&rarr;</span></a>
+                </div>
+                <div class="article-related-grid">
+                                        <a href="/blog/openai-claude-gemini-api-pricing.html" class="article-related-card">
+                        <p>AI Engineering</p>
+                        <h3>OpenAI vs Claude vs Gemini API Pricing: Cost Calculator Guide</h3>
+                        <span>Read guide <i aria-hidden="true">&rarr;</i></span>
+                    </a>
+                    <a href="/blog/ai-agent-vs-chatbot.html" class="article-related-card">
+                        <p>AI &amp; Automation</p>
+                        <h3>AI Agent vs Chatbot: Differences, Costs &amp; SaaS Use Cases</h3>
+                        <span>Read guide <i aria-hidden="true">&rarr;</i></span>
+                    </a>
+                    <a href="/blog/openai-agents-api-saas-production-guide.html" class="article-related-card">
+                        <p>AI &amp; Automation</p>
+                        <h3>OpenAI Agents SDK vs Agents API: SaaS Production Guide</h3>
+                        <span>Read guide <i aria-hidden="true">&rarr;</i></span>
+                    </a>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <!--@site-footer-->
+</body>
+
+</html>
