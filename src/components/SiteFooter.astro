@@ -1,4 +1,5 @@
 ---
+import { FOOTER_PROFILES } from "../data/profiles.mjs";
 // The one site footer. Edit links here and every page updates on build.
 // Styles live in site-footer.css (inlined into each page head by legacy.mjs).
 interface Props {
@@ -18,12 +19,8 @@ const explore = [
   { href: isHome ? "#contact" : "/#contact", label: "Contact" },
 ];
 
-const profiles = [
-  { href: "https://www.linkedin.com/in/muhammad-mustafa-16477a99/", label: "LinkedIn" },
-  { href: "https://github.com/m-mustufa", label: "GitHub" },
-  { href: "https://www.upwork.com/freelancers/mustafafullstack", label: "Upwork" },
-  { href: "https://clutch.co/profile/ai-saas-mustafa", label: "Clutch" },
-];
+// Profiles come from src/data/profiles.mjs (the same list feeds each page's sameAs).
+const profiles = FOOTER_PROFILES;
 ---
 <footer class="site-footer">
       <div class="site-footer__grid">

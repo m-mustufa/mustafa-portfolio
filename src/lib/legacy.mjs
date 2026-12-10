@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { SAME_AS } from "../data/profiles.mjs";
 
 // Astro bundles this file into dist/.prerender, so resolve from the project
 // root (where `astro build` runs) rather than from import.meta.url.
@@ -72,9 +73,19 @@ export function applyDeployContext(html, context = process.env.CONTEXT) {
   return html.replace(/<head>/i, `<head>\n    ${noindex}`);
 }
 
+// Replaces the Person JSON-LD "sameAs" array with the central list in src/data/profiles.mjs.
+// Only arrays that already hold this site's profiles are touched.
+export function applySameAs(html, urls = SAME_AS) {
+  return html.replace(/^([ \t]*)"sameAs": \[([^\]]*)\]/gm, (match, indent, items) => {
+    if (!items.includes("linkedin.com/in/muhammad-mustafa")) return match;
+    const inner = `${indent}  `;
+    return `${indent}"sameAs": [\n${urls.map((url) => `${inner}${JSON.stringify(url)}`).join(",\n")}\n${indent}]`;
+  });
+}
+
 export function loadPage(file) {
   let html = fs.readFileSync(path.join(ROOT, file), "utf8");
-  html = applyDeployContext(versionAssets(html));
+  html = applyDeployContext(applySameAs(versionAssets(html)));
   // Astro writes its own doctype.
   html = html.replace(/^﻿?\s*<!doctype html>\s*/i, "");
 
