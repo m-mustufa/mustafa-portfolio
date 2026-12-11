@@ -31,7 +31,7 @@
 
 .igv-main {
     overflow-x: clip;
-    padding-top: 5.5rem;
+    padding-top: 8.5rem;
 }
 
 .igv-shell {
@@ -1352,5 +1352,11 @@
     .igv-progress-bar,
     .igv-edge {
         transition: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .igv-main {
+        padding-top: 6.5rem;
     }
 }
