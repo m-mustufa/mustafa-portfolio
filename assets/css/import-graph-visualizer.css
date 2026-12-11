@@ -282,7 +282,7 @@
     background: rgba(13, 33, 48, 0.76);
 }
 
-.igv-step-num {
+.igv-steps .igv-step-num {
     display: inline-grid;
     width: 2rem;
     height: 2rem;
@@ -303,7 +303,7 @@
     font-weight: 800;
 }
 
-.igv-steps span {
+.igv-steps div > span {
     display: block;
     color: var(--igv-muted);
     font-size: 0.8rem;
