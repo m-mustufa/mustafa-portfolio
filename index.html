@@ -5772,80 +5772,80 @@ img.up-img {
       </div>
 
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <a href="/tools/upwork-proposal-roast.html"
-          class="group flex min-h-full flex-col rounded-3xl border border-primary/50 bg-white/5 p-7 md:p-9 transition hover:-translate-y-1 hover:border-cyan-300 hover:bg-white/10">
+        <a href="/tools/import-graph-visualizer.html" class="group flex min-h-full flex-col rounded-3xl border border-primary/50 bg-white/5 p-7 md:p-9 transition hover:-translate-y-1 hover:border-cyan-300 hover:bg-white/10" aria-labelledby="import-graph-card-title">
           <div class="flex items-center justify-between gap-4 mb-8">
-            <span class="rounded-full border border-primary/60 bg-gray-900 px-3 py-1 text-xs font-bold uppercase tracking-wide text-cyan-300">Freelance</span>
-            <span class="text-sm font-semibold text-cyan-300">Available now</span>
+            <span class="rounded-full border border-gray-600 text-gray-300 bg-gray-900 px-3 py-1 text-xs font-bold uppercase tracking-wide">Developers</span>
+            <span class="text-sm font-semibold text-cyan-300">New</span>
           </div>
           <div class="rounded-2xl border border-gray-700 bg-gray-900 p-5 mb-7" aria-hidden="true">
-            <div class="flex items-end justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-sm text-gray-400 mb-2 whitespace-nowrap">Proposal score</p>
-                <p class="text-4xl font-black text-cyan-300 whitespace-nowrap">0&ndash;100</p>
-              </div>
+            <div>
+              <p class="text-sm text-gray-400 whitespace-nowrap">JS &amp; TS dependency graph</p>
+              <p class="mt-2 text-3xl font-black text-cyan-300 whitespace-nowrap">2 cycles</p>
             </div>
-            <div class="mt-5 grid grid-cols-3 gap-2 text-xs text-gray-400">
-              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">Relevance</span>
-              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">Proof</span>
-              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">Next step</span>
+            <div class="mt-5 rounded-lg border border-gray-700 bg-black/20 px-3 py-2 font-mono text-xs text-gray-300">
+              auth.ts <span class="text-orange-300">&rarr;</span> billing.ts <span class="text-orange-300">&rarr;</span> auth.ts
             </div>
           </div>
-          <h3 class="text-2xl font-extrabold text-white mb-3 group-hover:text-cyan-300 transition">Upwork Proposal Roast</h3>
-          <p class="text-gray-300 leading-relaxed mb-7">Check job relevance, opening strength, proof, clarity and next-step quality before you submit.</p>
+          <h3 id="import-graph-card-title" class="text-2xl font-extrabold text-white mb-3 group-hover:text-cyan-300 transition">Import Graph Visualizer</h3>
+          <p class="text-gray-300 leading-relaxed mb-7">Drop a folder or .zip to map JS/TS imports, find circular dependencies and spot unused files in your browser.</p>
           <span class="mt-auto inline-flex items-center font-bold text-cyan-300 group-hover:text-white transition">Use free tool <span class="ml-2" aria-hidden="true">&rarr;</span></span>
         </a>
 
-        <a href="/tools/complexity-coach/" class="group flex min-h-full flex-col rounded-3xl border border-primary/50 bg-white/5 p-7 md:p-9 transition hover:-translate-y-1 hover:border-cyan-300 hover:bg-white/10" aria-labelledby="complexity-coach-card-title">
+        <a href="/tools/agents-md-generator.html" class="group flex min-h-full flex-col rounded-3xl border border-primary/50 bg-white/5 p-7 md:p-9 transition hover:-translate-y-1 hover:border-cyan-300 hover:bg-white/10" aria-labelledby="agents-md-card-title">
           <div class="flex items-center justify-between gap-4 mb-8">
-            <span class="rounded-full border border-gray-600 bg-gray-900 px-3 py-1 text-xs font-bold uppercase tracking-wide text-gray-300">Developers</span>
+            <span class="rounded-full border border-primary/60 text-cyan-300 bg-gray-900 px-3 py-1 text-xs font-bold uppercase tracking-wide">AI coding agents</span>
             <span class="text-sm font-semibold text-cyan-300">Available now</span>
           </div>
           <div class="rounded-2xl border border-gray-700 bg-gray-900 p-5 mb-7" aria-hidden="true">
             <div>
-              <div class="flex items-center justify-between gap-3">
-                <p class="text-sm text-gray-400 whitespace-nowrap">Static complexity estimate</p>
-              </div>
-              <p class="mt-2 text-3xl font-black text-purple-300 whitespace-nowrap">O(n log n)</p>
+              <p class="text-sm text-gray-400 whitespace-nowrap">Instruction file</p>
+              <p class="mt-2 text-3xl font-black text-purple-300 whitespace-nowrap">AGENTS.md</p>
             </div>
-            <div class="mt-5 rounded-lg border border-gray-700 bg-black/20 px-3 py-2 font-mono text-xs text-gray-300">
-              <span class="text-purple-300">sort</span>(items) <span class="text-gray-500">&middot; line evidence</span>
+            <div class="mt-5 grid grid-cols-2 gap-2 text-xs text-gray-400">
+              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">Codex</span>
+              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">Claude Code</span>
             </div>
           </div>
-          <h3 id="complexity-coach-card-title" class="text-2xl font-extrabold text-white mb-3 group-hover:text-cyan-300 transition">Complexity Coach</h3>
-          <p class="text-gray-300 leading-relaxed mb-7">Understand JavaScript time and space complexity using detected code evidence, not blind guesses.</p>
+          <h3 id="agents-md-card-title" class="text-2xl font-extrabold text-white mb-3 group-hover:text-cyan-300 transition">AGENTS.md Generator</h3>
+          <p class="text-gray-300 leading-relaxed mb-7">Create AGENTS.md and CLAUDE.md for Codex and Claude Code, then check them.</p>
           <span class="mt-auto inline-flex items-center font-bold text-cyan-300 group-hover:text-white transition">Use free tool <span class="ml-2" aria-hidden="true">&rarr;</span></span>
         </a>
 
-        <a href="/tools/saas-metrics-calculator.html" class="group flex min-h-full flex-col rounded-3xl border border-primary/50 bg-white/5 p-7 md:p-9 transition hover:-translate-y-1 hover:border-cyan-300 hover:bg-white/10" aria-labelledby="saas-metrics-card-title">
+        <a href="/tools/ai-api-cost-calculator.html" class="group flex min-h-full flex-col rounded-3xl border border-primary/50 bg-white/5 p-7 md:p-9 transition hover:-translate-y-1 hover:border-cyan-300 hover:bg-white/10" aria-labelledby="ai-api-cost-card-title">
           <div class="flex items-center justify-between gap-4 mb-8">
-            <span class="rounded-full border border-primary/60 bg-gray-900 px-3 py-1 text-xs font-bold uppercase tracking-wide text-cyan-300">SaaS</span>
+            <span class="rounded-full border border-primary/60 text-cyan-300 bg-gray-900 px-3 py-1 text-xs font-bold uppercase tracking-wide">AI SaaS</span>
             <span class="text-sm font-semibold text-cyan-300">Available now</span>
           </div>
           <div class="rounded-2xl border border-gray-700 bg-gray-900 p-5 mb-7" aria-hidden="true">
-            <div class="flex items-end justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-sm text-gray-400 mb-2 whitespace-nowrap">Recurring revenue snapshot</p>
-                <p class="text-3xl font-black text-cyan-300 whitespace-nowrap">$24K MRR</p>
-              </div>
+            <div>
+              <p class="text-sm text-gray-400 whitespace-nowrap">Monthly AI API cost</p>
+              <p class="mt-2 text-3xl font-black text-cyan-300 whitespace-nowrap">$178</p>
             </div>
-            <div class="mt-5 grid grid-cols-2 gap-2 text-xs text-gray-400">
-              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">ARR <strong class="block text-purple-300">$288K</strong></span>
-              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">NRR <strong class="block text-orange-300">100.4%</strong></span>
+            <div class="mt-5 grid grid-cols-3 gap-2 text-xs text-gray-400">
+              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">OpenAI</span>
+              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">Claude</span>
+              <span class="rounded-lg border border-gray-700 px-2 py-2 text-center">Gemini</span>
             </div>
           </div>
-          <h3 id="saas-metrics-card-title" class="text-2xl font-extrabold text-white mb-3 group-hover:text-cyan-300 transition">SaaS Metrics Calculator</h3>
-          <p class="text-gray-300 leading-relaxed mb-7">Calculate MRR, ARR, NRR, CAC, LTV and payback with clear formulas and assumptions.</p>
+          <h3 id="ai-api-cost-card-title" class="text-2xl font-extrabold text-white mb-3 group-hover:text-cyan-300 transition">AI API Cost Calculator</h3>
+          <p class="text-gray-300 leading-relaxed mb-7">Compare OpenAI, Claude and Gemini cost against SaaS revenue and margin.</p>
           <span class="mt-auto inline-flex items-center font-bold text-cyan-300 group-hover:text-white transition">Use free tool <span class="ml-2" aria-hidden="true">&rarr;</span></span>
         </a>
       </div>
 
-      <div class="mt-10 flex flex-wrap items-center gap-4">
+      <div class="mt-10">
+        <p class="text-sm font-bold uppercase tracking-wide text-gray-400 mb-4">More free tools</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/tools/upwork-proposal-roast.html" class="rounded-full border border-gray-700 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-100 transition hover:border-cyan-300 hover:bg-white/10">Upwork Proposal Roast</a>
+          <a href="/tools/complexity-coach/" class="rounded-full border border-gray-700 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-100 transition hover:border-cyan-300 hover:bg-white/10">Complexity Coach</a>
+          <a href="/tools/saas-metrics-calculator.html" class="rounded-full border border-gray-700 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-100 transition hover:border-cyan-300 hover:bg-white/10">SaaS Metrics Calculator</a>
+          <a href="/tools/indexnow-submitter.html" class="rounded-full border border-gray-700 bg-white/5 px-4 py-2 text-sm font-semibold text-gray-100 transition hover:border-cyan-300 hover:bg-white/10">IndexNow Submitter</a>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-4">
         <a href="/tools/index.html" class="inline-flex items-center rounded-lg border border-primary px-6 py-3 text-lg font-bold text-cyan-300 transition hover:bg-[#0d5968] hover:text-white">
           View all free tools <span class="ml-2" aria-hidden="true">&rarr;</span>
-        </a>
-        <a href="/tools/import-graph-visualizer.html" class="inline-flex items-center rounded-lg border border-gray-700 bg-white/5 px-6 py-3 text-lg font-bold text-gray-100 transition hover:border-cyan-300 hover:bg-white/10">
-          Try Import Graph Visualizer <span class="ml-2" aria-hidden="true">&rarr;</span>
         </a>
       </div>
     </div>

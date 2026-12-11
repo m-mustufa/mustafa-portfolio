@@ -301,6 +301,17 @@
                     </ul>
                 </article>
 
+                <article class="igv-article-section" aria-labelledby="when-to-use">
+                    <h2 id="when-to-use">When to use it</h2>
+                    <ul>
+                        <li><strong>Starting with a new codebase:</strong> See how the files connect and which ones matter most before you read a single line.</li>
+                        <li><strong>Chasing a strange bug:</strong> If you see <code>undefined</code> or "Cannot access before initialization", check for a circular import first.</li>
+                        <li><strong>Before a refactor:</strong> Find out how many files depend on the one you are about to change.</li>
+                        <li><strong>Cleaning up:</strong> Spot files that nothing imports, then check each one before you delete it.</li>
+                        <li><strong>Handing over or reviewing code:</strong> Share the graph and the printable report so everyone sees the same picture.</li>
+                    </ul>
+                </article>
+
                 <article class="igv-article-section" aria-labelledby="how-to-fix-cycle">
                     <h2 id="how-to-fix-cycle">How to fix a circular dependency</h2>
                     <p>Most circular imports happen when two modules share a type or helper directly. Move the shared piece into a third file that both modules import.</p>
