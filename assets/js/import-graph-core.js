@@ -2129,11 +2129,11 @@
 
   function computeLayout(nodes, edges, options) {
     const opts = options || {};
-    const width = opts.width || 960;
-    const height = opts.height || 620;
+    const width = opts.width || 1200;
+    const height = opts.height || 760;
     const N = nodes.length;
     if (N === 0) {
-      return { width, height, positions: {} };
+      return { width, height, positions: {}, bounds: { minX: 0, maxX: width, minY: 0, maxY: height } };
     }
 
     const rand = createPrng(opts.seed || 20261211);
@@ -2142,31 +2142,22 @@
     const y = new Float64Array(N);
     const dx = new Float64Array(N);
     const dy = new Float64Array(N);
+    const radii = new Float64Array(N);
+    const degree = new Int32Array(N);
 
     // Group initial positions by folder around a circle so clusters form naturally
     const folderList = [];
     const folderIndex = new Map();
+    const nodeFolderIdx = new Int32Array(N);
     for (let i = 0; i < N; i++) {
       idToIdx.set(nodes[i].id, i);
+      radii[i] = nodeRadius(nodes[i]);
       const f = nodes[i].folder || "(root)";
       if (!folderIndex.has(f)) {
         folderIndex.set(f, folderList.length);
         folderList.push(f);
       }
-    }
-
-    const cx = width / 2;
-    const cy = height / 2;
-    const outerR = Math.min(width, height) * (N > 80 ? 0.42 : 0.34);
-    const folderCount = Math.max(1, folderList.length);
-
-    for (let i = 0; i < N; i++) {
-      const fi = folderIndex.get(nodes[i].folder || "(root)");
-      const baseAngle = (fi / folderCount) * Math.PI * 2;
-      const spread = (rand() - 0.5) * (Math.PI * 1.4 / folderCount);
-      const ring = outerR * (0.35 + 0.65 * Math.sqrt((i + 1) / (N + 1)));
-      x[i] = cx + Math.cos(baseAngle + spread) * ring + (rand() - 0.5) * 18;
-      y[i] = cy + Math.sin(baseAngle + spread) * ring + (rand() - 0.5) * 18;
+      nodeFolderIdx[i] = folderIndex.get(f);
     }
 
     const edgePairs = [];
@@ -2175,17 +2166,41 @@
       const v = idToIdx.get(edges[i].target);
       if (u !== undefined && v !== undefined && u !== v) {
         edgePairs.push(u, v);
+        degree[u]++;
+        degree[v]++;
       }
     }
 
+    const cx = width / 2;
+    const cy = height / 2;
+    const outerR = Math.min(width, height) * (N > 80 ? 0.46 : (N > 25 ? 0.42 : 0.36));
+    const folderCount = Math.max(1, folderList.length);
+
+    for (let i = 0; i < N; i++) {
+      const fi = nodeFolderIdx[i];
+      const baseAngle = (fi / folderCount) * Math.PI * 2;
+      const spread = (rand() - 0.5) * (Math.PI * 1.35 / folderCount);
+      const ring = outerR * (0.28 + 0.72 * Math.sqrt((i + 1) / (N + 1)));
+      x[i] = cx + Math.cos(baseAngle + spread) * ring + (rand() - 0.5) * 24;
+      y[i] = cy + Math.sin(baseAngle + spread) * ring + (rand() - 0.5) * 24;
+    }
+
     const area = width * height;
-    const k = Math.sqrt(area / Math.max(1, N)) * 0.72;
+    const sizeScale = N > 80 ? 1.42 : (N > 30 ? 1.24 : 1.08);
+    const k = Math.max(64, Math.sqrt(area / Math.max(1, N)) * 0.96 * sizeScale);
     const k2 = k * k;
+    const repulsionFactor = N > 50 ? 1.65 : 1.35;
+    const idealLinkLen = k * (N > 60 ? 1.18 : (N > 25 ? 1.05 : 0.9));
+    const useFolderCluster = opts.clusterByFolder !== false && folderCount > 1;
     const iterations = opts.reducedMotion
-      ? Math.min(80, Math.max(40, Math.round(110 - N * 0.18)))
-      : Math.min(150, Math.max(55, Math.round(170 - N * 0.25)));
-    let temp = Math.min(width, height) * 0.14;
-    const cooling = Math.pow(0.015, 1 / Math.max(1, iterations));
+      ? Math.min(85, Math.max(42, Math.round(115 - N * 0.16)))
+      : Math.min(165, Math.max(60, Math.round(185 - N * 0.24)));
+    let temp = Math.min(width, height) * 0.18;
+    const cooling = Math.pow(0.012, 1 / Math.max(1, iterations));
+
+    const folderSumX = new Float64Array(folderCount);
+    const folderSumY = new Float64Array(folderCount);
+    const folderCnt = new Int32Array(folderCount);
 
     for (let iter = 0; iter < iterations; iter++) {
       dx.fill(0);
@@ -2204,7 +2219,9 @@
             dist2 = vx * vx + vy * vy + 0.01;
           }
           const dist = Math.sqrt(dist2);
-          const force = (k2 / dist) * step;
+          const minSep = radii[i] + radii[j] + 24;
+          const overlapBoost = dist < minSep ? 1.8 : 1;
+          const force = (k2 / dist) * repulsionFactor * overlapBoost * step;
           const fx = (vx / dist) * force;
           const fy = (vy / dist) * force;
           dx[i] += fx;
@@ -2214,14 +2231,17 @@
         }
       }
 
-      // Edge spring attraction
+      // Edge spring attraction with longer rest length for larger graphs
       for (let e = 0; e < edgePairs.length; e += 2) {
         const u = edgePairs[e];
         const v = edgePairs[e + 1];
         const vx = x[u] - x[v];
         const vy = y[u] - y[v];
         const dist = Math.sqrt(vx * vx + vy * vy) || 0.01;
-        const force = (dist * dist) / Math.max(1, k) * 0.45;
+        const delta = dist - idealLinkLen;
+        const force = delta > 0
+          ? ((dist * dist) / Math.max(1, idealLinkLen * 1.4)) * 0.34
+          : (delta * 0.14);
         const fx = (vx / dist) * force;
         const fy = (vy / dist) * force;
         dx[u] -= fx;
@@ -2230,10 +2250,33 @@
         dy[v] += fy;
       }
 
-      // Gentle center gravity + folder clustering pull
+      // Optional gentle folder cohesion pull
+      if (useFolderCluster) {
+        folderSumX.fill(0);
+        folderSumY.fill(0);
+        folderCnt.fill(0);
+        for (let i = 0; i < N; i++) {
+          const fi = nodeFolderIdx[i];
+          folderSumX[fi] += x[i];
+          folderSumY[fi] += y[i];
+          folderCnt[fi]++;
+        }
+        for (let i = 0; i < N; i++) {
+          const fi = nodeFolderIdx[i];
+          if (folderCnt[fi] > 1) {
+            const fcx = folderSumX[fi] / folderCnt[fi];
+            const fcy = folderSumY[fi] / folderCnt[fi];
+            dx[i] += (fcx - x[i]) * 0.025;
+            dy[i] += (fcy - y[i]) * 0.025;
+          }
+        }
+      }
+
+      // Gentle center gravity (slightly stronger on disconnected nodes so outliers do not crush the main graph)
       for (let i = 0; i < N; i++) {
-        dx[i] += (cx - x[i]) * 0.045;
-        dy[i] += (cy - y[i]) * 0.045;
+        const grav = degree[i] === 0 ? 0.065 : 0.024;
+        dx[i] += (cx - x[i]) * grav;
+        dy[i] += (cy - y[i]) * grav;
       }
 
       let maxMove = 0;
@@ -2251,15 +2294,43 @@
       if (maxMove < 0.25) break;
     }
 
+    // Deterministic overlap-separation pass so circles do not pile on top of each other
+    if (N > 1 && N <= 400) {
+      for (let pass = 0; pass < 4; pass++) {
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) {
+            let vx = x[i] - x[j];
+            let vy = y[i] - y[j];
+            let dist = Math.sqrt(vx * vx + vy * vy);
+            const minGap = radii[i] + radii[j] + 22;
+            if (dist < minGap) {
+              if (dist < 0.01) {
+                vx = (i % 2 === 0 ? 1 : -1);
+                vy = (j % 2 === 0 ? 1 : -1);
+                dist = Math.SQRT2;
+              }
+              const push = (minGap - dist) * 0.5;
+              const px = (vx / dist) * push;
+              const py = (vy / dist) * push;
+              x[i] += px;
+              y[i] += py;
+              x[j] -= px;
+              y[j] -= py;
+            }
+          }
+        }
+      }
+    }
+
     // Fit coordinates cleanly into [pad, width - pad] x [pad, height - pad]
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (let i = 0; i < N; i++) {
-      if (x[i] < minX) minX = x[i];
-      if (x[i] > maxX) maxX = x[i];
-      if (y[i] < minY) minY = y[i];
-      if (y[i] > maxY) maxY = y[i];
+      if (x[i] - radii[i] < minX) minX = x[i] - radii[i];
+      if (x[i] + radii[i] > maxX) maxX = x[i] + radii[i];
+      if (y[i] - radii[i] < minY) minY = y[i] - radii[i];
+      if (y[i] + radii[i] > maxY) maxY = y[i] + radii[i];
     }
-    const pad = 64;
+    const pad = 52;
     const spanX = Math.max(1, maxX - minX);
     const spanY = Math.max(1, maxY - minY);
     const scale = N === 1 ? 1 : Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY);
@@ -2267,22 +2338,34 @@
     const midY = (minY + maxY) / 2;
 
     const positions = {};
+    let outMinX = Infinity, outMaxX = -Infinity, outMinY = Infinity, outMaxY = -Infinity;
     for (let i = 0; i < N; i++) {
-      const px = N === 1 ? cx : cx + (x[i] - midX) * scale;
-      const py = N === 1 ? cy : cy + (y[i] - midY) * scale;
-      positions[nodes[i].id] = {
-        x: Math.round(px * 10) / 10,
-        y: Math.round(py * 10) / 10,
-        r: nodeRadius(nodes[i]),
-      };
+      const px = Math.round((N === 1 ? cx : cx + (x[i] - midX) * scale) * 10) / 10;
+      const py = Math.round((N === 1 ? cy : cy + (y[i] - midY) * scale) * 10) / 10;
+      const r = radii[i];
+      if (px - r < outMinX) outMinX = px - r;
+      if (px + r > outMaxX) outMaxX = px + r;
+      if (py - r < outMinY) outMinY = py - r;
+      if (py + r > outMaxY) outMaxY = py + r;
+      positions[nodes[i].id] = { x: px, y: py, r };
     }
 
-    return { width, height, positions };
+    return {
+      width,
+      height,
+      positions,
+      bounds: {
+        minX: Math.round(outMinX * 10) / 10,
+        maxX: Math.round(outMaxX * 10) / 10,
+        minY: Math.round(outMinY * 10) / 10,
+        maxY: Math.round(outMaxY * 10) / 10,
+      },
+    };
   }
 
   function nodeRadius(node) {
     const weight = node.isFolderNode ? (node.fileCount || 1) : (node.inDegree || 0);
-    return Math.round((8 + Math.min(18, Math.sqrt(weight) * 3.8)) * 10) / 10;
+    return Math.round((7 + Math.min(21, Math.sqrt(weight) * 4.2)) * 10) / 10;
   }
 
   // =========================================================================
@@ -2459,6 +2542,138 @@
       })),
     };
     return JSON.stringify(payload, null, 2) + "\n";
+  }
+
+  function toSafeNonNegInt(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  }
+
+  // Pure, structured-clone-safe report payload for same-origin postMessage hand-off.
+  // Contains zero functions, zero DOM refs, and sanitizes every displayed string.
+  function buildReportData(analysis, options) {
+    const opts = options || {};
+    const a = analysis || {};
+    const s = a.summary || {};
+    const sk = a.skipped || {};
+    return {
+      schemaVersion: 1,
+      projectName: sanitizeDisplayText(opts.projectName || "Analyzed project", 80),
+      generatedAt: sanitizeDisplayText(opts.generatedAt || new Date().toISOString(), 40),
+      summary: {
+        filesScanned: toSafeNonNegInt(s.filesScanned),
+        importsFound: toSafeNonNegInt(s.importsFound),
+        rawImportStatements: toSafeNonNegInt(s.rawImportStatements),
+        circularDependencies: toSafeNonNegInt(s.circularDependencies),
+        filesInCycles: toSafeNonNegInt(s.filesInCycles),
+        unusedFiles: toSafeNonNegInt(s.unusedFiles),
+        unusedNonEntryFiles: toSafeNonNegInt(s.unusedNonEntryFiles),
+        externalPackages: toSafeNonNegInt(s.externalPackages),
+        unresolvedImports: toSafeNonNegInt(s.unresolvedImports),
+        dynamicUnresolved: toSafeNonNegInt(s.dynamicUnresolved),
+        caseCollisions: toSafeNonNegInt(s.caseCollisions),
+        totalBytesRead: toSafeNonNegInt(s.totalBytesRead),
+        durationMs: toSafeNonNegInt(s.durationMs),
+      },
+      autoFolderMode: Boolean(a.autoFolderMode),
+      edgesTruncated: toSafeNonNegInt(a.edgesTruncated),
+      skipped: {
+        minified: toSafeNonNegInt(sk.minified),
+        binary: toSafeNonNegInt(sk.binary),
+      },
+      warnings: Array.isArray(a.warnings) ? a.warnings.slice(0, 50).map((w) => sanitizeDisplayText(w, 240)) : [],
+      cycles: Array.isArray(a.cycles)
+        ? a.cycles.slice(0, LIMITS.MAX_CYCLES_REPORTED).map((c) =>
+            Array.isArray(c) ? c.map((p) => sanitizeDisplayText(p, LIMITS.MAX_DISPLAY_NAME_LEN)) : []
+          )
+        : [],
+      cyclesOverflow: toSafeNonNegInt(a.cyclesOverflow),
+      unusedFiles: Array.isArray(a.unusedFiles)
+        ? a.unusedFiles.slice(0, LIMITS.MAX_FILES).map((u) => ({
+            id: sanitizeDisplayText(u && u.id, LIMITS.MAX_DISPLAY_NAME_LEN),
+            isLikelyEntryPoint: Boolean(u && u.isLikelyEntryPoint),
+            entryReason: sanitizeDisplayText(u && u.entryReason, 60),
+            outDegree: toSafeNonNegInt(u && u.outDegree),
+          }))
+        : [],
+      hubsByIn: Array.isArray(a.hubsByIn)
+        ? a.hubsByIn.slice(0, 15).map((h) => ({
+            id: sanitizeDisplayText(h && h.id, LIMITS.MAX_DISPLAY_NAME_LEN),
+            inDegree: toSafeNonNegInt(h && h.inDegree),
+            outDegree: toSafeNonNegInt(h && h.outDegree),
+            inCycle: Boolean(h && h.inCycle),
+          }))
+        : [],
+      hubsByOut: Array.isArray(a.hubsByOut)
+        ? a.hubsByOut.slice(0, 15).map((h) => ({
+            id: sanitizeDisplayText(h && h.id, LIMITS.MAX_DISPLAY_NAME_LEN),
+            inDegree: toSafeNonNegInt(h && h.inDegree),
+            outDegree: toSafeNonNegInt(h && h.outDegree),
+            inCycle: Boolean(h && h.inCycle),
+          }))
+        : [],
+      unresolvedImports: Array.isArray(a.unresolvedImports)
+        ? a.unresolvedImports.slice(0, 200).map((u) => ({
+            source: sanitizeDisplayText(u && u.source, LIMITS.MAX_DISPLAY_NAME_LEN),
+            specifier: sanitizeDisplayText(u && u.specifier, LIMITS.MAX_DISPLAY_NAME_LEN),
+            reason: sanitizeDisplayText(u && u.reason, 40),
+            line: toSafeNonNegInt(u && u.line),
+          }))
+        : [],
+      caseCollisions: Array.isArray(a.caseCollisions)
+        ? a.caseCollisions.slice(0, 50).map((c) => ({
+            lowerPath: sanitizeDisplayText(c && c.lowerPath, LIMITS.MAX_DISPLAY_NAME_LEN),
+            files: Array.isArray(c && c.files) ? c.files.slice(0, 10).map((f) => sanitizeDisplayText(f, LIMITS.MAX_DISPLAY_NAME_LEN)) : [],
+          }))
+        : [],
+      externalPackages: Array.isArray(a.externalPackages)
+        ? a.externalPackages.slice(0, 500).map((p) => ({
+            name: sanitizeDisplayText(p && (p.name || p.displayName), 80),
+            importerCount: toSafeNonNegInt(p && p.importerCount),
+          }))
+        : [],
+      nodes: Array.isArray(a.nodes)
+        ? a.nodes.slice(0, LIMITS.MAX_FILES).map((n) => ({
+            id: sanitizeDisplayText(n && n.id, LIMITS.MAX_DISPLAY_NAME_LEN),
+            folder: sanitizeDisplayText(n && n.folder, 80),
+            inDegree: toSafeNonNegInt(n && n.inDegree),
+            outDegree: toSafeNonNegInt(n && n.outDegree),
+            inCycle: Boolean(n && n.inCycle),
+            isUnused: Boolean(n && n.isUnused),
+            isLikelyEntryPoint: Boolean(n && n.isLikelyEntryPoint),
+          }))
+        : [],
+      edges: Array.isArray(a.edges)
+        ? a.edges.slice(0, LIMITS.MAX_EDGES_SHOWN).map((e) => ({
+            source: sanitizeDisplayText(e && e.source, LIMITS.MAX_DISPLAY_NAME_LEN),
+            target: sanitizeDisplayText(e && e.target, LIMITS.MAX_DISPLAY_NAME_LEN),
+            isTypeOnly: Boolean(e && e.isTypeOnly),
+            isCycle: Boolean(e && e.isCycle),
+            count: toSafeNonNegInt(e && e.count) || 1,
+          }))
+        : [],
+    };
+  }
+
+  function validateReportPayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+    if (payload.schemaVersion !== 1) return null;
+    if (typeof payload.projectName !== "string" || typeof payload.generatedAt !== "string") return null;
+    const s = payload.summary;
+    if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+    const reqNums = ["filesScanned", "importsFound", "circularDependencies", "unusedFiles", "externalPackages", "unresolvedImports"];
+    for (let i = 0; i < reqNums.length; i++) {
+      const val = s[reqNums[i]];
+      if (typeof val !== "number" || !Number.isFinite(val) || val < 0) return null;
+    }
+    const reqArrays = ["cycles", "unusedFiles", "hubsByIn", "hubsByOut", "unresolvedImports", "externalPackages", "caseCollisions", "warnings", "nodes", "edges"];
+    for (let i = 0; i < reqArrays.length; i++) {
+      if (!Array.isArray(payload[reqArrays[i]])) return null;
+    }
+    return buildReportData(payload, {
+      projectName: payload.projectName,
+      generatedAt: payload.generatedAt,
+    });
   }
 
   function buildTextSummary(analysis) {
@@ -3006,6 +3221,8 @@
     buildMermaidExport,
     buildSvgExport,
     buildJsonExport,
+    buildReportData,
+    validateReportPayload,
     buildTextSummary,
     readZip,
     createSampleProject,

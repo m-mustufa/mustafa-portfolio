@@ -248,6 +248,7 @@ Recommended direction (not yet agreed/started):
 - Only real user actions count (bot filtering, suggested on Indie Hackers): click and input events must have `isTrusted`. Browsers mark every `submit` event as trusted, even one started by `requestSubmit()`, so form submissions check the submit button's click instead.
 - The SaaS calculator updates on every keystroke, so it sends each action at most once per page view.
 - Complexity Coach is a Vite app: change `tool-apps/complexity-coach/src`, then run `npm ci` (first time) and `npm run build` in that folder to regenerate `tools/complexity-coach/`.
+- Import Graph Visualizer (`/tools/import-graph-visualizer.html`) has a companion full-report page at `/tools/import-graph-report.html` (`noindex, follow`, `X-Robots-Tag: noindex`, not in `sitemap.xml` or `tools/index.html`). The tool opens it in a new tab without `noopener` (same-origin only) and passes a sanitized structured-clone copy of the analysis in memory via strict same-origin `postMessage` (`igv-report-request` / `igv-report-data`), with zero storage or network transmission.
 - To see per-tool usage in GA4, register `tool_name`, `tool_action` and `tool_result` as event-scoped custom dimensions (Admin, Custom definitions).
 
 ## LinkedIn auto-share

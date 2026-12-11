@@ -700,8 +700,79 @@ function testSampleProject() {
 
   const folderGraph = Core.buildFolderGraph(analysis, {});
   assert.ok(folderGraph.nodes.length >= 4, "folder summary builds folder nodes");
-  const layout = Core.computeLayout(analysis.nodes, analysis.edges, { width: 960, height: 620 });
+  const layout = Core.computeLayout(analysis.nodes, analysis.edges, { width: 1200, height: 760 });
   assert.strictEqual(Object.keys(layout.positions).length, analysis.nodes.length);
+  assert.ok(layout.bounds && Number.isFinite(layout.bounds.minX) && layout.bounds.maxX >= layout.bounds.minX, "layout returns numeric bounds");
+  for (const id of Object.keys(layout.positions)) {
+    const pos = layout.positions[id];
+    assert.ok(pos.r >= 7 && pos.r <= 28, `node radius ${pos.r} for ${id} is within 7..28`);
+  }
+}
+
+// =========================================================================
+// 8. REPORT SERIALIZER & POSTMESSAGE PAYLOAD VALIDATION TESTS
+// =========================================================================
+function testReportData() {
+  const longName = "src/" + "b".repeat(5000) + ".ts";
+  const hostileCycleName = "src/<img src=x onerror=1>\u202Ertl.ts";
+  const hostileLineName = 'src/<script>"quoted"</script>\n\u202Eline.ts';
+  const analysis = Core.analyzeProject([
+    { path: hostileCycleName, text: 'import "./ok"; import "pkg-\u202Eevil";', bytes: 42 },
+    { path: "src/ok.ts", text: 'import "./<img src=x onerror=1>\u202Ertl";', bytes: 44 },
+    { path: hostileLineName, text: 'import "../ok";', bytes: 15 },
+    { path: longName, text: 'import "./missing-\u202Epath";', bytes: 28 },
+  ], { keepRootFolder: true });
+
+  const report = Core.buildReportData(analysis, {
+    projectName: '<img src=x onerror=alert(1)>\n\u202E' + "P".repeat(200),
+    generatedAt: "2026-12-11T10:00:00.000Z",
+  });
+
+  // Structured-clone safe (no functions, no DOM, survives structuredClone & JSON round-trip)
+  const cloned = structuredClone(report);
+  assert.deepStrictEqual(cloned, report, "report payload survives structuredClone cleanly");
+
+  // No functions anywhere in the payload tree
+  function assertNoFunctions(val) {
+    assert.notStrictEqual(typeof val, "function", "report payload must not contain functions");
+    if (Array.isArray(val)) {
+      for (const item of val) assertNoFunctions(item);
+    } else if (val && typeof val === "object") {
+      for (const k of Object.keys(val)) assertNoFunctions(val[k]);
+    }
+  }
+  assertNoFunctions(report);
+
+  // Hostile names sanitized and length-capped across project, nodes, cycles, unresolved & packages
+  assert.strictEqual(report.schemaVersion, 1);
+  assert.ok(!report.projectName.includes("\u202E"), "projectName strips RTL override");
+  assert.ok(!report.projectName.includes("\n"), "projectName strips newlines");
+  assert.ok(report.projectName.length <= 80, "projectName length capped");
+  assert.strictEqual(report.cycles.length, 1, "cycle with hostile filename is included");
+  assert.ok(report.cycles[0].every((p) => !p.includes("\u202E") && !p.includes("\n")), "cycle paths strip RTL override and newlines");
+  assert.ok(report.nodes.every((n) => !n.id.includes("\u202E") && !n.id.includes("\n") && n.id.length <= Core.LIMITS.MAX_DISPLAY_NAME_LEN));
+  assert.ok(report.unresolvedImports.every((u) => !u.specifier.includes("\u202E") && u.source.length <= Core.LIMITS.MAX_DISPLAY_NAME_LEN));
+  assert.ok(report.externalPackages.every((p) => !p.name.includes("\u202E")));
+
+  // Compatible with buildJsonExport and buildTextSummary on the report page
+  const jsonText = Core.buildJsonExport(report);
+  const parsedJson = JSON.parse(jsonText);
+  assert.strictEqual(parsedJson.summary.filesScanned, 4);
+  const summaryText = Core.buildTextSummary(report);
+  assert.ok(summaryText.includes("Files scanned: 4"), "buildTextSummary works on report payload");
+
+  // validateReportPayload accepts valid payload and rejects malformed inputs
+  const validated = Core.validateReportPayload(cloned);
+  assert.ok(validated !== null, "validateReportPayload accepts valid payload");
+  assert.strictEqual(validated.summary.filesScanned, 4);
+
+  assert.strictEqual(Core.validateReportPayload(null), null);
+  assert.strictEqual(Core.validateReportPayload([]), null);
+  assert.strictEqual(Core.validateReportPayload({}), null);
+  assert.strictEqual(Core.validateReportPayload(Object.assign({}, cloned, { schemaVersion: 2 })), null);
+  assert.strictEqual(Core.validateReportPayload(Object.assign({}, cloned, { cycles: "not-array" })), null);
+  assert.strictEqual(Core.validateReportPayload(Object.assign({}, cloned, { summary: { filesScanned: -1 } })), null);
+  assert.strictEqual(Core.validateReportPayload(Object.assign({}, cloned, { summary: Object.assign({}, cloned.summary, { filesScanned: NaN }) })), null);
 }
 
 async function main() {
@@ -712,6 +783,7 @@ async function main() {
   testExportsAndEscaping();
   await testLimits();
   testSampleProject();
+  testReportData();
   console.log("Import Graph Visualizer tests passed.");
 }
 

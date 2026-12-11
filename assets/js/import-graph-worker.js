@@ -85,16 +85,16 @@
       postProgress("layout", analysis.nodes.length, analysis.nodes.length, "Computing graph layout...");
       const folderGraph = Core.buildFolderGraph(analysis, {});
       const folderLayout = Core.computeLayout(folderGraph.nodes, folderGraph.edges, {
-        width: 960,
-        height: 620,
+        width: 1200,
+        height: 760,
         reducedMotion,
       });
 
       let fileLayout = null;
       if (!analysis.autoFolderMode) {
         fileLayout = Core.computeLayout(analysis.nodes, analysis.edges, {
-          width: 960,
-          height: 620,
+          width: 1200,
+          height: 760,
           reducedMotion,
         });
       }

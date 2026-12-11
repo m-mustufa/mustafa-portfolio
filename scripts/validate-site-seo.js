@@ -272,6 +272,47 @@ if (!toolsDirectoryHtml.includes('href="/tools/import-graph-visualizer.html"')) 
   errors.push("tools/index.html: Import Graph Visualizer tool is not linked from the tools directory");
 }
 
+// Noindex utility pages (not in sitemap.xml, not in tools/index.html).
+const noindexUtilityPages = [
+  {
+    file: "tools/import-graph-report.html",
+    canonical: `${SITE_URL}/tools/import-graph-report.html`,
+  },
+];
+for (const utilPage of noindexUtilityPages) {
+  const utilPath = path.join(ROOT, utilPage.file);
+  if (!fs.existsSync(utilPath)) {
+    errors.push(`${utilPage.file}: built utility page is missing in dist/`);
+    continue;
+  }
+  const utilHtml = fs.readFileSync(utilPath, "utf8");
+  if (!utilHtml.includes('name="robots" content="noindex, follow"')) {
+    errors.push(`${utilPage.file}: noindex robots meta is missing`);
+  }
+  if (!utilHtml.includes(`<link rel="canonical" href="${utilPage.canonical}">`)) {
+    errors.push(`${utilPage.file}: canonical is missing or incorrect`);
+  }
+  if (countMatches(utilHtml, /<h1[\s>]/gi) !== 1) {
+    errors.push(`${utilPage.file}: must contain exactly one h1`);
+  }
+  if (countMatches(utilHtml, /<main[\s>]/gi) !== 1) {
+    errors.push(`${utilPage.file}: must contain exactly one main landmark`);
+  }
+  if (sitemap.includes(utilPage.canonical)) {
+    errors.push(`sitemap.xml: noindex utility page ${utilPage.file} must not be listed`);
+  }
+  if (toolsDirectoryHtml.includes(`href="/${utilPage.file}"`)) {
+    errors.push(`tools/index.html: noindex utility page ${utilPage.file} must not be linked from the tools directory`);
+  }
+  for (const match of utilHtml.matchAll(/href="(\/[^"?#]*)(?:[?#][^"]*)?"/g)) {
+    const urlPath = match[1];
+    const localPath = urlPath === "/" ? "index.html" : urlPath.replace(/^\//, "");
+    if (!fs.existsSync(path.join(ROOT, localPath))) {
+      errors.push(`${utilPage.file}: broken internal link ${urlPath}`);
+    }
+  }
+}
+
 const legacyHostnameFiles = [
   "index.html",
   "portfolio.html",
@@ -292,6 +333,7 @@ const legacyHostnameFiles = [
   "tools/indexnow-submitter.html",
   "tools/agents-md-generator.html",
   "tools/import-graph-visualizer.html",
+  "tools/import-graph-report.html",
   "blog/index.html",
   "blog/_template.html",
   "robots.txt",

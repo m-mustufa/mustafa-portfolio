@@ -9,6 +9,7 @@
   if (!app) return;
 
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const REPORT_PATH = "/tools/import-graph-report.html";
   const reducedMotionQuery = typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
@@ -59,6 +60,13 @@
     return node;
   }
 
+  function shortBasename(filePath, maxLen) {
+    const clean = String(filePath || "");
+    const slash = clean.lastIndexOf("/");
+    const base = slash === -1 ? clean : clean.slice(slash + 1);
+    return Core.sanitizeDisplayText(base || clean, maxLen || 28);
+  }
+
   // Consent-gated analytics: coarse buckets only, never file names/paths/contents/counts.
   function trackUsage(isTrusted, action, resultBucket) {
     if (!isTrusted) return;
@@ -73,6 +81,7 @@
 
   // Query elements
   const dropZone = app.querySelector("[data-igv-dropzone]");
+  const flowHint = app.querySelector("[data-igv-flow-hint]");
   const folderBtn = app.querySelector("[data-igv-pick-folder]");
   const zipBtn = app.querySelector("[data-igv-pick-zip]");
   const sampleBtn = app.querySelector("[data-igv-sample]");
@@ -95,39 +104,34 @@
   const projectMeta = app.querySelector("[data-igv-project-meta]");
   const noticeBox = app.querySelector("[data-igv-notice]");
   const clearBtn = app.querySelector("[data-igv-clear]");
+  const openReportBtn = app.querySelector("[data-igv-open-report]");
 
-  const exportSvgBtn = app.querySelector("[data-igv-export='svg']");
-  const exportPngBtn = app.querySelector("[data-igv-export='png']");
-  const exportJsonBtn = app.querySelector("[data-igv-export='json']");
-  const exportMermaidBtn = app.querySelector("[data-igv-export='mermaid']");
-  const copySummaryBtn = app.querySelector("[data-igv-export='copy']");
+  const exportContainer = app.querySelector("[data-igv-export-container]");
+  const exportToggleBtn = app.querySelector("[data-igv-export-toggle]");
+  const exportMenu = app.querySelector("[data-igv-export-menu]");
+  const exportMenuItems = exportMenu ? Array.from(exportMenu.querySelectorAll("[data-igv-export]")) : [];
   const exportFeedback = app.querySelector("[data-igv-export-feedback]");
-
-  const issueTabs = Array.from(app.querySelectorAll("[data-igv-issue-tab]"));
-  const issuePanels = Array.from(app.querySelectorAll("[data-igv-issue-panel]"));
 
   const searchInput = app.querySelector("[data-igv-search]");
   const searchCount = app.querySelector("[data-igv-search-count]");
-  const filterHideTypes = app.querySelector("[data-igv-filter='hideTypeOnly']");
   const filterHideTests = app.querySelector("[data-igv-filter='hideTests']");
   const filterGroupFolder = app.querySelector("[data-igv-filter='groupByFolder']");
   const filterOnlyCycles = app.querySelector("[data-igv-filter='onlyCycles']");
 
-  const viewGraphBtn = app.querySelector("[data-igv-view='graph']");
-  const viewTableBtn = app.querySelector("[data-igv-view='table']");
+  const viewListBtn = app.querySelector("[data-igv-view-list]");
   const graphPanel = app.querySelector("[data-igv-graph-panel]");
   const tablePanel = app.querySelector("[data-igv-table-panel]");
 
   const zoomInBtn = app.querySelector("[data-igv-zoom='in']");
   const zoomOutBtn = app.querySelector("[data-igv-zoom='out']");
   const zoomFitBtn = app.querySelector("[data-igv-zoom='fit']");
-  const resetSelectBtn = app.querySelector("[data-igv-reset-selection]");
 
   const svgHost = app.querySelector("[data-igv-svg-host]");
   const legendHost = app.querySelector("[data-igv-legend]");
   const inspectorHost = app.querySelector("[data-igv-inspector]");
   const tableBody = app.querySelector("[data-igv-table-body]");
   const sortButtons = Array.from(app.querySelectorAll("[data-igv-sort]"));
+  const findingsGrid = app.querySelector("[data-igv-findings]");
 
   const workerUrl = app.getAttribute("data-worker-src") || "/assets/js/import-graph-worker.js";
 
@@ -137,39 +141,45 @@
     timerId: 0,
     cancelled: false,
     analysis: null,
+    projectLabel: "",
+    analyzedAt: "",
     fileLayout: null,
     folderGraph: null,
     folderLayout: null,
     currentNodes: [],
     currentEdges: [],
     currentLayout: null,
+    topHubIds: new Set(),
     selectedId: null,
-    activeIssueTab: "cycles",
+    hoveredId: null,
     activeView: "graph",
     searchQuery: "",
     filters: {
-      hideTypeOnly: false,
       hideTests: false,
       groupByFolder: false,
       onlyCycles: false,
     },
     tableSort: { key: "inDegree", dir: "desc" },
+    viewBox: { width: 1200, height: 700 },
     transform: { x: 0, y: 0, scale: 1 },
+    fitScale: 1,
     svgElement: null,
     viewportGroup: null,
     nodeElements: new Map(),
+    nodeLabelElements: new Map(),
     edgeElements: [],
+    reportWindows: new Set(),
     lastUserActionTrusted: false,
     lastActionType: "analyze",
   };
 
-  // Detect browser support for folder picking and native zip decompression
+  // Detect browser support for folder picking
   const supportsFolderPicker = folderInput && ("webkitdirectory" in folderInput);
   if (!supportsFolderPicker && folderBtn) {
     folderBtn.disabled = true;
     if (browserNote) {
       browserNote.hidden = false;
-      browserNote.textContent = "Your browser does not support folder selection (webkitdirectory). You can still drop a .zip archive or click Choose .zip.";
+      browserNote.textContent = "Your browser does not support folder selection (webkitdirectory). Drop a .zip archive or click Choose .zip instead.";
     }
   }
 
@@ -189,14 +199,18 @@
   }
 
   function showIdle() {
+    app.classList.remove("has-results");
     if (loadingBox) loadingBox.hidden = true;
     if (errorBox) errorBox.hidden = true;
     if (resultsBox) resultsBox.hidden = true;
     if (dropZone) dropZone.hidden = false;
+    if (flowHint) flowHint.hidden = false;
   }
 
   function showLoading(message, percent) {
+    app.classList.remove("has-results");
     if (dropZone) dropZone.hidden = true;
+    if (flowHint) flowHint.hidden = true;
     if (errorBox) errorBox.hidden = true;
     if (resultsBox) resultsBox.hidden = true;
     if (loadingBox) loadingBox.hidden = false;
@@ -210,9 +224,11 @@
 
   function showError(title, message) {
     stopWorker();
+    app.classList.remove("has-results");
     if (loadingBox) loadingBox.hidden = true;
     if (resultsBox) resultsBox.hidden = true;
     if (dropZone) dropZone.hidden = false;
+    if (flowHint) flowHint.hidden = false;
     if (errorBox) errorBox.hidden = false;
     if (errorTitle) errorTitle.textContent = title || "Could not analyze project";
     if (errorMessage) errorMessage.textContent = message || "Please try a smaller folder or a valid .zip archive.";
@@ -220,38 +236,63 @@
     trackUsage(state.lastUserActionTrusted, state.lastActionType, "error");
   }
 
+  function closeExportMenu(restoreFocus) {
+    if (!exportMenu || !exportToggleBtn) return;
+    if (exportMenu.hidden) return;
+    exportMenu.hidden = true;
+    exportToggleBtn.setAttribute("aria-expanded", "false");
+    if (restoreFocus) exportToggleBtn.focus();
+  }
+
+  function openExportMenu(focusFirst) {
+    if (!exportMenu || !exportToggleBtn) return;
+    exportMenu.hidden = false;
+    exportToggleBtn.setAttribute("aria-expanded", "true");
+    if (focusFirst && exportMenuItems.length > 0) {
+      exportMenuItems[0].focus();
+    }
+  }
+
   function clearAllData(userInitiated) {
     stopWorker();
+    closeExportMenu(false);
     state.cancelled = true;
     state.analysis = null;
+    state.projectLabel = "";
+    state.analyzedAt = "";
     state.fileLayout = null;
     state.folderGraph = null;
     state.folderLayout = null;
     state.currentNodes = [];
     state.currentEdges = [];
     state.currentLayout = null;
+    state.topHubIds.clear();
     state.selectedId = null;
+    state.hoveredId = null;
     state.searchQuery = "";
-    state.filters = { hideTypeOnly: false, hideTests: false, groupByFolder: false, onlyCycles: false };
+    state.filters = { hideTests: false, groupByFolder: false, onlyCycles: false };
     state.nodeElements.clear();
+    state.nodeLabelElements.clear();
     state.edgeElements = [];
     state.svgElement = null;
     state.viewportGroup = null;
+    state.reportWindows.clear();
 
     if (folderInput) folderInput.value = "";
     if (zipInput) zipInput.value = "";
     if (searchInput) searchInput.value = "";
-    if (filterHideTypes) filterHideTypes.checked = false;
     if (filterHideTests) filterHideTests.checked = false;
     if (filterGroupFolder) filterGroupFolder.checked = false;
     if (filterOnlyCycles) filterOnlyCycles.checked = false;
     if (svgHost) svgHost.replaceChildren();
     if (legendHost) legendHost.replaceChildren();
-    if (inspectorHost) inspectorHost.replaceChildren();
+    if (inspectorHost) { inspectorHost.hidden = true; inspectorHost.replaceChildren(); }
     if (tableBody) tableBody.replaceChildren();
-    if (exportFeedback) exportFeedback.textContent = "";
+    if (findingsGrid) findingsGrid.replaceChildren();
+    if (exportFeedback) { exportFeedback.textContent = ""; exportFeedback.hidden = true; }
     if (noticeBox) { noticeBox.hidden = true; noticeBox.replaceChildren(); }
 
+    setView("graph");
     showIdle();
     if (userInitiated) {
       announce("Project cleared from browser memory.");
@@ -259,6 +300,59 @@
       else if (zipBtn) zipBtn.focus();
     }
   }
+
+  // =========================================================================
+  // Same-origin in-memory report hand-off (no storage, no URL data, no network)
+  // =========================================================================
+  function pruneClosedReportWindows() {
+    state.reportWindows.forEach(function (win) {
+      try {
+        if (!win || win.closed) state.reportWindows.delete(win);
+      } catch (_) {
+        state.reportWindows.delete(win);
+      }
+    });
+  }
+
+  function openFullReport(sectionAnchor) {
+    if (!state.analysis) return;
+    pruneClosedReportWindows();
+    const safeAnchor = sectionAnchor && /^[a-zA-Z0-9_-]+$/.test(sectionAnchor) ? "#" + sectionAnchor : "";
+    const targetUrl = REPORT_PATH + safeAnchor;
+    // Intentionally omit noopener because this is strictly same-origin and the report reads data via postMessage.
+    const popup = window.open(targetUrl, "_blank");
+    if (!popup) {
+      setExportFeedback("Popup was blocked by your browser. Allow popups for this site to open the full report.");
+      return;
+    }
+    state.reportWindows.add(popup);
+    try { popup.focus(); } catch (_) {}
+  }
+
+  window.addEventListener("message", function handleReportHandshake(event) {
+    const origin = window.location && window.location.origin;
+    if (!origin || origin === "null") return;
+    if (event.origin !== origin) return;
+    pruneClosedReportWindows();
+    if (!event.source || !state.reportWindows.has(event.source)) return;
+    const msg = event.data;
+    if (!msg || typeof msg !== "object" || msg.type !== "igv-report-request") return;
+
+    if (!state.analysis) {
+      try {
+        event.source.postMessage({ type: "igv-report-empty" }, origin);
+      } catch (_) {}
+      return;
+    }
+
+    const payload = Core.buildReportData(state.analysis, {
+      projectName: state.projectLabel || "Analyzed project",
+      generatedAt: state.analyzedAt || new Date().toISOString(),
+    });
+    try {
+      event.source.postMessage({ type: "igv-report-data", payload: payload }, origin);
+    } catch (_) {}
+  });
 
   // =========================================================================
   // File reading helpers (FileList + DataTransferItem.webkitGetAsEntry)
@@ -537,15 +631,15 @@
       const analysis = Core.analyzeProject(files, {});
       const folderGraph = Core.buildFolderGraph(analysis, {});
       const folderLayout = Core.computeLayout(folderGraph.nodes, folderGraph.edges, {
-        width: 960,
-        height: 620,
+        width: 1200,
+        height: 760,
         reducedMotion: Boolean(reducedMotionQuery.matches),
       });
       const fileLayout = analysis.autoFolderMode
         ? null
         : Core.computeLayout(analysis.nodes, analysis.edges, {
-            width: 960,
-            height: 620,
+            width: 1200,
+            height: 760,
             reducedMotion: Boolean(reducedMotionQuery.matches),
           });
       onAnalysisComplete({ analysis, fileLayout, folderGraph, folderLayout }, projectLabel);
@@ -582,44 +676,39 @@
 
   function onAnalysisComplete(result, projectLabel) {
     state.analysis = result.analysis;
+    state.projectLabel = Core.sanitizeDisplayText(projectLabel || "Analyzed project", 80);
+    state.analyzedAt = new Date().toISOString();
     state.fileLayout = result.fileLayout;
     state.folderGraph = result.folderGraph;
     state.folderLayout = result.folderLayout;
     state.selectedId = null;
+    state.hoveredId = null;
     state.searchQuery = "";
     state.filters = {
-      hideTypeOnly: false,
       hideTests: false,
       groupByFolder: Boolean(result.analysis.autoFolderMode),
       onlyCycles: false,
     };
 
     if (searchInput) searchInput.value = "";
-    if (filterHideTypes) filterHideTypes.checked = false;
     if (filterHideTests) filterHideTests.checked = false;
     if (filterGroupFolder) filterGroupFolder.checked = state.filters.groupByFolder;
     if (filterOnlyCycles) filterOnlyCycles.checked = false;
-    if (exportFeedback) exportFeedback.textContent = "";
+    if (exportFeedback) { exportFeedback.textContent = ""; exportFeedback.hidden = true; }
+    closeExportMenu(false);
 
+    app.classList.add("has-results");
     if (loadingBox) loadingBox.hidden = true;
     if (errorBox) errorBox.hidden = true;
     if (dropZone) dropZone.hidden = true;
+    if (flowHint) flowHint.hidden = true;
     if (resultsBox) resultsBox.hidden = false;
 
-    if (projectMeta) {
-      const s = state.analysis.summary;
-      projectMeta.textContent =
-        Core.sanitizeDisplayText(projectLabel || "Analyzed project", 60) +
-        " · " + s.filesScanned.toLocaleString("en-US") + " files scanned in " +
-        (s.durationMs < 1000 ? s.durationMs + " ms" : (s.durationMs / 1000).toFixed(1) + " s");
-    }
-
+    setView("graph");
+    renderStatusBar();
     renderNotices();
-    renderSummaryCards();
-    renderIssuesPanel();
     rebuildVisibleGraph();
-    renderTable();
-    renderInspector();
+    renderMainFindings();
 
     const s = state.analysis.summary;
     const bucket = s.circularDependencies > 0 ? "cycles_found" : "ok";
@@ -632,8 +721,48 @@
   }
 
   // =========================================================================
-  // Rendering: Notices, Summary Cards, Issues Panel
+  // Rendering: Slim Status Bar, Notices, Main Findings Strip
   // =========================================================================
+  function renderStatusBar() {
+    const a = state.analysis;
+    if (!a) return;
+    const s = a.summary;
+
+    if (projectMeta) {
+      projectMeta.textContent =
+        Core.sanitizeDisplayText(state.projectLabel, 48) +
+        " · " + s.filesScanned.toLocaleString("en-US") + (s.filesScanned === 1 ? " file" : " files");
+    }
+
+    const chipCycles = app.querySelector("[data-igv-chip='cycles']");
+    if (chipCycles) {
+      if (s.circularDependencies > 0) {
+        chipCycles.textContent = s.circularDependencies.toLocaleString("en-US") + " circular";
+        chipCycles.classList.add("is-danger");
+        chipCycles.classList.remove("is-ok");
+      } else {
+        chipCycles.textContent = "No circular imports";
+        chipCycles.classList.remove("is-danger");
+        chipCycles.classList.add("is-ok");
+      }
+    }
+
+    const chipUnused = app.querySelector("[data-igv-chip='unused']");
+    if (chipUnused) {
+      chipUnused.textContent = s.unusedFiles.toLocaleString("en-US") + " unused";
+    }
+
+    const chipHubs = app.querySelector("[data-igv-chip='hubs']");
+    if (chipHubs) {
+      chipHubs.textContent = a.hubsByIn.length.toLocaleString("en-US") + (a.hubsByIn.length === 1 ? " hub" : " hubs");
+    }
+
+    const chipImports = app.querySelector("[data-igv-chip='imports']");
+    if (chipImports) {
+      chipImports.textContent = s.importsFound.toLocaleString("en-US") + (s.importsFound === 1 ? " import" : " imports");
+    }
+  }
+
   function renderNotices() {
     if (!noticeBox || !state.analysis) return;
     const msgs = [];
@@ -660,244 +789,155 @@
     );
   }
 
-  function renderSummaryCards() {
-    const s = state.analysis.summary;
-    const map = {
-      filesScanned: s.filesScanned.toLocaleString("en-US"),
-      importsFound: s.importsFound.toLocaleString("en-US"),
-      circularDependencies: s.circularDependencies.toLocaleString("en-US"),
-      unusedFiles: s.unusedFiles.toLocaleString("en-US"),
-      externalPackages: s.externalPackages.toLocaleString("en-US"),
-    };
-    Object.keys(map).forEach((key) => {
-      const target = app.querySelector("[data-igv-stat='" + key + "']");
-      if (target) target.textContent = map[key];
-    });
-    const cycleCard = app.querySelector("[data-igv-card='cycles']");
-    if (cycleCard) {
-      cycleCard.classList.toggle("is-alert", s.circularDependencies > 0);
-      cycleCard.classList.toggle("is-clean", s.circularDependencies === 0);
-    }
+  function formatCompactCycle(cycle) {
+    if (!Array.isArray(cycle) || cycle.length === 0) return "";
+    const steps = cycle.length > 6
+      ? cycle.slice(0, 3).map((p) => shortBasename(p, 24)).concat(["..."], cycle.slice(-2).map((p) => shortBasename(p, 24)))
+      : cycle.map((p) => shortBasename(p, 24));
+    return steps.join(" -> ");
   }
 
-  function setIssueTab(tabId) {
-    state.activeIssueTab = tabId;
-    issueTabs.forEach((btn) => {
-      const active = btn.getAttribute("data-igv-issue-tab") === tabId;
-      btn.setAttribute("aria-selected", String(active));
-      btn.tabIndex = active ? 0 : -1;
-    });
-    issuePanels.forEach((panel) => {
-      panel.hidden = panel.getAttribute("data-igv-issue-panel") !== tabId;
-    });
-  }
-
-  function makeFileJumpButton(fileId, extraLabel) {
-    const btn = el("button", {
-      type: "button",
-      className: "igv-file-chip",
-      title: Core.sanitizeDisplayText(fileId, Core.LIMITS.MAX_DISPLAY_NAME_LEN),
-    }, [
-      el("span", { className: "igv-file-chip-name", text: Core.sanitizeDisplayText(fileId, 72) }),
-      extraLabel ? el("span", { className: "igv-file-chip-meta", text: extraLabel }) : null,
-    ]);
+  function makeReportLinkBtn(anchor) {
+    const btn = el("button", { type: "button", className: "igv-link-btn", text: "See all in full report" });
     btn.addEventListener("click", function () {
-      focusNodeFromIssue(fileId);
+      openFullReport(anchor);
     });
     return btn;
   }
 
-  function renderIssuesPanel() {
-    const a = state.analysis;
-    if (!a) return;
-
-    // Tab badge counts
-    const counts = {
-      cycles: a.summary.circularDependencies,
-      unused: a.unusedFiles.length,
-      hubs: a.hubsByIn.length,
-      unresolved: a.unresolvedImports.length + a.caseCollisions.length,
-    };
-    issueTabs.forEach((btn) => {
-      const id = btn.getAttribute("data-igv-issue-tab");
-      const badge = btn.querySelector("[data-igv-tab-count]");
-      if (badge) badge.textContent = String(counts[id] || 0);
+  function makeFindingFileBtn(fileId, metaText) {
+    const btn = el("button", {
+      type: "button",
+      className: "igv-finding-item-btn",
+      title: Core.sanitizeDisplayText(fileId, Core.LIMITS.MAX_DISPLAY_NAME_LEN),
+    }, [
+      el("span", { text: shortBasename(fileId, 34) }),
+      metaText ? el("span", { className: "igv-finding-item-meta", text: metaText }) : null,
+    ]);
+    btn.addEventListener("click", function () {
+      focusNodeFromFinding(fileId);
     });
+    return btn;
+  }
 
-    // 1. Cycles panel
-    const cyclesPanel = app.querySelector("[data-igv-issue-panel='cycles']");
-    if (cyclesPanel) {
-      const intro = el("p", {
-        className: "igv-issue-explain",
-        text: "Circular dependencies happen when files import each other in a loop. Why it matters: loops can cause undefined imports at runtime and make code harder to test or tree-shake. How to fix: extract the shared code or types into a third file that both modules import.",
-      });
-      if (a.cycles.length === 0) {
-        cyclesPanel.replaceChildren(
-          intro,
-          el("p", { className: "igv-issue-ok", text: "No circular dependencies were found across the scanned files." })
-        );
-      } else {
-        const list = el("ol", { className: "igv-cycle-list" }, a.cycles.map((cycle, idx) => {
-          const isSelf = cycle.length === 2 && cycle[0] === cycle[1];
-          const pathNodes = [];
-          const displaySteps = cycle.length > 16
-            ? cycle.slice(0, 8).concat(["... " + (cycle.length - 12) + " files ..."], cycle.slice(-4))
-            : cycle;
-          for (let i = 0; i < displaySteps.length; i++) {
-            const step = displaySteps[i];
-            if (i > 0) pathNodes.push(el("span", { className: "igv-cycle-arrow", "aria-hidden": "true", text: "->" }));
-            if (step.startsWith("... ")) {
-              pathNodes.push(el("span", { className: "igv-cycle-ellipsis", text: step }));
-            } else {
-              pathNodes.push(makeFileJumpButton(step));
-            }
-          }
-          return el("li", { className: "igv-cycle-item" }, [
-            el("div", { className: "igv-cycle-head" }, [
-              el("strong", { text: isSelf ? "Self-import #" + (idx + 1) : "Cycle #" + (idx + 1) + " (" + (cycle.length - 1) + " files)" }),
+  function renderMainFindings() {
+    if (!findingsGrid || !state.analysis) return;
+    const a = state.analysis;
+    const hasCycles = a.cycles.length > 0;
+    const hasNonEntryUnused = a.summary.unusedNonEntryFiles > 0;
+    const hasUnresolved = a.unresolvedImports.length > 0;
+
+    if (!hasCycles && !hasNonEntryUnused && !hasUnresolved) {
+      findingsGrid.classList.add("is-single");
+      findingsGrid.replaceChildren(
+        el("article", { className: "igv-finding-card is-clean" }, [
+          el("div", null, [
+            el("div", { className: "igv-finding-head" }, [
+              el("h3", { text: "No circular imports found" }),
+              el("span", { className: "igv-badge igv-badge-ok", text: "Clean" }),
             ]),
-            el("div", { className: "igv-cycle-path" }, pathNodes),
-          ]);
-        }));
-        const overflow = a.cyclesOverflow > 0
-          ? el("p", { className: "igv-issue-more", text: "and " + a.cyclesOverflow.toLocaleString("en-US") + " more circular dependencies not listed." })
-          : null;
-        cyclesPanel.replaceChildren(intro, list, overflow);
-      }
+            el("p", {
+              className: "igv-finding-ok",
+              text: "No circular dependencies, non-entry unused files or unresolved imports were detected in the scanned files.",
+            }),
+          ]),
+          makeReportLinkBtn("report-hubs"),
+        ])
+      );
+      return;
     }
 
-    // 2. Unused files panel
-    const unusedPanel = app.querySelector("[data-igv-issue-panel='unused']");
-    if (unusedPanel) {
-      const intro = el("p", {
-        className: "igv-issue-explain",
-        text: "Unused-file candidates have zero incoming imports from the scanned files. Why it matters: dead modules slow down onboarding and clutter refactors. How to fix: verify the file is not loaded by your framework router, build config or runtime script, then remove it if it is truly obsolete.",
-      });
-      if (a.unusedFiles.length === 0) {
-        unusedPanel.replaceChildren(
-          intro,
-          el("p", { className: "igv-issue-ok", text: "Every scanned file is imported by at least one other file." })
-        );
-      } else {
-        const shown = a.unusedFiles.slice(0, 60);
-        const list = el("ul", { className: "igv-issue-list" }, shown.map((u) => {
-          const badge = u.isLikelyEntryPoint
-            ? el("span", { className: "igv-badge igv-badge-entry", text: "Possible entry point (" + u.entryReason + ")" })
-            : el("span", { className: "igv-badge igv-badge-unused", text: "Unused candidate" });
-          return el("li", { className: "igv-issue-row" }, [
-            makeFileJumpButton(u.id, u.outDegree + " out"),
-            badge,
-          ]);
-        }));
-        const more = a.unusedFiles.length > shown.length
-          ? el("p", { className: "igv-issue-more", text: "and " + (a.unusedFiles.length - shown.length) + " more files with zero incoming imports (see Table view for all)." })
-          : null;
-        unusedPanel.replaceChildren(intro, list, more);
-      }
-    }
+    findingsGrid.classList.remove("is-single");
+    const cards = [];
 
-    // 3. Biggest hubs panel
-    const hubsPanel = app.querySelector("[data-igv-issue-panel='hubs']");
-    if (hubsPanel) {
-      const intro = el("p", {
-        className: "igv-issue-explain",
-        text: "Hub files sit at the center of your codebase with many incoming or outgoing imports. Why it matters: a small change in a heavy hub ripples across many modules and slows builds. How to fix: split oversized utility barrels into focused modules with smaller public surfaces.",
-      });
-      const inCol = el("div", { className: "igv-hub-col" }, [
-        el("h4", { text: "Most imported files (incoming)" }),
-        a.hubsByIn.length === 0
-          ? el("p", { className: "igv-muted-note", text: "No internal imports found." })
-          : el("ol", { className: "igv-hub-list" }, a.hubsByIn.slice(0, 10).map((h) =>
-              el("li", null, [makeFileJumpButton(h.id, h.inDegree + " in · " + h.outDegree + " out")])
-            )),
-      ]);
-      const outCol = el("div", { className: "igv-hub-col" }, [
-        el("h4", { text: "Files with most imports (outgoing)" }),
-        a.hubsByOut.length === 0
-          ? el("p", { className: "igv-muted-note", text: "No outgoing internal imports found." })
-          : el("ol", { className: "igv-hub-list" }, a.hubsByOut.slice(0, 10).map((h) =>
-              el("li", null, [makeFileJumpButton(h.id, h.outDegree + " out · " + h.inDegree + " in")])
-            )),
-      ]);
-      hubsPanel.replaceChildren(intro, el("div", { className: "igv-hub-grid" }, [inCol, outCol]));
-    }
-
-    // 4. Unresolved imports & External packages panel
-    const unresolvedPanel = app.querySelector("[data-igv-issue-panel='unresolved']");
-    if (unresolvedPanel) {
-      const intro = el("p", {
-        className: "igv-issue-explain",
-        text: "Unresolved imports could not be matched to a scanned file (missing path, custom bundler alias or dynamic expression). Why it matters: broken relative paths fail builds, and dynamic expressions hide dependencies from static tools. How to fix: include tsconfig.json/jsconfig.json or replace dynamic paths with explicit imports where possible.",
-      });
-      const sections = [intro];
-
-      if (a.caseCollisions.length > 0) {
-        sections.push(el("h4", { className: "igv-subhead", text: "Case-insensitive path collisions (" + a.caseCollisions.length + ")" }));
-        sections.push(el("ul", { className: "igv-issue-list" }, a.caseCollisions.slice(0, 20).map((c) =>
-          el("li", { className: "igv-issue-row" }, [
-            el("span", { text: c.files.map((f) => Core.sanitizeDisplayText(f, 60)).join(" vs ") }),
-            el("span", { className: "igv-badge igv-badge-warn", text: "Case collision" }),
-          ])
-        )));
-      }
-
-      sections.push(el("h4", { className: "igv-subhead", text: "Unresolved and dynamic imports (" + a.unresolvedImports.length + ")" }));
-      if (a.unresolvedImports.length === 0) {
-        sections.push(el("p", { className: "igv-issue-ok", text: "All scanned relative and alias imports resolved cleanly." }));
-      } else {
-        sections.push(el("ul", { className: "igv-issue-list" }, a.unresolvedImports.slice(0, 30).map((u) => {
-          const reasonLabel = u.reason === "dynamic"
-            ? "Dynamic (unresolved)"
-            : u.reason === "escapes_root"
-              ? "Escapes project root"
-              : u.reason === "alias_not_found"
-                ? "Alias not found"
-                : "Not found";
-          return el("li", { className: "igv-issue-row" }, [
-            el("div", { className: "igv-unresolved-item" }, [
-              makeFileJumpButton(u.source, "line " + u.line),
-              el("code", { className: "igv-spec-code", text: Core.sanitizeDisplayText(u.specifier, 80) }),
+    // Card 1: Circular dependencies
+    if (hasCycles) {
+      const moreCount = (a.cycles.length - 1) + (a.cyclesOverflow || 0);
+      cards.push(
+        el("article", { className: "igv-finding-card is-danger" }, [
+          el("div", null, [
+            el("div", { className: "igv-finding-head" }, [
+              el("h3", { text: "Circular dependencies" }),
+              el("span", { className: "igv-finding-count", text: String(a.summary.circularDependencies) }),
             ]),
-            el("span", { className: "igv-badge igv-badge-warn", text: reasonLabel }),
-          ]);
-        })));
-      }
-
-      sections.push(el("h4", { className: "igv-subhead", text: "Top external packages (" + a.externalPackages.length + ")" }));
-      if (a.externalPackages.length === 0) {
-        sections.push(el("p", { className: "igv-muted-note", text: "No bare package imports detected." }));
-      } else {
-        sections.push(el("ul", { className: "igv-pkg-list" }, a.externalPackages.slice(0, 24).map((p) =>
-          el("li", { className: "igv-pkg-pill" }, [
-            el("code", { text: p.displayName }),
-            el("span", { text: p.importerCount + (p.importerCount === 1 ? " file" : " files") }),
-          ])
-        )));
-      }
-
-      unresolvedPanel.replaceChildren.apply(unresolvedPanel, sections);
+            el("p", { className: "igv-finding-cycle", text: formatCompactCycle(a.cycles[0]) }),
+            moreCount > 0 ? el("p", { className: "igv-finding-more", text: "+" + moreCount.toLocaleString("en-US") + " more" }) : null,
+          ]),
+          makeReportLinkBtn("report-cycles"),
+        ])
+      );
+    } else {
+      cards.push(
+        el("article", { className: "igv-finding-card is-clean" }, [
+          el("div", null, [
+            el("div", { className: "igv-finding-head" }, [
+              el("h3", { text: "Circular dependencies" }),
+              el("span", { className: "igv-badge igv-badge-ok", text: "0" }),
+            ]),
+            el("p", { className: "igv-finding-ok", text: "No circular imports found." }),
+          ]),
+          makeReportLinkBtn("report-cycles"),
+        ])
+      );
     }
 
-    // Default to cycles tab if cycles exist, otherwise hubs
-    setIssueTab(a.cycles.length > 0 ? "cycles" : (a.unusedFiles.length > 0 ? "unused" : "hubs"));
+    // Card 2: Unused files (count and top 3 names)
+    const topUnused = a.unusedFiles.slice(0, 3);
+    cards.push(
+      el("article", { className: "igv-finding-card" }, [
+        el("div", null, [
+          el("div", { className: "igv-finding-head" }, [
+            el("h3", { text: "Unused files" }),
+            el("span", { className: "igv-finding-count", text: a.unusedFiles.length.toLocaleString("en-US") }),
+          ]),
+          topUnused.length === 0
+            ? el("p", { className: "igv-finding-ok", text: "Every scanned file is imported." })
+            : el("ul", { className: "igv-finding-list" }, topUnused.map((u) =>
+                el("li", null, [makeFindingFileBtn(u.id, u.isLikelyEntryPoint ? "entry?" : "unused")])
+              )),
+        ]),
+        makeReportLinkBtn("report-unused"),
+      ])
+    );
+
+    // Card 3: Biggest hubs (top 1 to 3 names)
+    const topHubs = a.hubsByIn.slice(0, 3);
+    cards.push(
+      el("article", { className: "igv-finding-card" }, [
+        el("div", null, [
+          el("div", { className: "igv-finding-head" }, [
+            el("h3", { text: "Biggest hubs" }),
+            el("span", { className: "igv-finding-count", text: topHubs.length > 0 ? topHubs[0].inDegree + " in max" : "0" }),
+          ]),
+          topHubs.length === 0
+            ? el("p", { className: "igv-finding-ok", text: "No internal imports found." })
+            : el("ul", { className: "igv-finding-list" }, topHubs.map((h) =>
+                el("li", null, [makeFindingFileBtn(h.id, h.inDegree + " in")])
+              )),
+        ]),
+        makeReportLinkBtn("report-hubs"),
+      ])
+    );
+
+    findingsGrid.replaceChildren.apply(findingsGrid, cards);
   }
 
   // =========================================================================
-  // Graph filtering & SVG rendering
+  // Graph filtering, auto-fit, smart labels & SVG rendering
   // =========================================================================
   function getFilteredGraph() {
     const a = state.analysis;
-    if (!a) return { nodes: [], edges: [], layout: { width: 960, height: 620, positions: {} } };
+    if (!a) return { nodes: [], edges: [], layout: { width: 1200, height: 760, positions: {} } };
 
     if (state.filters.groupByFolder) {
-      const noSubFilters = !state.filters.hideTypeOnly && !state.filters.hideTests && !state.filters.onlyCycles;
+      const noSubFilters = !state.filters.hideTests && !state.filters.onlyCycles;
       if (noSubFilters && state.folderGraph && state.folderLayout) {
         return { nodes: state.folderGraph.nodes, edges: state.folderGraph.edges, layout: state.folderLayout };
       }
       const fg = Core.buildFolderGraph(a, state.filters);
       const fl = Core.computeLayout(fg.nodes, fg.edges, {
-        width: 960,
-        height: 620,
+        width: 1200,
+        height: 760,
         reducedMotion: Boolean(reducedMotionQuery.matches),
       });
       return { nodes: fg.nodes, edges: fg.edges, layout: fl };
@@ -910,7 +950,6 @@
     });
     const nodeSet = new Set(filteredNodes.map((n) => n.id));
     const filteredEdges = a.edges.filter((e) => {
-      if (state.filters.hideTypeOnly && e.isTypeOnly) return false;
       if (state.filters.onlyCycles && !e.isCycle) return false;
       return nodeSet.has(e.source) && nodeSet.has(e.target);
     });
@@ -931,12 +970,29 @@
     const layout = canReuseInitial
       ? state.fileLayout
       : Core.computeLayout(renderNodes, renderEdges, {
-          width: 960,
-          height: 620,
+          width: 1200,
+          height: 760,
           reducedMotion: Boolean(reducedMotionQuery.matches),
         });
 
     return { nodes: renderNodes, edges: renderEdges, layout };
+  }
+
+  function computeTopHubIds(nodes) {
+    const sorted = nodes
+      .slice()
+      .sort((a, b) => {
+        const wa = a.isFolderNode ? (a.fileCount || 0) : (a.inDegree || 0);
+        const wb = b.isFolderNode ? (b.fileCount || 0) : (b.inDegree || 0);
+        return (wb - wa) || (b.outDegree - a.outDegree) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      });
+    const set = new Set();
+    const limit = Math.min(8, sorted.length);
+    for (let i = 0; i < limit; i++) {
+      const w = sorted[i].isFolderNode ? (sorted[i].fileCount || 0) : (sorted[i].inDegree || 0);
+      if (w > 0) set.add(sorted[i].id);
+    }
+    return set;
   }
 
   function rebuildVisibleGraph() {
@@ -944,9 +1000,13 @@
     state.currentNodes = g.nodes;
     state.currentEdges = g.edges;
     state.currentLayout = g.layout;
+    state.topHubIds = computeTopHubIds(g.nodes);
 
     if (state.selectedId && !g.nodes.some((n) => n.id === state.selectedId)) {
       state.selectedId = null;
+    }
+    if (state.hoveredId && !g.nodes.some((n) => n.id === state.hoveredId)) {
+      state.hoveredId = null;
     }
 
     renderSvgGraph();
@@ -964,45 +1024,104 @@
       const n = state.currentNodes[i];
       if (!seenFolders.has(n.folder)) seenFolders.set(n.folder, n.color);
     }
+    let shownFolders = 0;
     seenFolders.forEach((color, folder) => {
-      if (items.length >= 10) return;
+      if (shownFolders >= 6) return;
+      shownFolders++;
       const dot = el("span", { className: "igv-legend-dot", "aria-hidden": "true" });
       dot.style.backgroundColor = color;
-      items.push(el("span", { className: "igv-legend-item" }, [dot, el("span", { text: Core.sanitizeDisplayText(folder, 28) })]));
+      items.push(el("span", { className: "igv-legend-item" }, [dot, el("span", { text: Core.sanitizeDisplayText(folder, 20) })]));
     });
+    if (seenFolders.size > shownFolders) {
+      items.push(el("span", { className: "igv-legend-item igv-legend-note", text: "+" + (seenFolders.size - shownFolders) + " folders" }));
+    }
     items.push(el("span", { className: "igv-legend-item" }, [
       el("span", { className: "igv-legend-ring-cycle", "aria-hidden": "true" }),
-      el("span", { text: "In cycle (double ring)" }),
+      el("span", { text: "Cycle" }),
     ]));
     items.push(el("span", { className: "igv-legend-item" }, [
       el("span", { className: "igv-legend-ring-unused", "aria-hidden": "true" }),
-      el("span", { text: "Unused (dashed)" }),
+      el("span", { text: "Unused" }),
     ]));
-    items.push(el("span", { className: "igv-legend-item" }, [
-      el("span", { className: "igv-legend-note", text: "Node size = incoming importers" }),
-    ]));
+    items.push(el("span", { className: "igv-legend-item igv-legend-note", text: "Size = importers" }));
     legendHost.replaceChildren.apply(legendHost, items);
+  }
+
+  function measureHostSize() {
+    if (!svgHost) return { width: 1200, height: 700 };
+    const rect = svgHost.getBoundingClientRect();
+    if (rect && rect.width >= 200 && rect.height >= 200) {
+      return { width: Math.round(rect.width), height: Math.round(rect.height) };
+    }
+    return { width: 1200, height: 700 };
   }
 
   function applyTransform() {
     if (!state.viewportGroup) return;
     const t = state.transform;
-    state.viewportGroup.setAttribute("transform", "translate(" + t.x.toFixed(1) + " " + t.y.toFixed(1) + ") scale(" + t.scale.toFixed(3) + ")");
+    state.viewportGroup.setAttribute(
+      "transform",
+      "translate(" + t.x.toFixed(1) + " " + t.y.toFixed(1) + ") scale(" + t.scale.toFixed(3) + ")"
+    );
   }
 
   function fitGraph() {
-    state.transform = { x: 0, y: 0, scale: 1 };
+    if (!state.svgElement || !state.currentLayout || !state.currentNodes.length) return;
+    const size = measureHostSize();
+    state.viewBox = size;
+    state.svgElement.setAttribute("viewBox", "0 0 " + size.width + " " + size.height);
+
+    const positions = state.currentLayout.positions || {};
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < state.currentNodes.length; i++) {
+      const p = positions[state.currentNodes[i].id];
+      if (!p) continue;
+      const r = p.r || 10;
+      const mx = r + 34;
+      const myTop = r + 14;
+      const myBot = r + 24;
+      if (p.x - mx < minX) minX = p.x - mx;
+      if (p.x + mx > maxX) maxX = p.x + mx;
+      if (p.y - myTop < minY) minY = p.y - myTop;
+      if (p.y + myBot > maxY) maxY = p.y + myBot;
+    }
+
+    if (!Number.isFinite(minX)) {
+      state.transform = { x: 0, y: 0, scale: 1 };
+      state.fitScale = 1;
+      applyTransform();
+      updateLabelVisibility();
+      return;
+    }
+
+    const pad = Math.min(size.width, size.height) < 460 ? 24 : 38;
+    const contentW = Math.max(80, maxX - minX);
+    const contentH = Math.max(80, maxY - minY);
+    const scale = Math.max(
+      0.2,
+      Math.min(2.6, Math.min((size.width - pad * 2) / contentW, (size.height - pad * 2) / contentH))
+    );
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+
+    state.fitScale = scale;
+    state.transform = {
+      x: size.width / 2 - midX * scale,
+      y: size.height / 2 - midY * scale,
+      scale: scale,
+    };
     applyTransform();
+    updateLabelVisibility();
   }
 
   function zoomBy(factor, centerX, centerY) {
     const svg = state.svgElement;
     if (!svg) return;
     const oldScale = state.transform.scale;
-    const nextScale = Math.max(0.25, Math.min(4, oldScale * factor));
+    const nextScale = Math.max(0.2, Math.min(5, oldScale * factor));
     if (nextScale === oldScale) return;
-    const w = (state.currentLayout && state.currentLayout.width) || 960;
-    const h = (state.currentLayout && state.currentLayout.height) || 620;
+    const w = state.viewBox.width || 1200;
+    const h = state.viewBox.height || 700;
     const cx = typeof centerX === "number" ? centerX : w / 2;
     const cy = typeof centerY === "number" ? centerY : h / 2;
     const ratio = nextScale / oldScale;
@@ -1010,11 +1129,104 @@
     state.transform.y = cy - (cy - state.transform.y) * ratio;
     state.transform.scale = nextScale;
     applyTransform();
+    updateLabelVisibility();
+  }
+
+  // Show labels only for top hubs, cycle members, selected/hovered node & neighbours,
+  // or all nodes when <= 25 nodes or zoomed in past threshold, with simple overlap avoidance.
+  function updateLabelVisibility() {
+    if (!state.currentLayout || !state.nodeLabelElements.size) return;
+    const positions = state.currentLayout.positions || {};
+    const t = state.transform;
+    const selected = state.selectedId;
+    const hovered = state.hoveredId;
+    const query = state.searchQuery.trim().toLowerCase();
+    const showAll = state.currentNodes.length <= 25 || t.scale >= Math.max(1.45, state.fitScale * 1.45);
+
+    const neighbourSet = new Set();
+    if (selected) {
+      neighbourSet.add(selected);
+      for (let i = 0; i < state.currentEdges.length; i++) {
+        const e = state.currentEdges[i];
+        if (e.source === selected) neighbourSet.add(e.target);
+        if (e.target === selected) neighbourSet.add(e.source);
+      }
+    }
+
+    const prioritized = [];
+    for (let i = 0; i < state.currentNodes.length; i++) {
+      const n = state.currentNodes[i];
+      const textEl = state.nodeLabelElements.get(n.id);
+      if (!textEl) continue;
+
+      let priority = 0;
+      if (n.id === selected || n.id === hovered) priority = 6;
+      else if (query && n.id.toLowerCase().includes(query)) priority = 5;
+      else if (selected && neighbourSet.has(n.id)) priority = 4;
+      else if (n.inCycle) priority = 3;
+      else if (state.topHubIds.has(n.id)) priority = 2;
+      else if (showAll) priority = 1;
+
+      if (priority === 0) {
+        textEl.setAttribute("display", "none");
+      } else {
+        prioritized.push({ node: n, textEl: textEl, priority: priority });
+      }
+    }
+
+    prioritized.sort((a, b) =>
+      (b.priority - a.priority) ||
+      (b.node.inDegree - a.node.inDegree) ||
+      (a.node.id < b.node.id ? -1 : a.node.id > b.node.id ? 1 : 0)
+    );
+
+    const placed = [];
+    for (let i = 0; i < prioritized.length; i++) {
+      const item = prioritized[i];
+      const n = item.node;
+      const p = positions[n.id];
+      if (!p) {
+        item.textEl.setAttribute("display", "none");
+        continue;
+      }
+      const r = p.r || 10;
+      const labelLen = (item.textEl.textContent || "").length;
+      const sx = p.x * t.scale + t.x;
+      const sy = (p.y + r + 13) * t.scale + t.y;
+      const boxW = Math.min(185 * t.scale, Math.max(30 * t.scale, labelLen * 6.4 * t.scale + 10));
+      const boxH = 14.5 * t.scale + 4;
+      const box = {
+        x1: sx - boxW / 2,
+        y1: sy - boxH * 0.78,
+        x2: sx + boxW / 2,
+        y2: sy + boxH * 0.28,
+      };
+
+      const mustShow = item.priority === 6;
+      let overlaps = false;
+      if (!mustShow) {
+        for (let j = 0; j < placed.length; j++) {
+          const b = placed[j];
+          if (box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1) {
+            overlaps = true;
+            break;
+          }
+        }
+      }
+
+      if (overlaps) {
+        item.textEl.setAttribute("display", "none");
+      } else {
+        item.textEl.removeAttribute("display");
+        placed.push(box);
+      }
+    }
   }
 
   function renderSvgGraph() {
     if (!svgHost) return;
     state.nodeElements.clear();
+    state.nodeLabelElements.clear();
     state.edgeElements = [];
 
     if (!state.currentNodes.length) {
@@ -1027,15 +1239,15 @@
     }
 
     const layout = state.currentLayout;
-    const width = layout.width || 960;
-    const height = layout.height || 620;
     const positions = layout.positions || {};
+    const hostSize = measureHostSize();
+    state.viewBox = hostSize;
 
     const svg = svgEl("svg", {
       class: "igv-svg",
-      viewBox: "0 0 " + width + " " + height,
+      viewBox: "0 0 " + hostSize.width + " " + hostSize.height,
       role: "group",
-      "aria-label": "Interactive import dependency graph. Use Tab and Enter to inspect files, or switch to Table view.",
+      "aria-label": "Interactive import dependency graph. Use Tab and Enter to inspect files, or toggle View as list.",
     });
 
     const defs = svgEl("defs");
@@ -1044,8 +1256,8 @@
       viewBox: "0 0 10 10",
       refX: "9",
       refY: "5",
-      markerWidth: "5.5",
-      markerHeight: "5.5",
+      markerWidth: "5",
+      markerHeight: "5",
       orient: "auto-start-reverse",
     });
     markerNormal.appendChild(svgEl("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#6f9aac" }));
@@ -1055,8 +1267,8 @@
       viewBox: "0 0 10 10",
       refX: "9",
       refY: "5",
-      markerWidth: "6",
-      markerHeight: "6",
+      markerWidth: "5.8",
+      markerHeight: "5.8",
       orient: "auto-start-reverse",
     });
     markerCycle.appendChild(svgEl("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#ff7a7a" }));
@@ -1133,10 +1345,10 @@
       titleTag.textContent = Core.sanitizeDisplayText(n.id, 120) + " (" + n.inDegree + " in, " + n.outDegree + " out)";
       g.appendChild(titleTag);
 
-      // Non-colour signal for cycle members: outer dashed halo ring
+      // Non-colour signal for cycle members: outer red double ring
       if (n.inCycle) {
         g.appendChild(svgEl("circle", {
-          r: (r + 4.5).toFixed(1),
+          r: (r + 5).toFixed(1),
           class: "igv-node-cycle-ring",
         }));
       }
@@ -1148,10 +1360,9 @@
       });
       g.appendChild(circle);
 
-      // Label (show short label; for very large graphs still show concise basename)
       const labelText = n.isFolderNode
-        ? Core.sanitizeDisplayText(n.label + " (" + n.fileCount + ")", 32)
-        : Core.sanitizeDisplayText(n.label, 28);
+        ? Core.sanitizeDisplayText(n.label + " (" + n.fileCount + ")", 28)
+        : shortBasename(n.label || n.id, 24);
       const textEl = svgEl("text", {
         y: (r + 13).toFixed(1),
         "text-anchor": "middle",
@@ -1170,9 +1381,22 @@
           selectNode(n.id);
         }
       });
+      g.addEventListener("pointerenter", function () {
+        state.hoveredId = n.id;
+        applySelectionAndSearchHighlights();
+        updateLabelVisibility();
+      });
+      g.addEventListener("pointerleave", function () {
+        if (state.hoveredId === n.id) {
+          state.hoveredId = null;
+          applySelectionAndSearchHighlights();
+          updateLabelVisibility();
+        }
+      });
 
       nodesGroup.appendChild(g);
       state.nodeElements.set(n.id, g);
+      state.nodeLabelElements.set(n.id, textEl);
     }
 
     vp.appendChild(edgesGroup);
@@ -1184,19 +1408,20 @@
       if (state.selectedId) {
         state.selectedId = null;
         applySelectionAndSearchHighlights();
+        updateLabelVisibility();
         renderInspector();
       }
     });
 
-    attachPanAndZoom(svg, width, height);
+    attachPanAndZoom(svg);
 
     state.svgElement = svg;
     state.viewportGroup = vp;
-    fitGraph();
     svgHost.replaceChildren(svg);
+    fitGraph();
   }
 
-  function attachPanAndZoom(svg, vbWidth, vbHeight) {
+  function attachPanAndZoom(svg) {
     const pointers = new Map();
     let isPanning = false;
     let panStartX = 0;
@@ -1208,10 +1433,12 @@
 
     function clientToSvg(clientX, clientY) {
       const rect = svg.getBoundingClientRect();
-      if (!rect.width || !rect.height) return { x: vbWidth / 2, y: vbHeight / 2 };
+      const vbW = state.viewBox.width || 1200;
+      const vbH = state.viewBox.height || 700;
+      if (!rect.width || !rect.height) return { x: vbW / 2, y: vbH / 2 };
       return {
-        x: ((clientX - rect.left) / rect.width) * vbWidth,
-        y: ((clientY - rect.top) / rect.height) * vbHeight,
+        x: ((clientX - rect.left) / rect.width) * vbW,
+        y: ((clientY - rect.top) / rect.height) * vbH,
       };
     }
 
@@ -1248,8 +1475,8 @@
       if (!rect.width || !rect.height) return;
 
       if (pointers.size === 1 && isPanning) {
-        const dx = ((ev.clientX - panStartX) / rect.width) * vbWidth;
-        const dy = ((ev.clientY - panStartY) / rect.height) * vbHeight;
+        const dx = ((ev.clientX - panStartX) / rect.width) * (state.viewBox.width || 1200);
+        const dy = ((ev.clientY - panStartY) / rect.height) * (state.viewBox.height || 700);
         state.transform.x = originX + dx;
         state.transform.y = originY + dy;
         applyTransform();
@@ -1258,7 +1485,7 @@
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
         const midX = (pts[0].x + pts[1].x) / 2;
         const midY = (pts[0].y + pts[1].y) / 2;
-        const targetScale = Math.max(0.25, Math.min(4, pinchStartScale * (dist / pinchStartDist)));
+        const targetScale = Math.max(0.2, Math.min(5, pinchStartScale * (dist / pinchStartDist)));
         const factor = targetScale / state.transform.scale;
         const svgPt = clientToSvg(midX, midY);
         zoomBy(factor, svgPt.x, svgPt.y);
@@ -1278,13 +1505,14 @@
   function selectNode(nodeId) {
     state.selectedId = state.selectedId === nodeId ? null : nodeId;
     applySelectionAndSearchHighlights();
+    updateLabelVisibility();
     renderInspector();
     if (state.selectedId) {
       announce("Selected " + Core.sanitizeDisplayText(state.selectedId, 80));
     }
   }
 
-  function focusNodeFromIssue(fileId) {
+  function focusNodeFromFinding(fileId) {
     if (!state.analysis) return;
     let targetId = fileId;
     if (state.filters.groupByFolder) {
@@ -1292,7 +1520,6 @@
       if (node) targetId = node.folderGroup;
     }
     if (!state.currentNodes.some((n) => n.id === targetId)) {
-      // Turn off restrictive filters if needed so the clicked file becomes visible
       state.filters.onlyCycles = false;
       state.filters.hideTests = false;
       if (filterOnlyCycles) filterOnlyCycles.checked = false;
@@ -1300,9 +1527,10 @@
       rebuildVisibleGraph();
     }
     state.selectedId = targetId;
-    applySelectionAndSearchHighlights();
-    renderInspector();
     setView("graph");
+    applySelectionAndSearchHighlights();
+    updateLabelVisibility();
+    renderInspector();
     if (graphPanel && typeof graphPanel.scrollIntoView === "function") {
       graphPanel.scrollIntoView({ behavior: reducedMotionQuery.matches ? "auto" : "smooth", block: "nearest" });
     }
@@ -1310,15 +1538,17 @@
 
   function applySelectionAndSearchHighlights() {
     const selected = state.selectedId;
+    const hovered = state.hoveredId;
+    const activeFocus = selected || hovered;
     const query = state.searchQuery.trim().toLowerCase();
 
     const neighbourSet = new Set();
-    if (selected) {
-      neighbourSet.add(selected);
+    if (activeFocus) {
+      neighbourSet.add(activeFocus);
       for (let i = 0; i < state.currentEdges.length; i++) {
         const e = state.currentEdges[i];
-        if (e.source === selected) neighbourSet.add(e.target);
-        if (e.target === selected) neighbourSet.add(e.source);
+        if (e.source === activeFocus) neighbourSet.add(e.target);
+        if (e.target === activeFocus) neighbourSet.add(e.source);
       }
     }
 
@@ -1332,7 +1562,7 @@
       if (query && !matchesSearch) dimmed = true;
 
       g.classList.toggle("is-selected", id === selected);
-      g.classList.toggle("is-neighbour", Boolean(selected && id !== selected && neighbourSet.has(id)));
+      g.classList.toggle("is-hovered", id === hovered && id !== selected);
       g.classList.toggle("is-match", Boolean(query && matchesSearch));
       g.classList.toggle("is-dimmed", dimmed);
       g.setAttribute("aria-pressed", String(id === selected));
@@ -1341,40 +1571,35 @@
     for (let i = 0; i < state.edgeElements.length; i++) {
       const item = state.edgeElements[i];
       const e = item.edge;
-      const connected = selected && (e.source === selected || e.target === selected);
-      const dimmed = Boolean(selected && !connected);
-      item.el.classList.toggle("is-highlighted", Boolean(connected));
+      const connectedSelected = selected && (e.source === selected || e.target === selected);
+      const connectedHovered = hovered && (e.source === hovered || e.target === hovered);
+      const highlighted = Boolean(connectedSelected || connectedHovered);
+      const dimmed = Boolean((selected && !connectedSelected && !connectedHovered) || (!selected && hovered && !connectedHovered));
+      item.el.classList.toggle("is-highlighted", highlighted);
       item.el.classList.toggle("is-dimmed", dimmed);
     }
 
     if (searchCount) {
       searchCount.textContent = query ? (matchCount + " match" + (matchCount === 1 ? "" : "es")) : "";
     }
-    if (resetSelectBtn) {
-      resetSelectBtn.disabled = !selected;
-    }
   }
 
   // =========================================================================
-  // Inspector side panel
+  // Floating Inspector inside Graph (hidden until a node is selected)
   // =========================================================================
   function renderInspector() {
     if (!inspectorHost || !state.analysis) return;
     if (!state.selectedId) {
-      inspectorHost.replaceChildren(
-        el("h3", { text: "File inspector" }),
-        el("p", {
-          className: "igv-inspector-empty",
-          text: "Click any node in the graph (or press Enter while focused) to see what it imports, what imports it, and any external packages it uses.",
-        })
-      );
+      inspectorHost.hidden = true;
+      inspectorHost.replaceChildren();
       return;
     }
 
     const node = state.currentNodes.find((n) => n.id === state.selectedId);
     if (!node) {
       state.selectedId = null;
-      renderInspector();
+      inspectorHost.hidden = true;
+      inspectorHost.replaceChildren();
       return;
     }
 
@@ -1387,7 +1612,7 @@
     }
 
     const badges = [];
-    if (node.inCycle) badges.push(el("span", { className: "igv-badge igv-badge-cycle", text: "In circular dependency" }));
+    if (node.inCycle) badges.push(el("span", { className: "igv-badge igv-badge-cycle", text: "In cycle" }));
     if (node.isUnused) {
       badges.push(el("span", {
         className: node.isLikelyEntryPoint ? "igv-badge igv-badge-entry" : "igv-badge igv-badge-unused",
@@ -1406,24 +1631,39 @@
         const target = e[field];
         const meta = e.isCycle ? "cycle" : (e.isTypeOnly ? "type-only" : (e.count > 1 ? e.count + "x" : ""));
         const btn = el("button", { type: "button", className: "igv-inspector-jump" }, [
-          el("span", { text: Core.sanitizeDisplayText(target, 70) }),
+          el("span", { text: Core.sanitizeDisplayText(target, 64) }),
           meta ? el("em", { text: meta }) : null,
         ]);
         btn.addEventListener("click", function () {
           state.selectedId = target;
           applySelectionAndSearchHighlights();
+          updateLabelVisibility();
           renderInspector();
         });
         return el("li", null, [btn]);
       }));
     }
 
+    const closeBtn = el("button", {
+      type: "button",
+      className: "igv-inspector-close",
+      "aria-label": "Close file inspector",
+      text: "×",
+    });
+    closeBtn.addEventListener("click", function () {
+      state.selectedId = null;
+      applySelectionAndSearchHighlights();
+      updateLabelVisibility();
+      renderInspector();
+    });
+
     const children = [
-      el("div", { className: "igv-inspector-head" }, [
-        el("h3", { text: node.isFolderNode ? "Folder details" : "File details" }),
-        el("p", { className: "igv-inspector-path", text: Core.sanitizeDisplayText(node.id, Core.LIMITS.MAX_DISPLAY_NAME_LEN) }),
-        badges.length ? el("div", { className: "igv-inspector-badges" }, badges) : null,
+      el("div", { className: "igv-inspector-top" }, [
+        el("h3", { text: node.isFolderNode ? Core.sanitizeDisplayText(node.label, 40) : shortBasename(node.id, 40) }),
+        closeBtn,
       ]),
+      el("p", { className: "igv-inspector-path", text: Core.sanitizeDisplayText(node.id, Core.LIMITS.MAX_DISPLAY_NAME_LEN) }),
+      badges.length ? el("div", { className: "igv-inspector-badges" }, badges) : null,
       el("div", { className: "igv-inspector-group" }, [
         el("h4", { text: "Imports (" + outgoing.length + ")" }),
         edgeButtonList(outgoing, "target"),
@@ -1438,25 +1678,26 @@
       children.push(el("div", { className: "igv-inspector-group" }, [
         el("h4", { text: "External packages (" + node.externalPackages.length + ")" }),
         el("ul", { className: "igv-pkg-list" }, node.externalPackages.map((pkg) =>
-          el("li", { className: "igv-pkg-pill" }, [el("code", { text: Core.sanitizeDisplayText(pkg, 60) })])
+          el("li", { className: "igv-pkg-pill", text: Core.sanitizeDisplayText(pkg, 48) })
         )),
       ]));
     }
 
     if (node.isFolderNode && node.files && node.files.length > 0) {
       children.push(el("div", { className: "igv-inspector-group" }, [
-        el("h4", { text: "Files in this folder (" + node.files.length + ")" }),
-        el("ul", { className: "igv-inspector-files" }, node.files.slice(0, 30).map((f) =>
-          el("li", { text: Core.sanitizeDisplayText(f, 80) })
+        el("h4", { text: "Files in folder (" + node.files.length + ")" }),
+        el("ul", { className: "igv-inspector-files" }, node.files.slice(0, 20).map((f) =>
+          el("li", { text: Core.sanitizeDisplayText(f, 70) })
         )),
       ]));
     }
 
+    inspectorHost.hidden = false;
     inspectorHost.replaceChildren.apply(inspectorHost, children);
   }
 
   // =========================================================================
-  // Accessible Sortable Table View
+  // Accessible Sortable List/Table Alternative (behind View as list toggle)
   // =========================================================================
   function statusRank(node) {
     if (node.inCycle) return 3;
@@ -1511,9 +1752,10 @@
       const fileBtn = el("button", { type: "button", className: "igv-table-file-btn", text: Core.sanitizeDisplayText(n.id, 96) });
       fileBtn.addEventListener("click", function () {
         state.selectedId = n.id;
-        applySelectionAndSearchHighlights();
-        renderInspector();
         setView("graph");
+        applySelectionAndSearchHighlights();
+        updateLabelVisibility();
+        renderInspector();
       });
       const badgeCls = n.inCycle
         ? "igv-badge igv-badge-cycle"
@@ -1537,10 +1779,16 @@
 
   function setView(view) {
     state.activeView = view;
-    if (viewGraphBtn) viewGraphBtn.setAttribute("aria-pressed", String(view === "graph"));
-    if (viewTableBtn) viewTableBtn.setAttribute("aria-pressed", String(view === "table"));
-    if (graphPanel) graphPanel.hidden = view !== "graph";
-    if (tablePanel) tablePanel.hidden = view !== "table";
+    const isList = view === "table";
+    if (viewListBtn) {
+      viewListBtn.setAttribute("aria-pressed", String(isList));
+      viewListBtn.textContent = isList ? "View graph" : "View as list";
+    }
+    if (graphPanel) graphPanel.hidden = isList;
+    if (tablePanel) tablePanel.hidden = !isList;
+    if (!isList && state.svgElement) {
+      fitGraph();
+    }
   }
 
   // =========================================================================
@@ -1560,8 +1808,11 @@
   }
 
   function setExportFeedback(msg) {
-    if (exportFeedback) exportFeedback.textContent = msg;
-    announce(msg);
+    if (exportFeedback) {
+      exportFeedback.textContent = msg;
+      exportFeedback.hidden = !msg;
+    }
+    if (msg) announce(msg);
   }
 
   function exportSvg(isTrusted) {
@@ -1584,8 +1835,8 @@
     const img = new Image();
     img.onload = function handleSvgLoaded() {
       try {
-        const w = (state.currentLayout.width || 960) * 2;
-        const h = (state.currentLayout.height || 620) * 2;
+        const w = (state.currentLayout.width || 1200) * 2;
+        const h = (state.currentLayout.height || 760) * 2;
         const canvas = document.createElement("canvas");
         canvas.width = w;
         canvas.height = h;
@@ -1638,7 +1889,7 @@
     if (!state.analysis) return;
     const text = Core.buildTextSummary(state.analysis);
     if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
-      setExportFeedback("Clipboard access is unavailable in this browser. Use Download JSON to save the full report.");
+      setExportFeedback("Clipboard access is unavailable in this browser. Use Download JSON instead.");
       return;
     }
     try {
@@ -1782,18 +2033,84 @@
     });
   }
 
-  // Issue tab keyboard + click navigation
-  issueTabs.forEach((btn, idx) => {
-    btn.addEventListener("click", function () {
-      setIssueTab(btn.getAttribute("data-igv-issue-tab"));
+  if (openReportBtn) {
+    openReportBtn.addEventListener("click", function () {
+      openFullReport("");
     });
-    btn.addEventListener("keydown", function (ev) {
-      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+  }
+
+  // Export dropdown menu (keyboard + outside click + Escape)
+  if (exportToggleBtn && exportMenu) {
+    exportToggleBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (exportMenu.hidden) openExportMenu(false);
+      else closeExportMenu(false);
+    });
+
+    exportToggleBtn.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown" || ev.key === "Enter" || ev.key === " ") {
+        if (exportMenu.hidden && (ev.key === "ArrowDown")) {
+          ev.preventDefault();
+          openExportMenu(true);
+        }
+      }
+    });
+
+    exportMenuItems.forEach((btn, idx) => {
+      btn.addEventListener("click", function (ev) {
+        const action = btn.getAttribute("data-igv-export");
+        closeExportMenu(true);
+        if (action === "svg") exportSvg(ev.isTrusted);
+        else if (action === "png") exportPng(ev.isTrusted);
+        else if (action === "json") exportJson(ev.isTrusted);
+        else if (action === "mermaid") exportMermaid(ev.isTrusted);
+        else if (action === "copy") copySummary(ev.isTrusted);
+      });
+
+      btn.addEventListener("keydown", function (ev) {
+        if (ev.key === "ArrowDown") {
+          ev.preventDefault();
+          exportMenuItems[(idx + 1) % exportMenuItems.length].focus();
+        } else if (ev.key === "ArrowUp") {
+          ev.preventDefault();
+          exportMenuItems[(idx - 1 + exportMenuItems.length) % exportMenuItems.length].focus();
+        } else if (ev.key === "Home") {
+          ev.preventDefault();
+          exportMenuItems[0].focus();
+        } else if (ev.key === "End") {
+          ev.preventDefault();
+          exportMenuItems[exportMenuItems.length - 1].focus();
+        } else if (ev.key === "Escape") {
+          ev.preventDefault();
+          closeExportMenu(true);
+        } else if (ev.key === "Tab") {
+          closeExportMenu(false);
+        }
+      });
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (!exportMenu.hidden && exportContainer && !exportContainer.contains(ev.target)) {
+        closeExportMenu(false);
+      }
+    });
+  }
+
+  // Global Escape handler: closes Export menu first, otherwise closes floating inspector
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    if (exportMenu && !exportMenu.hidden) {
       ev.preventDefault();
-      const next = issueTabs[(idx + (ev.key === "ArrowRight" ? 1 : issueTabs.length - 1)) % issueTabs.length];
-      next.focus();
-      setIssueTab(next.getAttribute("data-igv-issue-tab"));
-    });
+      closeExportMenu(true);
+      return;
+    }
+    if (state.selectedId) {
+      state.selectedId = null;
+      applySelectionAndSearchHighlights();
+      updateLabelVisibility();
+      renderInspector();
+      announce("Selection cleared.");
+    }
   });
 
   // Search & filter controls
@@ -1801,6 +2118,7 @@
     searchInput.addEventListener("input", function () {
       state.searchQuery = searchInput.value;
       applySelectionAndSearchHighlights();
+      updateLabelVisibility();
       renderTable();
     });
     searchInput.addEventListener("keydown", function (ev) {
@@ -1811,6 +2129,7 @@
         if (first) {
           state.selectedId = first.id;
           applySelectionAndSearchHighlights();
+          updateLabelVisibility();
           renderInspector();
         }
       }
@@ -1824,24 +2143,19 @@
       rebuildVisibleGraph();
     });
   }
-  wireFilter(filterHideTypes, "hideTypeOnly");
   wireFilter(filterHideTests, "hideTests");
   wireFilter(filterGroupFolder, "groupByFolder");
   wireFilter(filterOnlyCycles, "onlyCycles");
 
-  if (viewGraphBtn) viewGraphBtn.addEventListener("click", function () { setView("graph"); });
-  if (viewTableBtn) viewTableBtn.addEventListener("click", function () { setView("table"); });
+  if (viewListBtn) {
+    viewListBtn.addEventListener("click", function () {
+      setView(state.activeView === "table" ? "graph" : "table");
+    });
+  }
 
   if (zoomInBtn) zoomInBtn.addEventListener("click", function () { zoomBy(1.25); });
   if (zoomOutBtn) zoomOutBtn.addEventListener("click", function () { zoomBy(1 / 1.25); });
   if (zoomFitBtn) zoomFitBtn.addEventListener("click", function () { fitGraph(); });
-  if (resetSelectBtn) {
-    resetSelectBtn.addEventListener("click", function () {
-      state.selectedId = null;
-      applySelectionAndSearchHighlights();
-      renderInspector();
-    });
-  }
 
   // Sortable table headers
   sortButtons.forEach((btn) => {
@@ -1856,11 +2170,4 @@
       renderTable();
     });
   });
-
-  // Exports
-  if (exportSvgBtn) exportSvgBtn.addEventListener("click", function (ev) { exportSvg(ev.isTrusted); });
-  if (exportPngBtn) exportPngBtn.addEventListener("click", function (ev) { exportPng(ev.isTrusted); });
-  if (exportJsonBtn) exportJsonBtn.addEventListener("click", function (ev) { exportJson(ev.isTrusted); });
-  if (exportMermaidBtn) exportMermaidBtn.addEventListener("click", function (ev) { exportMermaid(ev.isTrusted); });
-  if (copySummaryBtn) copySummaryBtn.addEventListener("click", function (ev) { copySummary(ev.isTrusted); });
 })(typeof window !== "undefined" ? window : globalThis);
