@@ -85,6 +85,11 @@ const pages = [
     canonical: `${SITE_URL}/tools/agents-md-generator.html`,
     primaryPhrase: "agents.md generator",
   },
+  {
+    file: "tools/import-graph-visualizer.html",
+    canonical: `${SITE_URL}/tools/import-graph-visualizer.html`,
+    primaryPhrase: "import graph visualizer",
+  },
 ];
 
 function countMatches(value, pattern) {
@@ -210,6 +215,9 @@ if (!homeHtml.includes('href="/tools/complexity-coach/"')) {
 if (!homeHtml.includes('href="/tools/saas-metrics-calculator.html"')) {
   errors.push("index.html: SaaS Metrics Calculator tool is not internally linked");
 }
+if (!homeHtml.includes('href="/tools/import-graph-visualizer.html"')) {
+  errors.push("index.html: Import Graph Visualizer tool is not internally linked");
+}
 if (!/"@type":\s*"ProfilePage"/.test(homeHtml)) {
   errors.push("index.html: ProfilePage structured data is missing");
 }
@@ -257,6 +265,12 @@ if (!toolsDirectoryHtml.includes('href="/tools/indexnow-submitter.html"')) {
 if (!sitemap.includes(`${SITE_URL}/tools/saas-metrics-calculator.html`)) {
   errors.push("sitemap.xml: SaaS Metrics Calculator tool is missing");
 }
+if (!sitemap.includes(`${SITE_URL}/tools/import-graph-visualizer.html`)) {
+  errors.push("sitemap.xml: Import Graph Visualizer tool is missing");
+}
+if (!toolsDirectoryHtml.includes('href="/tools/import-graph-visualizer.html"')) {
+  errors.push("tools/index.html: Import Graph Visualizer tool is not linked from the tools directory");
+}
 
 const legacyHostnameFiles = [
   "index.html",
@@ -277,6 +291,7 @@ const legacyHostnameFiles = [
   "tools/saas-metrics-calculator.html",
   "tools/indexnow-submitter.html",
   "tools/agents-md-generator.html",
+  "tools/import-graph-visualizer.html",
   "blog/index.html",
   "blog/_template.html",
   "robots.txt",

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="/assets/img/logo-2-48.png" sizes="48x48">
+
+    <title>Import Graph Visualizer: Free JS &amp; TS Dependency Graph</title>
+    <meta name="description" content="Visualize JavaScript and TypeScript import graphs in your browser. Find circular dependencies, unused files and hubs with no install and no code upload.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="Muhammad Mustafa">
+    <link rel="canonical" href="https://aisaaswithmustafa.com/tools/import-graph-visualizer.html">
+
+    <meta property="og:title" content="Import Graph Visualizer: Free JS &amp; TS Dependency Graph">
+    <meta property="og:description" content="Drop a folder or .zip to visualize JavaScript and TypeScript import graphs, circular dependencies, unused files and hubs privately in your browser.">
+    <meta property="og:image" content="https://aisaaswithmustafa.com/assets/img/muhammad-mustafa-full-stack-saas-ai-developer.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Muhammad Mustafa, full-stack SaaS and AI developer">
+    <meta property="og:url" content="https://aisaaswithmustafa.com/tools/import-graph-visualizer.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Muhammad Mustafa">
+    <meta property="og:locale" content="en_US">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Import Graph Visualizer: Free JS &amp; TS Dependency Graph">
+    <meta name="twitter:description" content="Interactive JavaScript and TypeScript dependency graph visualizer and circular dependency detector. Runs locally in your browser with no install and no upload.">
+    <meta name="twitter:image" content="https://aisaaswithmustafa.com/assets/img/muhammad-mustafa-full-stack-saas-ai-developer.jpg">
+    <meta name="twitter:image:alt" content="Muhammad Mustafa, full-stack SaaS and AI developer">
+
+    <meta name="theme-color" content="#071520">
+    <link rel="apple-touch-icon" href="/assets/img/logo-2-180.png">
+    <link rel="manifest" href="/assets/site.webmanifest">
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
+    <link rel="stylesheet" href="/assets/css/style.css?v=20261019-tools">
+    <link rel="stylesheet" href="/assets/css/import-graph-visualizer.css?v=20261211-1">
+    <link rel="stylesheet" href="/assets/css/tool-contact.css?v=20261105-1">
+    <script src="/assets/js/style.js?v=20261107-contact-captcha" defer></script>
+    <script src="/assets/js/import-graph-core.js?v=20261211-1" defer></script>
+    <script src="/assets/js/import-graph-visualizer.js?v=20261211-1" defer></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Import Graph Visualizer",
+          "url": "https://aisaaswithmustafa.com/tools/import-graph-visualizer.html",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Any",
+          "description": "A free in-browser JavaScript and TypeScript dependency graph visualizer and circular dependency detector. Runs locally with no install and no code upload.",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": {
+            "@type": "Person",
+            "name": "Muhammad Mustafa",
+            "url": "https://aisaaswithmustafa.com/"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://aisaaswithmustafa.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Free tools",
+              "item": "https://aisaaswithmustafa.com/tools/index.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Import Graph Visualizer",
+              "item": "https://aisaaswithmustafa.com/tools/import-graph-visualizer.html"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Does my code get uploaded anywhere?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Every file you pick or drop is read in memory inside your browser and parsed in a same-origin Web Worker. Your code, file names and graph data are never uploaded, stored in localStorage or sent to a server."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does the import graph visualizer work offline?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, once the page and its local scripts have loaded, you can switch off your network connection in browser DevTools and still drop a folder or .zip archive to generate the dependency graph and export SVG, PNG, JSON or Mermaid files."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How is this different from command line tools like madge or dependency-cruiser?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Command line tools like madge and dependency-cruiser are great for CI checks and custom rule enforcement inside a repository. This browser tool is an alternative when you want to visualize a codebase quickly with no install, no Graphviz setup and no upload."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does it work with monorepos and TypeScript path aliases?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. It reads tsconfig.json and jsconfig.json (including comments, trailing commas and one local extends level) to resolve baseUrl and paths aliases such as @/*. For very large monorepos, drop a single package or app folder so you stay within the 5,000-file browser limit."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why does it say my file is unused when my app uses it?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Unused means no other scanned JavaScript or TypeScript file statically imports that file. Framework entry points, Next.js or Astro pages, routes, config files, tests and dynamically loaded modules often have zero static importers, so the tool labels common entry patterns as possible entry points."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is there a file count or size limit?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. To keep the browser fast and safe, the tool enforces hard limits: up to 5,000 source files, 1.5 MB per source file, 60 MB total read, a 20-second analysis budget and 12,000 displayed edges. Projects above 350 files open in folder summary mode automatically."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which file types and import syntaxes are supported?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It scans .js, .jsx, .mjs, .cjs, .ts, .tsx, .mts, .cts and script blocks inside .vue, .svelte and .astro files. It detects ES imports, side-effect imports, type-only imports, re-exports (export from and export * from), static dynamic import() calls and CommonJS require() calls."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why did the graph switch to a folder-level summary view?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Drawing more than 350 individual file nodes at once becomes cluttered and slow in SVG. Above 350 files, the visualizer automatically groups files by folder so you can read architecture dependencies cleanly while still listing every file in the Issues panel and Table view."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I export the dependency graph for docs or pull requests?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. You can download a standalone SVG diagram, a PNG image, a structured JSON report, a Mermaid (.mmd) graph for Markdown docs, or copy a plain-text summary to your clipboard. All exports are created locally in the browser."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+
+<body class="igv-page bg-gray-900 min-h-screen text-gray-100 font-sans">
+    <!--@site-header-->
+
+    <main class="igv-main">
+        <div data-igv-app data-worker-src="/assets/js/import-graph-worker.js?v=20261211-1">
+            <div class="sr-only" role="status" aria-live="polite" data-igv-live></div>
+
+            <section class="igv-hero" aria-labelledby="igv-title">
+                <div class="igv-shell">
+                    <p class="igv-kicker">Free browser-based developer tool</p>
+                    <h1 id="igv-title">Import Graph Visualizer: <strong>JavaScript and TypeScript Dependency Graph</strong></h1>
+                    <p class="igv-lead">Drop a project folder or .zip to visualize your codebase as an interactive import graph, find circular dependencies, spot unused files and inspect your biggest hubs. A fast alternative to command line tools like madge and dependency-cruiser with no install and no upload.</p>
+
+                    <div class="igv-dropzone" data-igv-dropzone>
+                        <div class="igv-dropzone-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="6" cy="6" r="2.5"></circle>
+                                <circle cx="18" cy="6" r="2.5"></circle>
+                                <circle cx="12" cy="18" r="2.5"></circle>
+                                <path d="M8.2 7.2 10.9 15.6M15.8 7.2 13.1 15.6M8.5 6h7"></path>
+                            </svg>
+                        </div>
+                        <p class="igv-dropzone-title">Drop your project folder or a .zip here, or choose one</p>
+                        <p class="igv-dropzone-sub">Reads .js, .jsx, .mjs, .cjs, .ts, .tsx, .vue, .svelte, .astro and tsconfig.json. Skips node_modules, .git, dist, build and minified bundles automatically.</p>
+
+                        <div class="igv-dropzone-actions">
+                            <button type="button" class="igv-btn-primary" data-igv-pick-folder>Choose folder</button>
+                            <button type="button" class="igv-btn-secondary" data-igv-pick-zip>Choose .zip</button>
+                            <button type="button" class="igv-btn-ghost" data-igv-sample>Try a sample project</button>
+                        </div>
+
+                        <input type="file" webkitdirectory multiple class="sr-only" aria-label="Choose a project folder" data-igv-folder-input>
+                        <input type="file" accept=".zip,application/zip,application/x-zip-compressed" class="sr-only" aria-label="Choose a project zip file" data-igv-zip-input>
+
+                        <p class="igv-browser-note" data-igv-browser-note hidden></p>
+
+                        <div class="igv-privacy-bar">
+                            <span class="igv-privacy-badge">Runs in your browser. Your code is never uploaded.</span>
+                            <details class="igv-privacy-check">
+                                <summary>How can I check?</summary>
+                                <p>Open your browser DevTools Network tab (or switch your network to Offline after this page loads), then drop a folder or .zip. The analysis and exports still finish with zero requests carrying your files. All data stays in memory and disappears when you click Clear or reload the tab.</p>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="igv-state-card" data-igv-loading hidden>
+                        <h2>Analyzing your codebase</h2>
+                        <p data-igv-loading-text>Reading files...</p>
+                        <div class="igv-progress-track" aria-hidden="true">
+                            <div class="igv-progress-bar" data-igv-progress-bar></div>
+                        </div>
+                        <div class="igv-state-actions">
+                            <button type="button" class="igv-btn-secondary" data-igv-cancel>Cancel</button>
+                        </div>
+                    </div>
+
+                    <div class="igv-state-card igv-state-card-error" role="alert" data-igv-error hidden>
+                        <h2 data-igv-error-title>Could not analyze project</h2>
+                        <p data-igv-error-message></p>
+                        <div class="igv-state-actions">
+                            <button type="button" class="igv-btn-secondary" data-igv-error-retry>Dismiss</button>
+                        </div>
+                    </div>
+
+                    <ol class="igv-steps" aria-label="How it works in three steps">
+                        <li>
+                            <span class="igv-step-num" aria-hidden="true">1</span>
+                            <div>
+                                <strong>Add your project</strong>
+                                <span>Drop a folder, pick a .zip or load the sample app.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="igv-step-num" aria-hidden="true">2</span>
+                            <div>
+                                <strong>Explore the graph</strong>
+                                <span>Inspect circular imports, unused files and hub modules.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="igv-step-num" aria-hidden="true">3</span>
+                            <div>
+                                <strong>Fix the problems</strong>
+                                <span>Trace imports, export SVG/Mermaid/JSON and untangle loops.</span>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <section class="igv-workspace" data-igv-results hidden aria-label="Dependency analysis results">
+                <div class="igv-shell">
+                    <div class="igv-results-topbar">
+                        <p class="igv-project-meta" data-igv-project-meta></p>
+                        <div class="igv-topbar-actions">
+                            <button type="button" class="igv-btn-secondary" data-igv-export="svg">Download SVG</button>
+                            <button type="button" class="igv-btn-secondary" data-igv-export="png">Download PNG</button>
+                            <button type="button" class="igv-btn-secondary" data-igv-export="json">Download JSON</button>
+                            <button type="button" class="igv-btn-secondary" data-igv-export="mermaid">Download Mermaid</button>
+                            <button type="button" class="igv-btn-secondary" data-igv-export="copy">Copy summary</button>
+                            <button type="button" class="igv-btn-ghost" data-igv-clear>Clear</button>
+                        </div>
+                    </div>
+                    <p class="igv-export-feedback" data-igv-export-feedback aria-live="polite"></p>
+                    <div class="igv-notice" data-igv-notice hidden></div>
+
+                    <div class="igv-summary-grid" aria-label="Project summary counts">
+                        <article class="igv-stat-card">
+                            <small>Files scanned</small>
+                            <strong data-igv-stat="filesScanned">0</strong>
+                            <span>JS, TS, Vue, Svelte, Astro</span>
+                        </article>
+                        <article class="igv-stat-card">
+                            <small>Imports found</small>
+                            <strong data-igv-stat="importsFound">0</strong>
+                            <span>Internal file connections</span>
+                        </article>
+                        <article class="igv-stat-card" data-igv-card="cycles">
+                            <small>Circular dependencies</small>
+                            <strong data-igv-stat="circularDependencies">0</strong>
+                            <span>Loops detected via Tarjan SCC</span>
+                        </article>
+                        <article class="igv-stat-card">
+                            <small>Files nobody imports</small>
+                            <strong data-igv-stat="unusedFiles">0</strong>
+                            <span>Includes entry candidates</span>
+                        </article>
+                        <article class="igv-stat-card">
+                            <small>External packages</small>
+                            <strong data-igv-stat="externalPackages">0</strong>
+                            <span>Bare package specifiers</span>
+                        </article>
+                    </div>
+
+                    <section class="igv-panel" aria-labelledby="igv-issues-title">
+                        <div class="igv-panel-head">
+                            <h2 id="igv-issues-title">Issues and architecture findings</h2>
+                        </div>
+                        <div class="igv-issue-tabs" role="tablist" aria-label="Issue categories">
+                            <button type="button" class="igv-issue-tab" role="tab" id="igv-tab-cycles" aria-controls="igv-panel-cycles" aria-selected="true" data-igv-issue-tab="cycles">
+                                Circular dependencies <span class="igv-tab-count" data-igv-tab-count>0</span>
+                            </button>
+                            <button type="button" class="igv-issue-tab" role="tab" id="igv-tab-unused" aria-controls="igv-panel-unused" aria-selected="false" tabindex="-1" data-igv-issue-tab="unused">
+                                Unused files <span class="igv-tab-count" data-igv-tab-count>0</span>
+                            </button>
+                            <button type="button" class="igv-issue-tab" role="tab" id="igv-tab-hubs" aria-controls="igv-panel-hubs" aria-selected="false" tabindex="-1" data-igv-issue-tab="hubs">
+                                Biggest hubs <span class="igv-tab-count" data-igv-tab-count>0</span>
+                            </button>
+                            <button type="button" class="igv-issue-tab" role="tab" id="igv-tab-unresolved" aria-controls="igv-panel-unresolved" aria-selected="false" tabindex="-1" data-igv-issue-tab="unresolved">
+                                Unresolved &amp; packages <span class="igv-tab-count" data-igv-tab-count>0</span>
+                            </button>
+                        </div>
+
+                        <div id="igv-panel-cycles" role="tabpanel" aria-labelledby="igv-tab-cycles" data-igv-issue-panel="cycles"></div>
+                        <div id="igv-panel-unused" role="tabpanel" aria-labelledby="igv-tab-unused" data-igv-issue-panel="unused" hidden></div>
+                        <div id="igv-panel-hubs" role="tabpanel" aria-labelledby="igv-tab-hubs" data-igv-issue-panel="hubs" hidden></div>
+                        <div id="igv-panel-unresolved" role="tabpanel" aria-labelledby="igv-tab-unresolved" data-igv-issue-panel="unresolved" hidden></div>
+                    </section>
+
+                    <section class="igv-panel" aria-labelledby="igv-graph-title">
+                        <div class="igv-panel-head">
+                            <h2 id="igv-graph-title">Interactive dependency graph</h2>
+                            <div class="igv-view-switch" role="group" aria-label="Display mode">
+                                <button type="button" class="igv-toggle-btn" aria-pressed="true" data-igv-view="graph">Graph view</button>
+                                <button type="button" class="igv-toggle-btn" aria-pressed="false" data-igv-view="table">Table view</button>
+                            </div>
+                        </div>
+
+                        <div class="igv-toolbar">
+                            <div class="igv-toolbar-row">
+                                <div class="igv-search-wrap">
+                                    <label class="sr-only" for="igv-search-input">Search files in graph</label>
+                                    <input id="igv-search-input" type="search" class="igv-search-input" placeholder="Search files by path or name..." autocomplete="off" spellcheck="false" data-igv-search>
+                                    <span class="igv-search-count" data-igv-search-count aria-live="polite"></span>
+                                </div>
+                                <div class="igv-zoom-controls" role="group" aria-label="Graph zoom and selection controls">
+                                    <button type="button" class="igv-toggle-btn" aria-label="Zoom in" data-igv-zoom="in">+</button>
+                                    <button type="button" class="igv-toggle-btn" aria-label="Zoom out" data-igv-zoom="out">-</button>
+                                    <button type="button" class="igv-toggle-btn" data-igv-zoom="fit">Fit</button>
+                                    <button type="button" class="igv-toggle-btn" data-igv-reset-selection disabled>Clear selection</button>
+                                </div>
+                            </div>
+
+                            <div class="igv-filters" role="group" aria-label="Graph filters">
+                                <label class="igv-filter-check"><input type="checkbox" data-igv-filter="hideTypeOnly"> Hide type-only imports</label>
+                                <label class="igv-filter-check"><input type="checkbox" data-igv-filter="hideTests"> Hide test/story/config files</label>
+                                <label class="igv-filter-check"><input type="checkbox" data-igv-filter="groupByFolder"> Group by folder</label>
+                                <label class="igv-filter-check"><input type="checkbox" data-igv-filter="onlyCycles"> Show only cycles</label>
+                            </div>
+                        </div>
+
+                        <div class="igv-graph-grid" data-igv-graph-panel>
+                            <div class="igv-canvas-card">
+                                <div class="igv-svg-host" data-igv-svg-host></div>
+                                <div class="igv-legend" data-igv-legend aria-label="Graph legend"></div>
+                            </div>
+                            <aside class="igv-inspector" data-igv-inspector aria-label="Selected file inspector"></aside>
+                        </div>
+
+                        <div class="igv-table-wrap" data-igv-table-panel hidden>
+                            <table class="igv-table">
+                                <caption class="sr-only">Scanned project files with incoming and outgoing import counts</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" aria-sort="none"><button type="button" class="igv-sort-btn" data-igv-sort="id">File / Folder</button></th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="igv-sort-btn" data-igv-sort="folder">Top folder</button></th>
+                                        <th scope="col" aria-sort="descending"><button type="button" class="igv-sort-btn" data-igv-sort="inDegree">Imported by (in)</button></th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="igv-sort-btn" data-igv-sort="outDegree">Imports (out)</button></th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="igv-sort-btn" data-igv-sort="status">Status</button></th>
+                                    </tr>
+                                </thead>
+                                <tbody data-igv-table-body></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <aside class="igv-honesty-box" aria-label="Static analysis notes">
+                        <strong>Static analysis note:</strong> "Unused" means no other file I scanned imports that file. Entry files (such as index, main, app, pages, routes, config, tests and stories) are labelled "possible entry point" because frameworks or build tools load them directly. Paths built at runtime cannot be resolved statically and appear under Unresolved imports.
+                    </aside>
+                </div>
+            </section>
+        </div>
+
+        <section class="igv-content" aria-label="About the Import Graph Visualizer">
+            <div class="igv-shell igv-content-grid">
+                <article class="igv-article-section" aria-labelledby="what-is-import-graph">
+                    <h2 id="what-is-import-graph">What is an import graph?</h2>
+                    <p>An import graph (also called a module dependency graph) is a map of which files in your JavaScript or TypeScript project import which other files. Each file is a node, and each <code>import</code>, <code>export ... from</code> or <code>require()</code> statement draws a directed arrow from the importer to its target.</p>
+                    <p>When a codebase grows past a few dozen files, mental maps break down. A single barrel file ends up importing half the app, two services quietly form a circular dependency, and old helper files stay around long after the feature they served was deleted. A dependency graph visualizer lets you see that structure in seconds.</p>
+                    <p>This page gives you a browser-based alternative to command line tools like madge and dependency-cruiser when you want to visualize a codebase quickly with no install, no Graphviz binary and no code upload.</p>
+                </article>
+
+                <article class="igv-article-section" aria-labelledby="what-tool-finds">
+                    <h2 id="what-tool-finds">What this circular dependency detector finds</h2>
+                    <div class="igv-feature-cards">
+                        <div class="igv-feature-card">
+                            <h3>Circular dependencies (circular imports)</h3>
+                            <p>Uses an iterative Tarjan strongly connected components algorithm to find self-imports, two-file loops and multi-file chains without risking stack overflows. Every cycle is listed as an ordered path so you can see the exact link to break.</p>
+                        </div>
+                        <div class="igv-feature-card">
+                            <h3>Unused files and possible entry points</h3>
+                            <p>Flags files with zero incoming imports so you can find unused files before a refactor. Common entry names, pages, routes, configs and tests are labelled as possible entry points rather than dead code.</p>
+                        </div>
+                        <div class="igv-feature-card">
+                            <h3>Biggest hub files</h3>
+                            <p>Ranks modules by incoming imports (how many files depend on them) and outgoing imports (how many files they pull in). Heavy hubs are often where tight coupling and slow incremental builds start.</p>
+                        </div>
+                        <div class="igv-feature-card">
+                            <h3>Unresolved imports and external packages</h3>
+                            <p>Lists broken relative paths, missing TypeScript path aliases, dynamic import expressions and case-insensitive filename collisions, alongside the top third-party packages used across your project.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="igv-article-section" aria-labelledby="how-to-use">
+                    <h2 id="how-to-use">How to visualize your codebase in 3 steps</h2>
+                    <ol>
+                        <li><strong>Add a folder or .zip archive:</strong> Drag your project directory (or a focused subfolder like <code>src/</code>) onto the drop zone, or pick a <code>.zip</code> file. Include <code>tsconfig.json</code> or <code>jsconfig.json</code> if your project uses path aliases like <code>@/*</code>.</li>
+                        <li><strong>Review the Issues panel first:</strong> Check the Circular dependencies, Unused files, Biggest hubs and Unresolved tabs. Clicking any file path highlights that module and its direct neighbours in the graph.</li>
+                        <li><strong>Filter, inspect and export:</strong> Hide type-only imports or test files, group large repositories by folder, switch to the sortable Table view for keyboard inspection, or download SVG, PNG, JSON and Mermaid outputs for architecture docs and pull requests.</li>
+                    </ol>
+                </article>
+
+                <article class="igv-article-section" aria-labelledby="how-to-fix-cycle">
+                    <h2 id="how-to-fix-cycle">How to fix a circular dependency</h2>
+                    <p>Most circular imports in JavaScript and TypeScript happen when two feature modules share a helper, constant or type and import it directly from each other. The cleanest fix is to pull the shared piece into a third, lower-level module that both files import.</p>
+                    <div class="igv-code-wrap">
+<pre><code>// Before: circular import (billing.ts -&gt; auth.ts -&gt; billing.ts)
+// src/services/billing.ts
+import { getCurrentUser } from "./auth";
+export interface Plan { id: string; price: number; }
+
+// src/services/auth.ts
+import type { Plan } from "./billing";
+export function getCurrentUser(): { id: string; plan: Plan } { /* ... */ }
+
+// After: extract shared types/helpers into a third module
+// src/types/plan.ts
+export interface Plan { id: string; price: number; }
+
+// src/services/auth.ts -&gt; imports from ../types/plan
+// src/services/billing.ts -&gt; imports from ./auth and ../types/plan (no cycle)</code></pre>
+                    </div>
+                    <p>If a cycle only exists because of TypeScript types, turning one side into <code>import type</code> removes the runtime loop, and you can toggle "Hide type-only imports" in the visualizer to confirm whether any runtime cycle remains.</p>
+                </article>
+
+                <article class="igv-article-section" aria-labelledby="privacy-and-limits">
+                    <h2 id="privacy-and-limits">Privacy, security and hard limits</h2>
+                    <p>Source code is sensitive, so this tool is built to run completely client-side with zero uploads and zero persistence. Files are parsed in a same-origin Web Worker, nothing is saved to localStorage, sessionStorage, IndexedDB or cookies, and clicking Clear drops every reference from memory.</p>
+                    <p>Every dropped archive and filename is treated as untrusted input: the built-in zip reader parses only the central directory, rejects path traversal (<code>..</code>, absolute paths, drive letters, backslashes, NUL bytes), encrypted entries, ZIP64 and compression bombs, and verifies decompressed byte counts as it streams.</p>
+                    <ul class="igv-limits-list" aria-label="Tool hard limits">
+                        <li><strong>5,000 files</strong><span>Maximum source files scanned per run</span></li>
+                        <li><strong>1.5 MB / file</strong><span>Maximum size per individual source file</span></li>
+                        <li><strong>60 MB total</strong><span>Maximum total uncompressed bytes read</span></li>
+                        <li><strong>20 seconds</strong><span>Worker time budget before safe termination</span></li>
+                        <li><strong>350 file nodes</strong><span>Switches to folder summary above this cap</span></li>
+                        <li><strong>12,000 edges</strong><span>Maximum import edges rendered (cycles kept first)</span></li>
+                    </ul>
+                </article>
+
+                <article class="igv-article-section" aria-labelledby="what-it-cannot-see">
+                    <h2 id="what-it-cannot-see">What static analysis cannot see</h2>
+                    <p>A static import graph reads source code without running your bundler or application. Keep these limits in mind when acting on its report:</p>
+                    <ul>
+                        <li><strong>Runtime-built paths:</strong> Dynamic imports like <code>import(`./plugins/${name}.js`)</code> or computed <code>require(varName)</code> calls are counted as dynamic (unresolved) rather than guessed.</li>
+                        <li><strong>Framework conventions:</strong> Pages, layouts, API routes, serverless functions and config files are loaded by Next.js, Astro, Vite or Netlify rather than imported by your own code. Always confirm before deleting a file marked unused.</li>
+                        <li><strong>Custom bundler plugins:</strong> Virtual modules, Webpack custom resolvers and package.json <code>exports</code> maps across linked workspace packages outside the dropped folder may appear as external or unresolved.</li>
+                        <li><strong>Non-JS assets:</strong> CSS, images, fonts and JSON imports are recognized as assets rather than JavaScript modules, so they do not clutter the unresolved list.</li>
+                    </ul>
+                </article>
+
+                <article class="igv-article-section" aria-labelledby="igv-faq-title">
+                    <h2 id="igv-faq-title">Frequently asked questions</h2>
+                    <div class="igv-faq-list">
+                        <details open>
+                            <summary>Does my code get uploaded anywhere?</summary>
+                            <p>No. Every file you pick or drop is read in memory inside your browser and parsed in a same-origin Web Worker. Your code, file names and graph data are never uploaded, stored in localStorage or sent to a server.</p>
+                        </details>
+                        <details>
+                            <summary>Does the import graph visualizer work offline?</summary>
+                            <p>Yes, once the page and its local scripts have loaded, you can switch off your network connection in browser DevTools and still drop a folder or .zip archive to generate the dependency graph and export SVG, PNG, JSON or Mermaid files.</p>
+                        </details>
+                        <details>
+                            <summary>How is this different from command line tools like madge or dependency-cruiser?</summary>
+                            <p>Command line tools like madge and dependency-cruiser are great for CI checks and custom rule enforcement inside a repository. This browser tool is an alternative when you want to visualize a codebase quickly with no install, no Graphviz setup and no upload.</p>
+                        </details>
+                        <details>
+                            <summary>Does it work with monorepos and TypeScript path aliases?</summary>
+                            <p>Yes. It reads tsconfig.json and jsconfig.json (including comments, trailing commas and one local extends level) to resolve baseUrl and paths aliases such as <code>@/*</code>. For very large monorepos, drop a single package or app folder so you stay within the 5,000-file browser limit.</p>
+                        </details>
+                        <details>
+                            <summary>Why does it say my file is unused when my app uses it?</summary>
+                            <p>Unused means no other scanned JavaScript or TypeScript file statically imports that file. Framework entry points, Next.js or Astro pages, routes, config files, tests and dynamically loaded modules often have zero static importers, so the tool labels common entry patterns as possible entry points.</p>
+                        </details>
+                        <details>
+                            <summary>Is there a file count or size limit?</summary>
+                            <p>Yes. To keep the browser fast and safe, the tool enforces hard limits: up to 5,000 source files, 1.5 MB per source file, 60 MB total read, a 20-second analysis budget and 12,000 displayed edges. Projects above 350 files open in folder summary mode automatically.</p>
+                        </details>
+                        <details>
+                            <summary>Which file types and import syntaxes are supported?</summary>
+                            <p>It scans <code>.js</code>, <code>.jsx</code>, <code>.mjs</code>, <code>.cjs</code>, <code>.ts</code>, <code>.tsx</code>, <code>.mts</code>, <code>.cts</code> and script blocks inside <code>.vue</code>, <code>.svelte</code> and <code>.astro</code> files. It detects ES imports, side-effect imports, type-only imports, re-exports (<code>export from</code> and <code>export * from</code>), static dynamic <code>import()</code> calls and CommonJS <code>require()</code> calls.</p>
+                        </details>
+                        <details>
+                            <summary>Why did the graph switch to a folder-level summary view?</summary>
+                            <p>Drawing more than 350 individual file nodes at once becomes cluttered and slow in SVG. Above 350 files, the visualizer automatically groups files by folder so you can read architecture dependencies cleanly while still listing every file in the Issues panel and Table view.</p>
+                        </details>
+                        <details>
+                            <summary>Can I export the dependency graph for docs or pull requests?</summary>
+                            <p>Yes. You can download a standalone SVG diagram, a PNG image, a structured JSON report, a Mermaid (<code>.mmd</code>) graph for Markdown docs, or copy a plain-text summary to your clipboard. All exports are created locally in the browser.</p>
+                        </details>
+                    </div>
+                </article>
+
+                <article class="igv-article-section" aria-labelledby="igv-related-title">
+                    <h2 id="igv-related-title">Related tools and engineering guides</h2>
+                    <p>Explore more free browser tools and practical JavaScript, TypeScript and AI SaaS write-ups:</p>
+                    <div class="igv-related-grid">
+                        <a class="igv-related-card" href="/tools/agents-md-generator.html">
+                            <strong>AGENTS.md Generator and Checker</strong>
+                            <span>Build and validate AGENTS.md and CLAUDE.md files for Codex, Claude Code and Copilot.</span>
+                        </a>
+                        <a class="igv-related-card" href="/tools/complexity-coach/">
+                            <strong>Complexity Coach (Big O)</strong>
+                            <span>Estimate JavaScript time and space complexity with line-level evidence in your browser.</span>
+                        </a>
+                        <a class="igv-related-card" href="/blog/build-mcp-server.html">
+                            <strong>How to Build an MCP Server in Node.js</strong>
+                            <span>Step-by-step walkthrough of building, testing and publishing a real stdio MCP server.</span>
+                        </a>
+                        <a class="igv-related-card" href="/tools/ai-api-cost-calculator.html">
+                            <strong>AI API Cost Calculator</strong>
+                            <span>Estimate OpenAI, Claude and Gemini API costs against SaaS revenue and margin.</span>
+                        </a>
+                        <a class="igv-related-card" href="/blog/big-o-calculator-javascript.html">
+                            <strong>Big O Complexity in JavaScript</strong>
+                            <span>How static analysis estimates algorithm time and space complexity on real JS code.</span>
+                        </a>
+                        <a class="igv-related-card" href="/tools/index.html">
+                            <strong>All Free Browser Tools</strong>
+                            <span>Browse every free developer, SEO and SaaS utility available on this site.</span>
+                        </a>
+                    </div>
+                    <div class="igv-cta-bar">
+                        <p>Untangling a complex TypeScript, React, Next.js or Node.js SaaS codebase? I help teams refactor architecture and ship cleanly.</p>
+                        <a class="igv-btn-primary" href="/#contact">Discuss your codebase</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="project-contact" id="contact" aria-labelledby="igv-contact-title">
+            <div class="project-contact-shell">
+                <header class="project-contact-heading">
+                    <div>
+                        <p class="project-contact-kicker">Start a project</p>
+                        <h2 id="igv-contact-title">Start Your <strong>SaaS or AI Project</strong></h2>
+                    </div>
+                    <p>Have a product, integration or difficult technical problem? Send the details and I will reply directly.</p>
+                </header>
+                <aside class="project-contact-platform" aria-labelledby="igv-upwork-title">
+                    <div>
+                        <p class="project-contact-card-kicker">Freelance platform</p>
+                        <h3 id="igv-upwork-title">Prefer to hire through an established platform?</h3>
+                    </div>
+                    <a class="project-contact-upwork" href="https://www.upwork.com/freelancers/mustafafullstack?mp_source=share" target="_blank" rel="noopener noreferrer">
+                        <span>Hire me on</span>
+                        <img src="/assets/img/mustafa-full-stack-saas-engineer-upwork.png" width="204" height="56" alt="Upwork">
+                    </a>
+                </aside>
+                <div class="project-contact-grid">
+                    <div class="project-contact-card">
+                        <p class="project-contact-card-kicker">Direct contact</p>
+                        <h3>Choose the channel that works for you.</h3>
+                        <div class="project-contact-methods">
+                            <a class="project-contact-method" href="https://www.linkedin.com/in/muhammad-mustafa-16477a99/" target="_blank" rel="noopener noreferrer"><span class="project-contact-mark" aria-hidden="true">in</span><span class="project-contact-copy"><small>Professional profile</small><strong>LinkedIn</strong></span><span class="project-contact-arrow" aria-hidden="true">&nearr;</span></a>
+                            <a class="project-contact-method" href="https://github.com/m-mustufa" target="_blank" rel="noopener noreferrer"><span class="project-contact-mark" aria-hidden="true">GH</span><span class="project-contact-copy"><small>Code and projects</small><strong>GitHub</strong></span><span class="project-contact-arrow" aria-hidden="true">&nearr;</span></a>
+                            <a class="project-contact-method" href="https://wa.me/923332284944" target="_blank" rel="noopener noreferrer"><span class="project-contact-mark" aria-hidden="true">WA</span><span class="project-contact-copy"><small>Quick conversation</small><strong>WhatsApp</strong></span><span class="project-contact-arrow" aria-hidden="true">&nearr;</span></a>
+                            <a class="project-contact-method" href="https://calendly.com/mustdev/30min-consultation" target="_blank" rel="noopener noreferrer"><span class="project-contact-mark" aria-hidden="true">30</span><span class="project-contact-copy"><small>30-minute consultation</small><strong>Book a Call</strong></span><span class="project-contact-arrow" aria-hidden="true">&nearr;</span></a>
+                            <a class="project-contact-method project-contact-method-wide" href="tel:+923332284944"><span class="project-contact-mark" aria-hidden="true">TEL</span><span class="project-contact-copy"><small>Pakistan / UAE</small><strong>+92 333 2284944</strong></span><span class="project-contact-arrow" aria-hidden="true">&rarr;</span></a>
+                            <a class="project-contact-method project-contact-method-wide" href="mailto:mustufa50@gmail.com"><span class="project-contact-mark" aria-hidden="true">@</span><span class="project-contact-copy"><small>Email directly</small><strong>mustufa50@gmail.com</strong></span><span class="project-contact-arrow" aria-hidden="true">&rarr;</span></a>
+                        </div>
+                    </div>
+                    <form action="https://formspree.io/f/xjkrnwyl" method="POST" class="project-contact-card project-contact-form" data-contact-form>
+                        <input type="hidden" name="_subject" value="Import Graph Visualizer project inquiry">
+                        <p class="project-contact-card-kicker">Project details</p>
+                        <h3>Tell me what you are building.</h3>
+                        <div class="project-contact-form-row">
+                            <label class="project-contact-field"><span>Your name</span><input type="text" name="name" placeholder="Your name" autocomplete="name" required></label>
+                            <label class="project-contact-field"><span>Your email</span><input type="email" name="email" placeholder="you@company.com" autocomplete="email" required></label>
+                        </div>
+                        <label class="project-contact-field"><span>Project overview</span><textarea name="message" placeholder="What are you building, and where do you need help?" rows="7" required></textarea></label>
+                        <div class="project-contact-form-footer">
+                            <p>I usually reply directly by email.</p>
+                            <button type="submit">Send project request <span aria-hidden="true">&rarr;</span></button>
+                        </div>
+                        <p class="project-contact-status" data-contact-form-status role="status" aria-live="polite" hidden></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!--@site-footer-->
+</body>
+
+</html>

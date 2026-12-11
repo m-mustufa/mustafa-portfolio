@@ -6,7 +6,7 @@ Read this before making changes. Written so any AI coding agent (Claude, Codex, 
 
 Portfolio, blog and free-tools site for Muhammad Mustafa (Remote Full-Stack SaaS & AI Engineer), live at **https://aisaaswithmustafa.com**. The old host `mustcode.netlify.app` redirects there with a 301.
 
-- About 52 public pages: home, portfolio, pricing, profile, 2 service pages, 2 HTML case studies (CultureAI, BWL League), 37 blog posts (listed in `blog/posts.json`) and 5 free tools under `tools/`: AI API cost calculator, Complexity Coach (Big O), SaaS metrics calculator, IndexNow submitter and Upwork proposal roast.
+- About 54 public pages: home, portfolio, pricing, profile, 2 service pages, 2 HTML case studies (CultureAI, BWL League), 37 blog posts (listed in `blog/posts.json`) and 7 free tools under `tools/`: AI API cost calculator, AGENTS.md generator, Complexity Coach (Big O), Import Graph Visualizer, SaaS metrics calculator, IndexNow submitter and Upwork proposal roast.
 - Pages are hand-written HTML rendered through Astro (see the Astro section). There is no CMS and no database. Netlify Functions handle the server work: the Ask Mustafa assistant, the IndexNow relay, and the LinkedIn and DEV schedulers.
 - Hosted on **Netlify**, which builds and deploys automatically on every push to `main`.
 - `origin` fetches from Bitbucket. It pushes to both Bitbucket and GitHub (`m-mustufa/mustafa-portfolio`, a **public** repo), so never write private data in tracked files. Details are in "Git / deploy notes".
@@ -243,8 +243,8 @@ Recommended direction (not yet agreed/started):
 
 ## Free tools usage tracking
 
-- Each free tool sends a Google Analytics `tool_used` event through `window.siteAnalytics.track` (defined in `assets/js/style.js`), so it is only sent on production after the visitor accepts analytics. Parameters: `tool_name` (`upwork_proposal_roast`, `complexity_coach`, `saas_metrics_calculator`, `indexnow_submitter`), `tool_action` (`roast`, `analyze`, `preset`, `calculate`, `sample`, `verify`, `submit`) and, where useful, `tool_result` (verdict, confidence, `key_found`/`key_not_found`, `http_<status>`).
-- Never send what the visitor typed: proposal text, code, revenue numbers, domains, keys or URLs.
+- Each free tool sends a Google Analytics `tool_used` event through `window.siteAnalytics.track` (defined in `assets/js/style.js`), so it is only sent on production after the visitor accepts analytics. Parameters: `tool_name` (`upwork_proposal_roast`, `complexity_coach`, `saas_metrics_calculator`, `indexnow_submitter`, `import_graph_visualizer`), `tool_action` (`roast`, `analyze`, `preset`, `calculate`, `sample`, `verify`, `submit`, `export`) and, where useful, `tool_result` (verdict, confidence, `key_found`/`key_not_found`, `http_<status>`, `ok`/`cycles_found`/`error`).
+- Never send what the visitor typed or dropped: proposal text, code, file names, paths, package names, revenue numbers, domains, keys or URLs.
 - Only real user actions count (bot filtering, suggested on Indie Hackers): click and input events must have `isTrusted`. Browsers mark every `submit` event as trusted, even one started by `requestSubmit()`, so form submissions check the submit button's click instead.
 - The SaaS calculator updates on every keystroke, so it sends each action at most once per page view.
 - Complexity Coach is a Vite app: change `tool-apps/complexity-coach/src`, then run `npm ci` (first time) and `npm run build` in that folder to regenerate `tools/complexity-coach/`.

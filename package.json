@@ -24,6 +24,7 @@
     "test:saas-metrics": "node scripts/test-saas-metrics-calculator.js",
     "test:ai-cost": "node scripts/test-ai-api-cost-calculator.js",
     "test:agents-md": "node scripts/test-agents-md-generator.js",
+    "test:import-graph": "node scripts/test-import-graph.js",
     "test:assistant": "node scripts/test-ask-mustafa-knowledge.js && node scripts/test-ask-mustafa-provider.js",
     "test:gsc": "node scripts/test-gsc.js",
     "test:feed": "node scripts/test-blog-feed.js",
