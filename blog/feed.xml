@@ -304,7 +304,7 @@ async function runTask(
       <guid isPermaLink="true">https://aisaaswithmustafa.com/blog/agents-md-vs-claude-md.html</guid>
       <pubDate>Fri, 27 Nov 2026 13:26:39 GMT</pubDate>
       <dc:creator>Muhammad Mustafa</dc:creator>
-      <description>AGENTS.md vs CLAUDE.md explained: which file Codex, Claude Code and Copilot read, how to share one set of rules with @AGENTS.md, and the size limits that bite.</description>
+      <description>AGENTS.md vs CLAUDE.md: Codex and Copilot read AGENTS.md, Claude Code reads CLAUDE.md. See how to share one rules file and which size limits to watch.</description>
       <category>AI Engineering</category>
       <category>AGENTS.md</category>
       <category>CLAUDE.md</category>

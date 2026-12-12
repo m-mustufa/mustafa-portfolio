@@ -62,7 +62,7 @@
   {
     "slug": "agents-md-vs-claude-md",
     "title": "AGENTS.md vs CLAUDE.md: Which One Your Repo Needs",
-    "metaDescription": "AGENTS.md vs CLAUDE.md explained: which file Codex, Claude Code and Copilot read, how to share one set of rules with @AGENTS.md, and the size limits that bite.",
+    "metaDescription": "AGENTS.md vs CLAUDE.md: Codex and Copilot read AGENTS.md, Claude Code reads CLAUDE.md. See how to share one rules file and which size limits to watch.",
     "heroImageFile": "agents-md-vs-claude-md-developer-reviewing-repo-rules.jpg",
     "heroImageAlt": "Developer reviewing project rules for AI coding agents on a laptop at a home desk",
     "heroVideoFile": "",
