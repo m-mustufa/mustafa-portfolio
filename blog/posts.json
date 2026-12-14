@@ -1,5 +1,35 @@
 [
   {
+    "slug": "circular-dependency-javascript",
+    "title": "Circular Dependency in JavaScript: How to Find and Fix It",
+    "metaDescription": "Circular dependency in JavaScript explained with real Node 22 errors, why imports come back undefined, and three tested fixes, plus how to find every cycle.",
+    "heroImageFile": "circular-dependency-javascript-developer-tracing-imports-laptop.jpg",
+    "heroImageAlt": "Developer in glasses resting a hand on his chin while reading code on a laptop at a wooden desk with a notebook",
+    "heroVideoFile": "",
+    "heroVideoAlt": "",
+    "publishDate": "December 14, 2026",
+    "publishDateIso": "2026-12-14T14:43:09.751Z",
+    "readingTime": 9,
+    "category": "JavaScript",
+    "tags": [
+      "Circular Dependency",
+      "JavaScript",
+      "Node.js",
+      "ES Modules",
+      "Code Quality"
+    ],
+    "relatedSlugs": [
+      "big-o-calculator-javascript",
+      "scalable-nodejs-apis-modern-saas-2026",
+      "build-mcp-server"
+    ],
+    "serviceLandingPage": "/ai-saas-development-services.html",
+    "socialImageFile": "circular-dependency-javascript-social.jpg",
+    "socialImageWidth": 1200,
+    "socialImageHeight": 627,
+    "socialImageAlt": "Guide card: circular dependency in JavaScript, with the Node error Cannot access currency before initialization and the fix"
+  },
+  {
     "slug": "ai-agent-cost",
     "title": "AI Agent Cost: Build Price, Run Cost and How to Cap It",
     "metaDescription": "What an AI agent costs to build and to run. A worked cost per task with real token rates, why retries and context replay inflate it, and how to cap it.",

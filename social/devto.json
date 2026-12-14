@@ -204,5 +204,13 @@
     ],
     "publishAt": "2026-12-12T15:00:00+05:00",
     "series": "MCP and AI Agents"
+  },
+  "/blog/circular-dependency-javascript.html": {
+    "tags": [
+      "node",
+      "javascript",
+      "webdev"
+    ],
+    "publishAt": "2026-12-16T15:00:00+05:00"
   }
 }

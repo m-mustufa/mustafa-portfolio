@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../assets/img/logo-2-48.png" sizes="48x48" />
+
+    <!-- SEO Meta -->
+    <title>Circular Dependency in JavaScript: How to Find and Fix It</title>
+    <meta name="description" content="Circular dependency in JavaScript explained with real Node 22 errors, why imports come back undefined, and three tested fixes, plus how to find every cycle.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="Muhammad Mustafa">
+    <link rel="canonical" href="https://aisaaswithmustafa.com/blog/circular-dependency-javascript.html">
+
+    <!-- Open Graph / Social Meta -->
+    <meta property="og:title" content="Circular Dependency in JavaScript: How to Find and Fix It">
+    <meta property="og:description" content="Circular dependency in JavaScript explained with real Node 22 errors, why imports come back undefined, and three tested fixes, plus how to find every cycle.">
+    <meta property="og:image" content="https://aisaaswithmustafa.com/blog/images/circular-dependency-javascript-social.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
+    <meta property="og:image:alt" content="Guide card: circular dependency in JavaScript, with the Node error Cannot access currency before initialization and the fix">
+    <meta property="og:url" content="https://aisaaswithmustafa.com/blog/circular-dependency-javascript.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Muhammad Mustafa">
+    <meta property="og:locale" content="en_US">
+    <meta property="article:published_time" content="2026-12-14T14:43:09.751Z">
+    <meta property="article:modified_time" content="2026-12-14T14:43:09.751Z">
+    <meta property="article:author" content="Muhammad Mustafa">
+    <meta property="article:section" content="JavaScript">
+    <meta property="article:tag" content="Circular Dependency">
+    <meta property="article:tag" content="JavaScript">
+    <meta property="article:tag" content="Node.js">
+    <meta property="article:tag" content="ES Modules">
+    <meta property="article:tag" content="Code Quality">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Circular Dependency in JavaScript: How to Find and Fix It">
+    <meta name="twitter:description" content="Circular dependency in JavaScript explained with real Node 22 errors, why imports come back undefined, and three tested fixes, plus how to find every cycle.">
+    <meta name="twitter:image" content="https://aisaaswithmustafa.com/blog/images/circular-dependency-javascript-social.jpg">
+    <meta name="twitter:image:alt" content="Guide card: circular dependency in JavaScript, with the Node error Cannot access currency before initialization and the fix">
+
+    <meta name="theme-color" content="#00C19D" />
+    <link rel="apple-touch-icon" href="../assets/img/logo-2-180.png">
+    <link rel="manifest" href="../assets/site.webmanifest">
+
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=20261013-reading">
+    <script src="../assets/js/style.js?v=20261013-reading2" defer></script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://aisaaswithmustafa.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://aisaaswithmustafa.com/blog/index.html" },
+            { "@type": "ListItem", "position": 3, "name": "Circular Dependency in JavaScript: How to Find and Fix It", "item": "https://aisaaswithmustafa.com/blog/circular-dependency-javascript.html" }
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://aisaaswithmustafa.com/#person",
+          "name": "Muhammad Mustafa",
+          "url": "https://aisaaswithmustafa.com/profile.html",
+          "image": "https://aisaaswithmustafa.com/assets/img/muhammad-mustafa-ai-saas-developer.webp",
+          "jobTitle": "Full-Stack SaaS and AI Engineer",
+          "sameAs": [
+            "https://www.linkedin.com/in/muhammad-mustafa-16477a99/",
+            "https://www.upwork.com/freelancers/mustafafullstack",
+            "https://contra.com/muhammad_mustafa_hg8nbcx2",
+            "https://clutch.co/profile/ai-saas-mustafa",
+            "https://techbehemoths.com/company/ai-saas-with-mustafa"
+          ]
+        },
+        {
+          "@type": "BlogPosting",
+          "headline": "Circular Dependency in JavaScript: How to Find and Fix It",
+          "description": "Circular dependency in JavaScript explained with real Node 22 errors, why imports come back undefined, and three tested fixes, plus how to find every cycle.",
+          "image": "https://aisaaswithmustafa.com/blog/images/circular-dependency-javascript-developer-tracing-imports-laptop.jpg",
+          "datePublished": "2026-12-14T14:43:09.751Z",
+          "dateModified": "2026-12-14T14:43:09.751Z",
+          "articleSection": "JavaScript",
+          "keywords": ["Circular Dependency","JavaScript","Node.js","ES Modules","Code Quality"],
+          "author": { "@id": "https://aisaaswithmustafa.com/#person" },
+          "publisher": { "@id": "https://aisaaswithmustafa.com/#person" },
+          "mainEntityOfPage": "https://aisaaswithmustafa.com/blog/circular-dependency-javascript.html"
+        }
+      ]
+    }
+    </script>
+</head>
+
+<body class="blog-post-page bg-gray-900 min-h-screen text-gray-100 font-sans">
+    <!--@site-header-->
+
+    <main class="article-main">
+        <article>
+            <header class="article-hero" aria-labelledby="article-title">
+                <div class="article-shell article-hero-grid">
+                    <div class="article-hero-copy">
+                        <p class="article-kicker"><span aria-hidden="true"></span>JavaScript</p>
+                        <h1 id="article-title">Circular Dependency in JavaScript: How to Find and Fix It</h1>
+                        <p class="article-summary">Circular dependency in JavaScript explained with real Node 22 errors, why imports come back undefined, and three tested fixes, plus how to find every cycle.</p>
+                        <div class="article-byline">
+                            <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa" width="600" height="750" class="article-author-photo" />
+                            <div>
+                                <strong>Muhammad Mustafa</strong>
+                                <span>Published <time datetime="2026-12-14T14:43:09.751Z">December 14, 2026</time> <i aria-hidden="true"></i> 9 min read</span>
+                            </div>
+                        </div>
+                        <div class="article-topics" aria-label="Article topics">
+                <span>JavaScript</span>
+                <span>Circular Dependency</span>
+                <span>JavaScript</span>
+                <span>Node.js</span>
+                <span>ES Modules</span>
+                <span>Code Quality</span>
+            </div>
+                    </div>
+
+                    <figure class="article-hero-visual">
+                        <img src="images/circular-dependency-javascript-developer-tracing-imports-laptop.jpg" alt="Developer in glasses resting a hand on his chin while reading code on a laptop at a wooden desk with a notebook" width="1200" height="675" loading="eager" />
+                        <figcaption>JavaScript <span aria-hidden="true">/</span> Practical engineering guide</figcaption>
+                    </figure>
+                </div>
+            </header>
+
+            <div class="article-shell article-content-grid">
+                <aside class="article-sidebar">
+                    <nav class="article-toc" aria-labelledby="table-of-contents">
+                <p>In this guide</p>
+                <h2 id="table-of-contents">Table of contents</h2>
+                <ol>
+                    <li><a href="#what-is-a-circular-dependency-in-javascript">What a circular dependency in JavaScript is</a></li>
+                    <li><a href="#why-circular-dependencies-matter">Why a circular dependency is worth fixing</a></li>
+                    <li><a href="#circular-dependency-error-in-es-modules">The error you see with ES modules</a></li>
+                    <li><a href="#circular-dependency-in-commonjs">The quieter version in CommonJS</a></li>
+                    <li><a href="#how-to-find-a-circular-dependency">How to find a circular dependency</a></li>
+                    <li><a href="#how-to-fix-a-circular-dependency">How to fix a circular dependency</a></li>
+                    <li><a href="#stop-circular-dependencies-coming-back">Stop circular dependencies from coming back</a></li>
+                    <li><a href="#my-recommendation">My recommendation</a></li>
+                </ol>
+            </nav>
+                    <div class="article-sidebar-cta">
+                        <p>Have a project in mind?</p>
+                        <strong>Get a senior engineer involved early.</strong>
+                        <a href="/#contact">Start a conversation <span aria-hidden="true">&rarr;</span></a>
+                    </div>
+                </aside>
+
+                <div class="article-reading-column">
+                    <div class="article-prose prose prose-invert max-w-none">
+                        <!-- ARTICLE_CONTENT_START -->
+                        <p>A circular dependency in JavaScript happens when file A imports file B, and file B imports file A, directly or through a longer chain. The code often still runs, which is why these bugs last so long. Then one day a value is <code>undefined</code>, or Node throws an error that says a variable was used before it existed.</p>
+
+<p>This guide shows what a circular dependency looks like in real Node.js output, why the two module systems fail in different ways, how to find every cycle in a project, and three ways to fix one. I ran every example for this post, so the error text below is real and not rewritten.</p>
+
+<p><strong>Tested with:</strong> Node 22.15 on Windows, using small ES module and CommonJS files I wrote for this guide. The code is short on purpose, so you can paste it into a folder and see the same output.</p>
+
+<h2 class="scroll-mt-28" id="what-is-a-circular-dependency-in-javascript">What a circular dependency in JavaScript is</h2>
+
+<p>Every <code>import</code> or <code>require</code> is a promise that the other file will be ready when you need it. A cycle breaks that promise. File A cannot finish loading until B is ready, and B cannot finish until A is ready, so one of them has to run while the other is only half loaded.</p>
+
+<p>The simple version, A to B to A, is easy to spot. The version that causes trouble in real projects is longer: A imports B, B imports C, C imports D, and D imports A. Nobody wrote a mistake on purpose. Each import looked sensible on the day it was added.</p>
+
+<p>JavaScript does not stop you. It picks an order, runs the files, and gives each one whatever the other has finished so far. What you see depends on which module system you use.</p>
+
+<h2 class="scroll-mt-28" id="why-circular-dependencies-matter">Why a circular dependency is worth fixing</h2>
+
+<p>If the code runs, why bother? Because a cycle is a cost you keep paying even when nothing crashes. Three things I notice most:</p>
+
+<ul>
+<li><strong>Tests get heavy.</strong> To test one file in a loop, you load every file in the loop. A small unit test turns into a test of half the project.</li>
+<li><strong>Changes get risky.</strong> Moving or renaming a file inside a cycle changes the load order, and the load order is exactly what decides whether a value exists. A harmless refactor can break a screen that nobody touched.</li>
+<li><strong>New people get lost.</strong> When everything depends on everything, there is no place to start reading. A clear one-way flow is a form of documentation.</li>
+</ul>
+
+<h2 class="scroll-mt-28" id="circular-dependency-error-in-es-modules">The error you see with ES modules</h2>
+
+<p>Here are three small files. <code>main.js</code> prints a label, <code>format.js</code> builds the label, and <code>money.js</code> formats a number with a currency. The problem is that <code>format.js</code> imports <code>money.js</code>, and <code>money.js</code> imports <code>format.js</code> back for the currency.</p>
+
+<pre><code>// format.js
+import { toMoney } from "./money.js";
+export const label = (n) =&gt; "Total: " + toMoney(n);
+export const currency = "USD";
+
+// money.js
+import { currency } from "./format.js";
+export const toMoney = (n) =&gt; n.toFixed(2) + " " + currency;
+export const defaultMoney = toMoney(10);
+
+// main.js
+import { label } from "./format.js";
+console.log(label(5));</code></pre>
+
+<p>Running <code>node main.js</code> on Node 22.15 prints this:</p>
+
+<pre><code>ReferenceError: Cannot access 'currency' before initialization
+    at toMoney (money.js:2:52)
+    at money.js:3:29</code></pre>
+
+<p>Here is what happened, step by step. Node starts at <code>main.js</code> and loads <code>format.js</code>. That file needs <code>money.js</code>, so Node loads it first. <code>money.js</code> needs <code>format.js</code>, which is already loading, so Node does not wait. It runs <code>money.js</code> straight away. On line 3, <code>money.js</code> calls <code>toMoney(10)</code> while it loads. That function reads <code>currency</code>, but <code>format.js</code> has not reached the line that creates it yet.</p>
+
+<p>The key detail is that the failing line is a top-level call. If <code>defaultMoney</code> did not exist, the cycle would still be there, but the program would run. A cycle in ES modules is often harmless until some code uses an imported value too early.</p>
+
+<figure><img src="images/circular-dependency-javascript-code-review-notebook.jpg" alt="Developer reading an error message and code on a laptop screen with a handwritten notebook on the desk" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Read the stack trace from the bottom up. The line that fails is rarely the line that caused the cycle.</figcaption></figure>
+
+<h2 class="scroll-mt-28" id="circular-dependency-in-commonjs">The quieter version in CommonJS</h2>
+
+<p>CommonJS (<code>require</code>) does not throw here. It hands back whatever the other file has exported so far, which can be an empty object. Two files show it:</p>
+
+<pre><code>// a.js
+const b = require("./b");
+exports.name = "a";
+console.log("in a, b.name =", b.name);
+
+// b.js
+const a = require("./a");
+exports.name = "b";
+console.log("in b, a.name =", a.name);</code></pre>
+
+<p>Running <code>node a.js</code> prints:</p>
+
+<pre><code>in b, a.name = undefined
+in a, b.name = b
+(node:31436) Warning: Accessing non-existent property 'name' of module exports inside circular dependency</code></pre>
+
+<p>File <code>b.js</code> asked <code>a.js</code> for its name before <code>a.js</code> had set it, so it got <code>undefined</code>. Node 22.15 also printed a warning for it. In a real project the same thing looks like a function that is <code>undefined</code> when called, or a class that is missing a method. These are the hardest cases, because nothing crashes where the cycle is.</p>
+
+<p>I prefer the loud ES module error to this silent one. At least it points at a line.</p>
+
+<h2 class="scroll-mt-28" id="how-to-find-a-circular-dependency">How to find a circular dependency</h2>
+
+<p>In a project with 10 files you can find a cycle by reading. In a project with 500, you need a tool. These are the three I use, from fastest to most visual.</p>
+
+<h3>madge, from the terminal</h3>
+
+<p>The <code>madge</code> package prints every cycle it finds:</p>
+
+<pre><code>npx madge --circular --extensions js,ts src/</code></pre>
+
+<p>It is a quick check you can also run in a CI job. The output lists each loop as a chain of file names.</p>
+
+<h3>ESLint, while you write code</h3>
+
+<p>The <code>import/no-cycle</code> rule from <code>eslint-plugin-import</code> marks a cycle as an error in your editor the moment you add the import that closes it. On very large projects it can slow linting down, so try it before you turn it on for everyone.</p>
+
+<h3>A picture, when you need to explain it</h3>
+
+<p>A list of file names is hard to reason about when you inherit a codebase. For that I built the free <a href="/tools/import-graph-visualizer.html">Import Graph Visualizer</a>. You drop a project folder or a zip into the page, and it draws your imports as a graph and marks the circular ones. It skips <code>node_modules</code>, and it runs entirely in your browser, so your code is not uploaded. It is useful for the moment when a teammate asks, "Why is this file imported from there?"</p>
+
+<h2 class="scroll-mt-28" id="how-to-fix-a-circular-dependency">How to fix a circular dependency</h2>
+
+<p>The fix depends on why the two files need each other. These three cover almost every case I have met. Try them in this order.</p>
+
+<h3>1. Move the shared piece into its own file</h3>
+
+<p>In the example above, <code>money.js</code> only needs the currency, not the whole of <code>format.js</code>. Put the shared value in a third file that imports nothing:</p>
+
+<pre><code>// constants.js
+export const currency = "USD";
+
+// money.js
+import { currency } from "./constants.js";
+export const toMoney = (n) =&gt; n.toFixed(2) + " " + currency;
+export const defaultMoney = toMoney(10);
+
+// format.js
+import { toMoney } from "./money.js";
+export const label = (n) =&gt; "Total: " + toMoney(n);</code></pre>
+
+<p>Now <code>node main.js</code> prints <code>Total: 5.00 USD</code>, and <code>defaultMoney</code> works too. The arrows point one way only: <code>format.js</code> to <code>money.js</code> to <code>constants.js</code>. When two files need the same thing, that thing usually deserves its own file.</p>
+
+<h3>2. Pass the value in instead of importing it</h3>
+
+<p>Sometimes a file imports another only to call one function. Give the function the value instead:</p>
+
+<pre><code>// before: money.js imports currency from format.js
+export const toMoney = (n, currency) =&gt; n.toFixed(2) + " " + currency;</code></pre>
+
+<p>The caller now decides the currency. The file no longer knows who uses it, which is a good sign for any helper.</p>
+
+<h3>3. Merge the files, or move the import inside a function</h3>
+
+<p>If two files always change together, they may be one module that was split too early. Merging them removes the cycle. If you cannot restructure yet, a dynamic <code>import()</code> inside the function that needs the other file delays the load until the code runs. I treat that one as a bandage. It hides the cycle from the loader, but the design problem is still there.</p>
+
+<p>If you write TypeScript, a type-only import (<code>import type</code>) is removed when the code is compiled, so it does not create a cycle at run time. Many cycles in TypeScript projects exist only because of types, and switching those imports to <code>import type</code> removes them for free.</p>
+
+<figure><img src="images/circular-dependency-javascript-team-refactor-planning.jpg" alt="Two developers discussing a code refactor in front of a whiteboard with sticky notes and a laptop on the table" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Agree on which way the arrows point before you move any code. Most fixes are a decision about direction.</figcaption></figure>
+
+<h2 class="scroll-mt-28" id="stop-circular-dependencies-coming-back">Stop circular dependencies from coming back</h2>
+
+<p>Fixing a cycle once is easy. Keeping a project clean for a year is the hard part, because the next cycle always comes from a reasonable-looking import. Two habits help:</p>
+
+<ul>
+<li><strong>Fail the build on a new cycle.</strong> Run <code>madge --circular</code> in CI, or turn on <code>import/no-cycle</code>. A rule the machine enforces is easier to keep than a rule in a wiki.</li>
+<li><strong>Keep a clear direction.</strong> Low-level files (constants, types, small helpers) should not import high-level files (pages, services). If a helper needs something from a page, the helper is in the wrong place.</li>
+</ul>
+
+<p>An index file that re-exports everything in a folder (a barrel file) is a common cause too. It makes every file in the folder depend on every other file. If you see cycles that make no sense, check the barrel first.</p>
+
+<h2 class="scroll-mt-28" id="my-recommendation">My recommendation</h2>
+
+<p>Do not wait for the crash. Run <code>madge --circular</code> on your project once today and see what it prints. If it prints nothing, add it to CI so it stays that way. If it prints a list, start with the shortest cycle and use fix number one, because it is the safest. Use a graph when you need to explain the problem to someone else, or when the list is too long to read.</p>
+
+<p>I build and review SaaS codebases where this kind of clean-up matters, because tangled imports make every later change slower. If you want a second pair of eyes on your project structure, <a href="/#contact">get in touch</a>, or see how I work on <a href="/ai-saas-development-services.html">SaaS product builds</a>. If you are also checking how your code scales, my guide to <a href="/blog/big-o-calculator-javascript.html">Big O notation in JavaScript</a> covers time and space complexity in the same plain style.</p>
+                        <!-- ARTICLE_CONTENT_END -->
+                    </div>
+
+<aside class="article-service-cta" aria-labelledby="ai-saas-development-help">
+                <div>
+                    <p>Available for global remote projects</p>
+                    <h2 id="ai-saas-development-help">Building a SaaS or AI product?</h2>
+                    <span>See how I approach full-stack SaaS and AI development, from architecture and integrations to launch support.</span>
+                </div>
+                <a href="/ai-saas-development-services.html">Explore AI SaaS services <span aria-hidden="true">&rarr;</span></a>
+            </aside>
+
+
+                    <section class="article-author" aria-labelledby="about-author">
+                        <img src="../assets/img/muhammad-mustafa-ai-saas-developer.webp" alt="Muhammad Mustafa, full-stack SaaS and AI engineer" width="600" height="750" loading="lazy" decoding="async" class="article-author-photo" />
+                        <div>
+                            <p>Written from production experience</p>
+                            <h2 id="about-author">Muhammad Mustafa</h2>
+                            <span>Full-Stack SaaS &amp; AI Engineer with 10+ years of experience across Angular, React, Next.js, Node.js, Supabase, PostgreSQL, Stripe and production AI integrations. I write from the architecture, security and delivery trade-offs I handle in real product work.</span>
+                            <div class="article-author-credentials" aria-label="Author experience">
+                                <span>10+ years</span>
+                                <span>Production SaaS</span>
+                                <span>AI integrations</span>
+                                <span>UAE projects</span>
+                            </div>
+                            <div class="article-author-links">
+                                <a href="/profile.html">About the author</a>
+                                <a href="/portfolio.html">View portfolio</a>
+                                <a href="https://www.linkedin.com/in/muhammad-mustafa-16477a99/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                                <a href="/#contact">Discuss a project <span aria-hidden="true">&rarr;</span></a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <section class="article-shell article-related" aria-labelledby="related-articles">
+                <div class="article-related-heading">
+                    <div>
+                        <p>Keep reading</p>
+                        <h2 id="related-articles">Related engineering guides</h2>
+                    </div>
+                    <a href="/blog/index.html">Explore all articles <span aria-hidden="true">&rarr;</span></a>
+                </div>
+                <div class="article-related-grid">
+                                        <a href="/blog/big-o-calculator-javascript.html" class="article-related-card">
+                        <p>Web Engineering</p>
+                        <h3>Big O Notation in JavaScript: Time and Space Complexity</h3>
+                        <span>Read guide <i aria-hidden="true">&rarr;</i></span>
+                    </a>
+                    <a href="/blog/scalable-nodejs-apis-modern-saas-2026.html" class="article-related-card">
+                        <p>Node.js Development</p>
+                        <h3>Scalable Node.js APIs for Modern SaaS Platforms (2026)</h3>
+                        <span>Read guide <i aria-hidden="true">&rarr;</i></span>
+                    </a>
+                    <a href="/blog/build-mcp-server.html" class="article-related-card">
+                        <p>AI Engineering</p>
+                        <h3>How to Build an MCP Server: Node.js Build, Test and Publish</h3>
+                        <span>Read guide <i aria-hidden="true">&rarr;</i></span>
+                    </a>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <!--@site-footer-->
+</body>
+
+</html>

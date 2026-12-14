@@ -190,5 +190,45 @@
       "FullStack"
     ],
     "publishAt": "2026-12-15T14:00:00+05:00"
+  },
+  "/blog/circular-dependency-javascript.html": {
+    "hook": "Your JavaScript import works, then a value comes back undefined. That is a circular dependency.",
+    "intro": "I ran the same cycle in ES modules and CommonJS on Node 22.15 and saved the real errors. Then I fixed it three ways and listed the tools that find every cycle.",
+    "points": [
+      "Why ES modules throw and CommonJS quietly returns undefined",
+      "Three fixes with code you can copy",
+      "madge, ESLint and a free graph to find every cycle"
+    ],
+    "cta": "Read the guide",
+    "hashtags": [
+      "JavaScript",
+      "NodeJS",
+      "TypeScript",
+      "WebDevelopment",
+      "CleanCode",
+      "SoftwareEngineering",
+      "FullStack"
+    ],
+    "publishAt": "2026-12-16T14:00:00+05:00"
+  },
+  "/tools/import-graph-visualizer.html": {
+    "hook": "Which file imports which? Drop your project in and see the whole import graph in seconds.",
+    "intro": "I built a free Import Graph Visualizer. It draws your JavaScript and TypeScript imports, marks circular dependencies, and runs in your browser, so your code is never uploaded.",
+    "points": [
+      "Finds circular dependencies and unused files",
+      "Works on a folder or a zip, skips node_modules",
+      "Nothing is stored or sent anywhere"
+    ],
+    "cta": "Try it free",
+    "hashtags": [
+      "JavaScript",
+      "TypeScript",
+      "NodeJS",
+      "DeveloperTools",
+      "CodeQuality",
+      "WebDevelopment",
+      "FullStack"
+    ],
+    "publishAt": "2026-12-17T14:00:00+05:00"
   }
 }
