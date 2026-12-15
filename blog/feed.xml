@@ -24,7 +24,7 @@
 
 <p>This guide shows what a circular dependency looks like in real Node.js output, why the two module systems fail in different ways, how to find every cycle in a project, and three ways to fix one. I ran every example for this post, so the error text below is real and not rewritten.</p>
 
-<p><strong>Tested with:</strong> Node 22.15 on Windows, using small ES module and CommonJS files I wrote for this guide. The code is short on purpose, so you can paste it into a folder and see the same output.</p>
+<p><strong>Tested with:</strong> Node 22.15 on Windows, madge 8.0.0, ESLint 9.39 with eslint-plugin-import 2.32 and TypeScript 7.0.2, run on small ES module, CommonJS and TypeScript files I wrote for this guide. The code is short on purpose, so you can paste it into a folder and see the same output.</p>
 
 <h2>What a circular dependency in JavaScript is</h2>
 
@@ -36,12 +36,11 @@
 
 <h2>Why a circular dependency is worth fixing</h2>
 
-<p>If the code runs, why bother? Because a cycle is a cost you keep paying even when nothing crashes. Three things I notice most:</p>
+<p>If the code runs, why bother? Because a cycle is a cost you keep paying even when nothing crashes. Two things I notice most:</p>
 
 <ul>
 <li><strong>Tests get heavy.</strong> To test one file in a loop, you load every file in the loop. A small unit test turns into a test of half the project.</li>
 <li><strong>Changes get risky.</strong> Moving or renaming a file inside a cycle changes the load order, and the load order is exactly what decides whether a value exists. A harmless refactor can break a screen that nobody touched.</li>
-<li><strong>New people get lost.</strong> When everything depends on everything, there is no place to start reading. A clear one-way flow is a form of documentation.</li>
 </ul>
 
 <h2>The error you see with ES modules</h2>
@@ -108,15 +107,40 @@ in a, b.name = b
 
 <pre><code>npx madge --circular --extensions js,ts src/</code></pre>
 
-<p>It is a quick check you can also run in a CI job. The output lists each loop as a chain of file names.</p>
+<p>On the three ES module files from earlier, it printed this:</p>
+
+<pre><code>✖ Found 1 circular dependency!
+
+1) format.js &gt; money.js</code></pre>
+
+<p>It names the files in the loop, and you still decide which import to cut. It is quick enough to run in a CI job.</p>
 
 <h3>ESLint, while you write code</h3>
 
-<p>The <code>import/no-cycle</code> rule from <code>eslint-plugin-import</code> marks a cycle as an error in your editor the moment you add the import that closes it. On very large projects it can slow linting down, so try it before you turn it on for everyone.</p>
+<p>The <code>import/no-cycle</code> rule from <code>eslint-plugin-import</code> marks a cycle as an error in your editor. With ESLint 9 and the flat config, this was all I needed:</p>
+
+<pre><code>// eslint.config.js
+import importPlugin from "eslint-plugin-import";
+export default [{
+  files: ["**/*.js"],
+  languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+  plugins: { import: importPlugin },
+  rules: { "import/no-cycle": "error" },
+}];</code></pre>
+
+<p>Running <code>npx eslint .</code> on the same files reported the cycle in both files that close it:</p>
+
+<pre><code>format.js
+  1:1  error  Dependency cycle detected  import/no-cycle
+
+money.js
+  1:1  error  Dependency cycle detected  import/no-cycle</code></pre>
+
+<p>In my test it pointed at line 1, column 1 of both files, so it tells you a file is in a cycle but not which import to cut. I use ESLint to stop new cycles and madge to see the old ones.</p>
 
 <h3>A picture, when you need to explain it</h3>
 
-<p>A list of file names is hard to reason about when you inherit a codebase. For that I built the free <a href="https://aisaaswithmustafa.com/tools/import-graph-visualizer.html">Import Graph Visualizer</a>. You drop a project folder or a zip into the page, and it draws your imports as a graph and marks the circular ones. It skips <code>node_modules</code>, and it runs entirely in your browser, so your code is not uploaded. It is useful for the moment when a teammate asks, "Why is this file imported from there?"</p>
+<p>A list of file names is hard to reason about when you inherit a codebase. For that I built the free <a href="https://aisaaswithmustafa.com/tools/import-graph-visualizer.html">Import Graph Visualizer</a>. You drop a project folder or a zip into the page, and it draws your imports as a graph and marks the circular ones. It skips <code>node_modules</code>, and it runs entirely in your browser, so your code is not uploaded.</p>
 
 <h2>How to fix a circular dependency</h2>
 
@@ -153,9 +177,31 @@ export const toMoney = (n, currency) =&gt; n.toFixed(2) + " " + currency;</code>
 
 <p>If two files always change together, they may be one module that was split too early. Merging them removes the cycle. If you cannot restructure yet, a dynamic <code>import()</code> inside the function that needs the other file delays the load until the code runs. I treat that one as a bandage. It hides the cycle from the loader, but the design problem is still there.</p>
 
-<p>If you write TypeScript, a type-only import (<code>import type</code>) is removed when the code is compiled, so it does not create a cycle at run time. Many cycles in TypeScript projects exist only because of types, and switching those imports to <code>import type</code> removes them for free.</p>
+<p>If you write TypeScript, a type-only import (<code>import type</code>) is removed when the code is compiled. I checked this with two files that import each other, one of them only for a type. The compiled <code>a.js</code> had no <code>import</code> line at all, and <code>node out/b.js</code> ran and printed <code>a</code>. At run time there was no cycle.</p>
+
+<p>The tools did not agree, though. madge still reported <code>a.ts &gt; b.ts</code> as a cycle until I added a <code>.madgerc</code> file with <code>{"detectiveOptions":{"ts":{"skipTypeImports":true}}}</code>. After that it printed <code>No circular dependency found!</code>. If your CI fails on cycles that only exist in types, that setting is the first thing I would check.</p>
 
 <figure><img src="https://aisaaswithmustafa.com/blog/images/circular-dependency-javascript-team-refactor-planning.jpg" alt="Two developers discussing a code refactor in front of a whiteboard with sticky notes and a laptop on the table" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Agree on which way the arrows point before you move any code. Most fixes are a decision about direction.</figcaption></figure>
+
+<h2>The cycle that runs fine, until you swap two lines</h2>
+
+<p>Not every cycle breaks. Here is one that does not, and it is the kind I see most. A <code>ui</code> folder has an <code>index.js</code> that re-exports <code>button.js</code> and <code>modal.js</code> (a barrel file). The modal imports <code>Button</code> from that same <code>index.js</code>, which is a very natural thing to write.</p>
+
+<pre><code>// ui/index.js
+export { Button } from "./button.js";
+export { Modal } from "./modal.js";
+
+// ui/modal.js
+import { Button } from "./index.js";
+export const Modal = (t) =&gt; "Modal " + Button(t);</code></pre>
+
+<p>With a <code>main.js</code> that calls <code>Modal("ok")</code>, Node printed <code>Modal [ok]</code>, and madge reported <code>ui/index.js &gt; ui/modal.js</code>. Nothing is broken, because <code>Button</code> is only used when the function is called, long after every file has loaded.</p>
+
+<p>Then I changed two things. I added a top-level line to <code>modal.js</code>, <code>export const first = Button("a")</code>, and I swapped the two export lines in <code>index.js</code> so the modal came first. Node threw this:</p>
+
+<pre><code>ReferenceError: Cannot access 'Button' before initialization</code></pre>
+
+<p>With the original export order and the same top-level line, it still worked. So the only difference between a working app and a crash was the order of two lines in a file that looks harmless. That is why I call this a time bomb, not a bug. I do not stop everything to fix cycles like this. I fix them the next time I touch the folder, and I import <code>./button.js</code> directly instead of going through the barrel.</p>
 
 <h2>Stop circular dependencies from coming back</h2>
 
@@ -166,13 +212,13 @@ export const toMoney = (n, currency) =&gt; n.toFixed(2) + " " + currency;</code>
 <li><strong>Keep a clear direction.</strong> Low-level files (constants, types, small helpers) should not import high-level files (pages, services). If a helper needs something from a page, the helper is in the wrong place.</li>
 </ul>
 
-<p>An index file that re-exports everything in a folder (a barrel file) is a common cause too. It makes every file in the folder depend on every other file. If you see cycles that make no sense, check the barrel first.</p>
+
 
 <h2>My recommendation</h2>
 
 <p>Do not wait for the crash. Run <code>madge --circular</code> on your project once today and see what it prints. If it prints nothing, add it to CI so it stays that way. If it prints a list, start with the shortest cycle and use fix number one, because it is the safest. Use a graph when you need to explain the problem to someone else, or when the list is too long to read.</p>
 
-<p>I build and review SaaS codebases where this kind of clean-up matters, because tangled imports make every later change slower. If you want a second pair of eyes on your project structure, <a href="https://aisaaswithmustafa.com/#contact">get in touch</a>, or see how I work on <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">SaaS product builds</a>. If you are also checking how your code scales, my guide to <a href="https://aisaaswithmustafa.com/blog/big-o-calculator-javascript.html">Big O notation in JavaScript</a> covers time and space complexity in the same plain style.</p>]]></content:encoded>
+<p>I build and review SaaS codebases where this kind of clean-up matters, because tangled imports make every later change slower. If you want a second pair of eyes on your project structure, <a href="https://aisaaswithmustafa.com/#contact">get in touch</a>, or see how I work on <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">SaaS product builds</a>. For how your code scales, see my guide to <a href="https://aisaaswithmustafa.com/blog/big-o-calculator-javascript.html">Big O notation in JavaScript</a>.</p>]]></content:encoded>
     </item>
     <item>
       <title>AI Agent Cost: Build Price, Run Cost and How to Cap It</title>
@@ -371,7 +417,11 @@ async function runTask(
 
 <p>Put the shared pile in a new <code>AGENTS.md</code> at the root of the repository. Keep exact, boring rules. "Run <code>npm run build:css</code> after any class change" helps an agent. "Write clean code" does not.</p>
 
-<p>Check the size before you move on. Codex stops adding files once the combined size reaches 32 KiB by default. My own AGENTS.md is about 54 KB, so it is already past that limit, and anything near the end could be cut off. Trim history out of the file, or raise <code>project_doc_max_bytes</code> in <code>~/.codex/config.toml</code> as a personal stopgap.</p>
+<p>Check the size before you move on. Codex stops adding files once the combined size reaches 32 KiB by default. My own AGENTS.md is 56,918 bytes, so it is already past that limit, and anything near the end could be cut off.</p>
+
+<p>I checked where a 32 KiB cut would land in my own file. AGENTS.md is 56,918 bytes, and byte 32,768 falls on line 188 of 331. The sections below that line are the SEO conventions, Search Console notes, LinkedIn and DEV posting rules, the backlink routine and the IndexNow notes. That is 10 of my 25 headings, and they are the operational rules an agent needs when it publishes. I worked this out by counting bytes, not by running Codex, because my Codex usage limit was reached. If you want proof for your own file, run the same count and then ask Codex which rules it can see.</p>
+
+<p>Either way, the fix is the same. Trim history out of the file, or raise <code>project_doc_max_bytes</code> in <code>~/.codex/config.toml</code> as a personal stopgap.</p>
 
 <h3>Step 3: Shrink CLAUDE.md to an import</h3>
 
@@ -553,9 +603,11 @@ project_doc_max_bytes = 65536</code></pre>
 
 <p>If you want to start from a clean file, my free <a href="https://aisaaswithmustafa.com/tools/agents-md-generator.html">AGENTS.md Generator and Checker</a> builds an AGENTS.md for common stacks and a matching CLAUDE.md that imports it. It runs in your browser and uploads nothing.</p>
 
-<h2>What I learned from a 321-line AGENTS.md</h2>
+<h2>What I learned from a 331-line AGENTS.md</h2>
 
-<p>The AGENTS.md in this website's repository started in July 2026 with a few notes about the build step and the blog pipeline. Today it is 321 lines and about 54 KB. That is well over Claude Code's 200-line guidance and well over the 32 KiB that Codex reads by default. I let it grow because every agent session added "one more note", and almost none of them removed anything.</p>
+<p>The AGENTS.md in this website's repository started in July 2026 with a few notes about the build step and the blog pipeline. Today it is 331 lines and 56,918 bytes. That is well over Claude Code's 200-line guidance and well over the 32 KiB that Codex reads by default. I let it grow because every agent session added "one more note", and almost none of them removed anything.</p>
+
+<p>I measured what that growth costs. If an agent stops reading at 32 KiB, the cut lands on line 188 of 331, and 10 of my 25 headings sit below it: the SEO conventions, the Search Console notes, the LinkedIn and DEV posting rules, the backlink routine and the IndexNow notes. The three rules that matter most (never push without a yes, never commit secrets, rebuild the CSS) are all in the first 15 KB, so they survive. The rule about short draft branch names starts about 600 bytes before the cut, which is luck, not design. I counted bytes to get these numbers and did not run a live Codex session, so treat the cut line as what the documented limit implies.</p>
 
 <figure><img src="https://aisaaswithmustafa.com/blog/images/developer-editing-agents-md-rules-notebook.jpg" alt="Software developer trimming a long list of project rules in a notebook next to a laptop" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Most of a long instruction file is history. The rules that matter fit on one page.</figcaption></figure>
 

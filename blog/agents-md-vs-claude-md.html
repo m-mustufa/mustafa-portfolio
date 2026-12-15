@@ -141,7 +141,7 @@
                     <li><a href="#agents-md-vs-claude-md-the-short-answer">AGENTS.md vs CLAUDE.md: the short answer</a></li>
                     <li><a href="#how-each-coding-agent-finds-its-instructions">How each coding agent finds its instructions</a></li>
                     <li><a href="#the-setup-i-recommend-one-agents-md-and-a-thin-claude-md">The setup I recommend: one AGENTS.md and a thin CLAUDE.md</a></li>
-                    <li><a href="#what-i-learned-from-a-321-line-agents-md">What I learned from a 321-line AGENTS.md</a></li>
+                    <li><a href="#what-i-learned-from-a-331-line-agents-md">What I learned from a 331-line AGENTS.md</a></li>
                     <li><a href="#common-questions-about-agents-md-and-claude-md">Common questions about AGENTS.md and CLAUDE.md</a></li>
                     <li><a href="#my-recommendation">My recommendation</a></li>
                 </ol>
@@ -230,9 +230,11 @@ project_doc_max_bytes = 65536</code></pre>
 
 <p>If you want to start from a clean file, my free <a href="/tools/agents-md-generator.html">AGENTS.md Generator and Checker</a> builds an AGENTS.md for common stacks and a matching CLAUDE.md that imports it. It runs in your browser and uploads nothing.</p>
 
-<h2 class="scroll-mt-28" id="what-i-learned-from-a-321-line-agents-md">What I learned from a 321-line AGENTS.md</h2>
+<h2 class="scroll-mt-28" id="what-i-learned-from-a-331-line-agents-md">What I learned from a 331-line AGENTS.md</h2>
 
-<p>The AGENTS.md in this website's repository started in July 2026 with a few notes about the build step and the blog pipeline. Today it is 321 lines and about 54 KB. That is well over Claude Code's 200-line guidance and well over the 32 KiB that Codex reads by default. I let it grow because every agent session added "one more note", and almost none of them removed anything.</p>
+<p>The AGENTS.md in this website's repository started in July 2026 with a few notes about the build step and the blog pipeline. Today it is 331 lines and 56,918 bytes. That is well over Claude Code's 200-line guidance and well over the 32 KiB that Codex reads by default. I let it grow because every agent session added "one more note", and almost none of them removed anything.</p>
+
+<p>I measured what that growth costs. If an agent stops reading at 32 KiB, the cut lands on line 188 of 331, and 10 of my 25 headings sit below it: the SEO conventions, the Search Console notes, the LinkedIn and DEV posting rules, the backlink routine and the IndexNow notes. The three rules that matter most (never push without a yes, never commit secrets, rebuild the CSS) are all in the first 15 KB, so they survive. The rule about short draft branch names starts about 600 bytes before the cut, which is luck, not design. I counted bytes to get these numbers and did not run a live Codex session, so treat the cut line as what the documented limit implies.</p>
 
 <figure><img src="images/developer-editing-agents-md-rules-notebook.jpg" alt="Software developer trimming a long list of project rules in a notebook next to a laptop" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Most of a long instruction file is history. The rules that matter fit on one page.</figcaption></figure>
 

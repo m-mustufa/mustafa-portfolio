@@ -201,7 +201,11 @@
 
 <p>Put the shared pile in a new <code>AGENTS.md</code> at the root of the repository. Keep exact, boring rules. "Run <code>npm run build:css</code> after any class change" helps an agent. "Write clean code" does not.</p>
 
-<p>Check the size before you move on. Codex stops adding files once the combined size reaches 32 KiB by default. My own AGENTS.md is about 54 KB, so it is already past that limit, and anything near the end could be cut off. Trim history out of the file, or raise <code>project_doc_max_bytes</code> in <code>~/.codex/config.toml</code> as a personal stopgap.</p>
+<p>Check the size before you move on. Codex stops adding files once the combined size reaches 32 KiB by default. My own AGENTS.md is 56,918 bytes, so it is already past that limit, and anything near the end could be cut off.</p>
+
+<p>I checked where a 32 KiB cut would land in my own file. AGENTS.md is 56,918 bytes, and byte 32,768 falls on line 188 of 331. The sections below that line are the SEO conventions, Search Console notes, LinkedIn and DEV posting rules, the backlink routine and the IndexNow notes. That is 10 of my 25 headings, and they are the operational rules an agent needs when it publishes. I worked this out by counting bytes, not by running Codex, because my Codex usage limit was reached. If you want proof for your own file, run the same count and then ask Codex which rules it can see.</p>
+
+<p>Either way, the fix is the same. Trim history out of the file, or raise <code>project_doc_max_bytes</code> in <code>~/.codex/config.toml</code> as a personal stopgap.</p>
 
 <h3>Step 3: Shrink CLAUDE.md to an import</h3>
 
