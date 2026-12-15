@@ -234,7 +234,7 @@ project_doc_max_bytes = 65536</code></pre>
 
 <p>The AGENTS.md in this website's repository started in July 2026 with a few notes about the build step and the blog pipeline. Today it is 331 lines and 56,918 bytes. That is well over Claude Code's 200-line guidance and well over the 32 KiB that Codex reads by default. I let it grow because every agent session added "one more note", and almost none of them removed anything.</p>
 
-<p>I measured what that growth costs. If an agent stops reading at 32 KiB, the cut lands on line 188 of 331, and 10 of my 25 headings sit below it: the SEO conventions, the Search Console notes, the LinkedIn and DEV posting rules, the backlink routine and the IndexNow notes. The three rules that matter most (never push without a yes, never commit secrets, rebuild the CSS) are all in the first 15 KB, so they survive. The rule about short draft branch names starts about 600 bytes before the cut, which is luck, not design. I counted bytes to get these numbers and did not run a live Codex session, so treat the cut line as what the documented limit implies.</p>
+<p>I measured what that growth costs. If an agent stops reading at 32 KiB, the cut lands on line 188 of 331, and 10 of my 25 headings sit below it, including the SEO, LinkedIn and backlink rules. The rules that matter most (never push without a yes, never commit secrets, rebuild the CSS) are in the first 15 KB, so they survive. I counted bytes and did not run a live Codex session, so treat the cut line as what the documented limit implies.</p>
 
 <figure><img src="images/developer-editing-agents-md-rules-notebook.jpg" alt="Software developer trimming a long list of project rules in a notebook next to a laptop" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Most of a long instruction file is history. The rules that matter fit on one page.</figcaption></figure>
 
@@ -256,14 +256,6 @@ project_doc_max_bytes = 65536</code></pre>
 
 <p>A big part of my file is a record of what happened: which post went live on which day, which bug was fixed in which commit. Agents need some of that context, but not on every task. My plan is to keep AGENTS.md for rules and commands, and move the history into a separate handoff file that an agent reads only when it needs it. If you use Claude Code, the <code>.claude/rules/</code> folder is another way to split rules that only apply to some files.</p>
 
-<h3>Treat it as a public file</h3>
-
-<p>AGENTS.md is committed to your repository. My site's repository is mirrored to a public GitHub repo, so anything in that file is public. Never put API keys, tokens, client names or private notes in it. Write where a secret lives ("keys are in Netlify environment variables"), never the secret itself. The checker in my tool flags lines that look like leaked keys for exactly this reason.</p>
-
-<h3>Check what your agent actually loaded</h3>
-
-<p>Do not assume an agent read your file. In Claude Code, run <code>/context all</code> and look at the list under Memory files. In Codex, ask it to summarize the current instructions, and it should list the files it loaded in order. If a rule is missing, it is usually a file name, a folder or a size limit problem, not the agent ignoring you.</p>
-
 <h2 class="scroll-mt-28" id="common-questions-about-agents-md-and-claude-md">Common questions about AGENTS.md and CLAUDE.md</h2>
 
 <p>These are the questions people ask most about these two files. I checked the Copilot and Antigravity answers against their official docs on 8 December 2026. These tools change often, so open the linked page before you rely on a detail.</p>
@@ -271,10 +263,6 @@ project_doc_max_bytes = 65536</code></pre>
 <h3>Does Codex have a CLAUDE.md?</h3>
 
 <p>No. The Codex file is AGENTS.md. Codex does not look for CLAUDE.md unless you list that name in <code>project_doc_fallback_filenames</code>, and that is a setting on your own machine. If a repository only has a CLAUDE.md, move the real rules into AGENTS.md and make CLAUDE.md import it, as shown above.</p>
-
-<h3>Can I give my CLAUDE.md to Codex?</h3>
-
-<p>You can copy its content into AGENTS.md, but read it first. Lines such as "use plan mode" only make sense in Claude Code, and an <code>@path</code> import line means nothing to Codex, so paste the real text instead of the import.</p>
 
 <h3>Does GitHub Copilot use AGENTS.md or CLAUDE.md?</h3>
 
@@ -284,21 +272,9 @@ project_doc_max_bytes = 65536</code></pre>
 
 <p>Antigravity reads <code>GEMINI.md</code> or <code>AGENTS.md</code>. Its <a href="https://antigravity.google/docs/rules" target="_blank" rel="noopener noreferrer">rules docs</a> list AGENTS.md, GEMINI.md and <code>.agents/rules/*.md</code> in the project folder or any parent folder up to the repository root, and they do not mention CLAUDE.md. Files are limited to 24,000 bytes each. The docs say rules are cumulative but do not say which file wins in a conflict, so do not put conflicting rules in both files. When I tested the Antigravity CLI in one of my own projects, it loaded that project's AGENTS.md.</p>
 
-<h3>What is the .agents folder, and is it the same as .claude?</h3>
-
-<p>It is not a shared standard for instructions. Codex looks for skills in <code>.agents/skills</code> (see the <a href="https://developers.openai.com/codex/skills" target="_blank" rel="noopener noreferrer">Codex skills docs</a>), and Antigravity reads rules from <code>.agents/rules</code>. Claude Code keeps its own files in <code>.claude/</code>. I did not verify whether OpenCode or other tools read <code>.agents</code>, so check their docs. For rules every tool should follow, a root AGENTS.md is still the safest place.</p>
-
-<h3>Is a Claude agent just a CLAUDE.md file?</h3>
-
-<p>No. CLAUDE.md is instruction text that Claude Code loads at the start of every session. Files in <code>.claude/agents/</code> define subagents, which are helpers with their own role and instructions. They do different jobs.</p>
-
 <h3>Is AGENTS.md replacing CLAUDE.md?</h3>
 
 <p>Not in the docs I read. Claude Code still uses CLAUDE.md, and since version 2.1.277 it falls back to AGENTS.md only when no CLAUDE.md exists. AGENTS.md is the file most tools share, which is why I keep my rules there.</p>
-
-<h3>Is it safe to share my whole CLAUDE.md?</h3>
-
-<p>Only after you clean it. Remove keys, tokens, client names and private paths first, and treat the file as public, as explained in the section above.</p>
 
 <h2 class="scroll-mt-28" id="my-recommendation">My recommendation</h2>
 
