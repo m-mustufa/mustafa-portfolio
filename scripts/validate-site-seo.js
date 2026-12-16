@@ -230,6 +230,7 @@ if (!sitemap.includes(`${SITE_URL}/ai-saas-development-services.html`)) {
   errors.push("sitemap.xml: global AI SaaS service landing page is missing");
 }
 if (!sitemap.includes(`${SITE_URL}/pricing.html`)) errors.push("sitemap.xml: pricing page is missing");
+if (!sitemap.includes(`${SITE_URL}/pakistan.html`)) errors.push("sitemap.xml: Pakistan page is missing");
 if (!homeHtml.includes('href="/pricing.html"')) errors.push("index.html: pricing page is not internally linked");
 {
   const pricingHtml = fs.readFileSync(path.join(ROOT, "pricing.html"), "utf8");
@@ -277,10 +278,6 @@ const noindexUtilityPages = [
   {
     file: "tools/import-graph-report.html",
     canonical: `${SITE_URL}/tools/import-graph-report.html`,
-  },
-  {
-    file: "pakistan.html",
-    canonical: `${SITE_URL}/pakistan.html`,
   },
 ];
 for (const utilPage of noindexUtilityPages) {
