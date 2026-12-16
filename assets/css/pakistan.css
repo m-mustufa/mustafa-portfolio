@@ -6,7 +6,7 @@
 .pk-meta { margin-top: 1.5rem; min-height: 4.25rem; }
 .pk-caption { display: none; }
 .pk-caption.is-active { display: block; animation: pk-fade 0.6s ease; }
-.pk-dots { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.pk-dots { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .pk-dot { width: 0.6rem; height: 0.6rem; border-radius: 999px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.25); cursor: pointer; transition: width 0.3s ease, background 0.3s ease; }
 .pk-dot.is-active { width: 1.75rem; background: #22d3ee; }
 .pk-facts { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
