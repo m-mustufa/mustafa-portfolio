@@ -278,6 +278,10 @@ const noindexUtilityPages = [
     file: "tools/import-graph-report.html",
     canonical: `${SITE_URL}/tools/import-graph-report.html`,
   },
+  {
+    file: "pakistan.html",
+    canonical: `${SITE_URL}/pakistan.html`,
+  },
 ];
 for (const utilPage of noindexUtilityPages) {
   const utilPath = path.join(ROOT, utilPage.file);
