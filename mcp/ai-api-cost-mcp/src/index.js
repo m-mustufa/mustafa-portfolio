@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { CALCULATOR_PAGE, PRESETS, calculateEstimate, currentModels, findModel, getRateTable } from "./pricing.js";
+import { CALCULATOR_PAGE, PRESETS, calculateEstimate, currentModels, findModel, getRateTable, staleRatesNote } from "./pricing.js";
 
 const { version } = createRequire(import.meta.url)("../package.json");
 
@@ -72,8 +72,10 @@ function workloadLine(values) {
 }
 
 function rateFooter(table, extra = []) {
+  const stale = staleRatesNote(table);
   return [
     ...extra,
+    ...(stale ? [stale] : []),
     `Rates verified ${table.verifiedAt} against official provider pricing pages (source: ${table.origin}).`,
     `Planning estimate, not a billing guarantee. Web version: ${CALCULATOR_PAGE}`,
   ].join("\n");

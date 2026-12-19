@@ -70,6 +70,19 @@ async function loadRateTable() {
 }
 
 // Applies promotional end dates, exactly like the web page does.
+export const STALE_AFTER_DAYS = 30;
+
+// A plain-language warning when the rates were verified long ago, for example
+// when the live rates file could not be fetched and an old bundled copy is used.
+// AI_API_COST_MCP_TODAY (YYYY-MM-DD) overrides today's date, for tests only.
+export function staleRatesNote(table, now = process.env.AI_API_COST_MCP_TODAY ? new Date(process.env.AI_API_COST_MCP_TODAY) : new Date()) {
+  const verified = new Date(table.verifiedAt);
+  if (Number.isNaN(verified.getTime()) || Number.isNaN(now.getTime())) return "";
+  const days = Math.floor((now - verified) / 86400000);
+  if (days <= STALE_AFTER_DAYS) return "";
+  return `Warning: these rates were verified ${days} days ago (${table.origin}), so they may be out of date. Check the provider pricing pages, or update the package, before relying on them.`;
+}
+
 export function currentModels(table, now = new Date()) {
   return table.models.map((model) => withCurrentRates(model, now));
 }

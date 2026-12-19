@@ -15,7 +15,7 @@ const calc = createRequire(import.meta.url)("../src/calculator.cjs");
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [path.join(here, "..", "src", "index.js")],
-  env: { ...process.env, AI_API_COST_MCP_OFFLINE: process.env.LIVE === "1" ? "0" : "1" },
+  env: { ...process.env, AI_API_COST_MCP_OFFLINE: process.env.LIVE === "1" ? "0" : "1", AI_API_COST_MCP_TODAY: calc.RATES_VERIFIED },
   stderr: "pipe",
 });
 const client = new Client({ name: "smoke-test", version: "1.0.0" });
@@ -63,6 +63,27 @@ const ranking = cmp.structuredContent.ranking;
 assert.equal(ranking.length, calc.MODELS.length);
 for (let i = 1; i < ranking.length; i += 1) assert.ok(ranking[i - 1].apiCost <= ranking[i].apiCost);
 console.log(`compare_models: ${ranking.length} models ranked; cheapest ${ranking[0].name}, most expensive ${ranking.at(-1).name}`);
+
+// No stale-rates warning while the rates are fresh (the main client runs on today's date)
+assert.ok(!est.content[0].text.includes("may be out of date"), "fresh rates must not carry a stale warning");
+console.log("stale warning: absent while rates are fresh");
+
+// A second server whose clock is far past the verified date must warn
+const staleTransport = new StdioClientTransport({
+  command: process.execPath,
+  args: [path.join(here, "..", "src", "index.js")],
+  env: { ...process.env, AI_API_COST_MCP_OFFLINE: "1", AI_API_COST_MCP_TODAY: "2099-01-01" },
+  stderr: "pipe",
+});
+const staleClient = new Client({ name: "smoke-test-stale", version: "1.0.0" });
+await staleClient.connect(staleTransport);
+for (const [name, args] of [["list_models", {}], ["estimate_cost", {}], ["compare_models", {}]]) {
+  const res = await staleClient.callTool({ name, arguments: args });
+  assert.ok(!res.isError, res.content?.[0]?.text);
+  assert.match(res.content[0].text, /may be out of date/, `${name} must warn about old rates`);
+}
+await staleClient.close();
+console.log("stale warning: shown by list_models, estimate_cost and compare_models when rates are old");
 
 console.log("\n--- sample estimate_cost output ---\n" + est.content[0].text);
 await client.close();
