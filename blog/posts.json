@@ -21,7 +21,10 @@
     "relatedSlugs": [
       "big-o-calculator-javascript",
       "scalable-nodejs-apis-modern-saas-2026",
-      "build-mcp-server"
+      "build-mcp-server",
+      "shopify-ai-store-builder-custom-app",
+      "gemini-api-groq-fallback-nodejs",
+      "offline-first-react-pwa-tanstack-query"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "circular-dependency-javascript-social.jpg",
@@ -51,7 +54,10 @@
     "relatedSlugs": [
       "openai-claude-gemini-api-pricing",
       "ai-agent-vs-chatbot",
-      "openai-agents-api-saas-production-guide"
+      "openai-agents-api-saas-production-guide",
+      "claude-md-for-codex",
+      "mcp-vs-rest-api-ai-agents",
+      "ai-job-application-agent-human-review"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "ai-agent-cost-social.jpg",
@@ -85,7 +91,10 @@
     "relatedSlugs": [
       "agents-md-vs-claude-md",
       "claude-code-vs-codex-ai-coding-agents-2026",
-      "build-mcp-server"
+      "build-mcp-server",
+      "ai-agent-cost",
+      "circular-dependency-javascript",
+      "openai-claude-gemini-api-pricing"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -112,7 +121,10 @@
     "relatedSlugs": [
       "claude-code-vs-codex-ai-coding-agents-2026",
       "build-mcp-server",
-      "mcp-server-authentication"
+      "mcp-server-authentication",
+      "claude-md-for-codex",
+      "ai-agent-cost",
+      "gemini-api-groq-fallback-nodejs"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -138,7 +150,10 @@
     "relatedSlugs": [
       "build-mcp-server",
       "mcp-server-security-uae-ai-saas",
-      "mcp-vs-rest-api-ai-agents"
+      "mcp-vs-rest-api-ai-agents",
+      "ai-saas-development-strategies-uae-startups-2026",
+      "shopify-ai-store-builder-custom-app",
+      "scalable-nodejs-apis-modern-saas-2026"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -165,7 +180,10 @@
     "relatedSlugs": [
       "mcp-vs-rest-api-ai-agents",
       "mcp-server-security-uae-ai-saas",
-      "openai-claude-gemini-api-pricing"
+      "openai-claude-gemini-api-pricing",
+      "mcp-server-authentication",
+      "gemini-api-groq-fallback-nodejs",
+      "circular-dependency-javascript"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "build-mcp-server-social.jpg",
@@ -195,7 +213,10 @@
     "relatedSlugs": [
       "stripe-per-seat-billing-multi-tenant-saas",
       "firestore-vs-supabase-offline-first-react-apps",
-      "openai-claude-gemini-api-pricing"
+      "openai-claude-gemini-api-pricing",
+      "stripe-fraud-prevention-ai-saas",
+      "claude-code-vs-codex-ai-coding-agents-2026",
+      "adhics-v2-healthcare-saas-abu-dhabi"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "saas-mvp-cost-social.jpg",
@@ -226,7 +247,10 @@
     "relatedSlugs": [
       "scalable-nodejs-apis-modern-saas-2026",
       "tesla-roadster-web-application-performance",
-      "claude-code-vs-codex-ai-coding-agents-2026"
+      "claude-code-vs-codex-ai-coding-agents-2026",
+      "circular-dependency-javascript",
+      "indexnow-submit-site-to-bing",
+      "extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "big-o-calculator-javascript-social.jpg",
@@ -256,7 +280,10 @@
     "relatedSlugs": [
       "gemini-api-groq-fallback-nodejs",
       "openai-agents-api-saas-production-guide",
-      "stripe-per-seat-billing-multi-tenant-saas"
+      "stripe-per-seat-billing-multi-tenant-saas",
+      "saas-mvp-cost",
+      "claude-md-for-codex",
+      "build-mcp-server"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "openai-claude-gemini-api-pricing-social.jpg",
@@ -287,7 +314,10 @@
     "relatedSlugs": [
       "stripe-webhooks-nextjs-saas-idempotency",
       "hire-full-stack-developer-uae-guide",
-      "web-design-dubai-arabic-english-websites"
+      "web-design-dubai-arabic-english-websites",
+      "indexnow-submit-site-to-bing",
+      "circular-dependency-javascript",
+      "big-o-calculator-javascript"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "shopify-ai-store-builder-custom-app-social.jpg",
@@ -317,7 +347,10 @@
     "relatedSlugs": [
       "mcp-vs-rest-api-ai-agents",
       "scalable-nodejs-apis-modern-saas-2026",
-      "ai-agent-vs-chatbot"
+      "ai-agent-vs-chatbot",
+      "agents-md-vs-claude-md",
+      "claude-md-for-codex",
+      "saas-mvp-cost"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -347,7 +380,10 @@
     "relatedSlugs": [
       "tesla-roadster-web-application-performance",
       "nextjs-security-checklist-2026",
-      "web-design-dubai-arabic-english-websites"
+      "web-design-dubai-arabic-english-websites",
+      "big-o-calculator-javascript",
+      "extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization",
+      "shopify-ai-store-builder-custom-app"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -374,7 +410,10 @@
     "relatedSlugs": [
       "mcp-server-security-uae-ai-saas",
       "ai-agent-vs-chatbot",
-      "openai-agents-api-saas-production-guide"
+      "openai-agents-api-saas-production-guide",
+      "mcp-server-authentication",
+      "build-mcp-server",
+      "ai-agent-cost"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -400,7 +439,10 @@
     "relatedSlugs": [
       "offline-first-react-pwa-tanstack-query",
       "supabase-rls-multi-role-apps",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "secure-custom-software-uae-rbac-cloud-architecture-2026",
+      "uae-einvoicing-saas-integration",
+      "uae-wcag-2-2-website-accessibility-checklist"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -427,7 +469,10 @@
     "relatedSlugs": [
       "openai-agents-api-saas-production-guide",
       "ai-agent-vs-chatbot",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "circular-dependency-javascript",
+      "agents-md-vs-claude-md",
+      "build-mcp-server"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -453,7 +498,10 @@
     "relatedSlugs": [
       "supabase-rls-multi-role-apps",
       "mcp-server-security-uae-ai-saas",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "uae-einvoicing-saas-integration",
+      "dubai-ai-seal-ai-saas-guide",
+      "secure-agentic-ai-uae-workflows-2026"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -480,7 +528,10 @@
     "relatedSlugs": [
       "stripe-webhooks-nextjs-saas-idempotency",
       "uae-open-finance-api-integration",
-      "hire-full-stack-developer-uae-guide"
+      "hire-full-stack-developer-uae-guide",
+      "ai-saas-development-strategies-uae-startups-2026",
+      "web-design-dubai-arabic-english-websites",
+      "mcp-server-authentication"
     ],
     "serviceLandingPage": "/"
   },
@@ -507,7 +558,10 @@
     "relatedSlugs": [
       "uae-wcag-2-2-website-accessibility-checklist",
       "arabic-ai-chatbot-abu-dhabi",
-      "uae-pdpl-compliance-saas"
+      "uae-pdpl-compliance-saas",
+      "saas-mvp-cost",
+      "tesla-roadster-web-application-performance",
+      "secure-custom-software-uae-rbac-cloud-architecture-2026"
     ],
     "serviceLandingPage": "/"
   },
@@ -534,7 +588,10 @@
     "relatedSlugs": [
       "secure-agentic-ai-uae-workflows-2026",
       "agentic-ai-uae-businesses-production-guide",
-      "hire-full-stack-developer-uae-guide"
+      "hire-full-stack-developer-uae-guide",
+      "scalable-nodejs-apis-modern-saas-2026",
+      "stripe-fraud-prevention-ai-saas",
+      "mcp-server-authentication"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -561,7 +618,10 @@
     "relatedSlugs": [
       "stripe-webhooks-nextjs-saas-idempotency",
       "offline-first-react-pwa-tanstack-query",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "ai-job-application-agent-human-review",
+      "agents-md-vs-claude-md",
+      "claude-md-for-codex"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -585,7 +645,10 @@
     "relatedSlugs": [
       "agentic-ai-uae-businesses-production-guide",
       "mcp-server-security-uae-ai-saas",
-      "uae-pdpl-compliance-saas"
+      "uae-pdpl-compliance-saas",
+      "secure-custom-software-uae-rbac-cloud-architecture-2026",
+      "uae-wcag-2-2-website-accessibility-checklist",
+      "uae-open-finance-api-integration"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -610,7 +673,10 @@
     "relatedSlugs": [
       "ai-job-application-agent-human-review",
       "openai-agents-api-saas-production-guide",
-      "agentic-ai-uae-businesses-production-guide"
+      "agentic-ai-uae-businesses-production-guide",
+      "ai-agent-cost",
+      "mcp-vs-rest-api-ai-agents",
+      "ai-saas-development-strategies-uae-startups-2026"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -635,7 +701,10 @@
     "relatedSlugs": [
       "agentic-ai-uae-businesses-production-guide",
       "openai-agents-api-saas-production-guide",
-      "uae-pdpl-compliance-saas"
+      "uae-pdpl-compliance-saas",
+      "mcp-server-authentication",
+      "build-mcp-server",
+      "mcp-vs-rest-api-ai-agents"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -660,7 +729,10 @@
     "relatedSlugs": [
       "nextjs-security-checklist-2026",
       "hire-full-stack-developer-uae-guide",
-      "uae-pdpl-compliance-saas"
+      "uae-pdpl-compliance-saas",
+      "shopify-ai-store-builder-custom-app",
+      "web-design-dubai-arabic-english-websites",
+      "dubai-ai-seal-ai-saas-guide"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -684,7 +756,10 @@
     "relatedSlugs": [
       "mcp-server-security-uae-ai-saas",
       "uae-wcag-2-2-website-accessibility-checklist",
-      "openai-agents-api-saas-production-guide"
+      "openai-agents-api-saas-production-guide",
+      "secure-agentic-ai-uae-workflows-2026",
+      "ai-job-application-agent-human-review",
+      "dubai-ai-seal-ai-saas-guide"
     ],
     "modifiedDateIso": "2026-10-21T00:00:00.000Z",
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
@@ -709,7 +784,10 @@
     "relatedSlugs": [
       "uae-pass-nextjs-nodejs-integration",
       "uae-pdpl-compliance-saas",
-      "stripe-webhooks-nextjs-saas-idempotency"
+      "stripe-webhooks-nextjs-saas-idempotency",
+      "uae-einvoicing-saas-integration",
+      "secure-agentic-ai-uae-workflows-2026",
+      "agentic-ai-uae-businesses-production-guide"
     ],
     "modifiedDateIso": "2026-10-21T00:00:00.000Z",
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
@@ -734,7 +812,10 @@
     "relatedSlugs": [
       "stripe-per-seat-billing-multi-tenant-saas",
       "stripe-fraud-prevention-ai-saas",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "ai-job-application-agent-human-review",
+      "big-o-calculator-javascript",
+      "uae-pass-nextjs-nodejs-integration"
     ],
     "modifiedDateIso": "2026-10-21T00:00:00.000Z",
     "serviceLandingPage": "/ai-saas-development-services.html"
@@ -760,7 +841,10 @@
     "relatedSlugs": [
       "openai-agents-api-saas-production-guide",
       "hire-full-stack-developer-uae-guide",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "ai-agent-cost",
+      "ai-agent-vs-chatbot",
+      "agentic-ai-uae-businesses-production-guide"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -786,7 +870,10 @@
     "relatedSlugs": [
       "stripe-per-seat-billing-multi-tenant-saas",
       "stripe-webhooks-nextjs-saas-idempotency",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "saas-mvp-cost",
+      "claude-code-vs-codex-ai-coding-agents-2026",
+      "openai-agents-api-saas-production-guide"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -812,7 +899,10 @@
     "relatedSlugs": [
       "dubai-ai-seal-ai-saas-guide",
       "arabic-ai-chatbot-abu-dhabi",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "secure-agentic-ai-uae-workflows-2026",
+      "stripe-fraud-prevention-ai-saas",
+      "claude-code-vs-codex-ai-coding-agents-2026"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -837,7 +927,10 @@
     "relatedSlugs": [
       "dubai-ai-seal-ai-saas-guide",
       "stripe-per-seat-billing-multi-tenant-saas",
-      "uae-pass-nextjs-nodejs-integration"
+      "uae-pass-nextjs-nodejs-integration",
+      "firestore-vs-supabase-offline-first-react-apps",
+      "secure-custom-software-uae-rbac-cloud-architecture-2026",
+      "uae-einvoicing-saas-integration"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -861,7 +954,10 @@
     "relatedSlugs": [
       "arabic-ai-chatbot-abu-dhabi",
       "uae-pdpl-compliance-saas",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "secure-custom-software-uae-rbac-cloud-architecture-2026",
+      "agentic-ai-uae-businesses-production-guide",
+      "web-design-dubai-arabic-english-websites"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -885,7 +981,10 @@
     "relatedSlugs": [
       "uae-pdpl-compliance-saas",
       "nextjs-security-checklist-2026",
-      "supabase-rls-multi-role-apps"
+      "supabase-rls-multi-role-apps",
+      "arabic-ai-chatbot-abu-dhabi",
+      "openai-claude-gemini-api-pricing",
+      "agents-md-vs-claude-md"
     ],
     "serviceLandingPage": "/full-stack-development-services-abu-dhabi.html"
   },
@@ -909,7 +1008,10 @@
     "relatedSlugs": [
       "uae-open-finance-api-integration",
       "adhics-v2-healthcare-saas-abu-dhabi",
-      "uae-pass-nextjs-nodejs-integration"
+      "uae-pass-nextjs-nodejs-integration",
+      "uae-wcag-2-2-website-accessibility-checklist",
+      "uae-einvoicing-saas-integration",
+      "tesla-roadster-web-application-performance"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -933,7 +1035,10 @@
     "relatedSlugs": [
       "dubai-ai-seal-ai-saas-guide",
       "uae-pdpl-compliance-saas",
-      "uae-pass-nextjs-nodejs-integration"
+      "uae-pass-nextjs-nodejs-integration",
+      "adhics-v2-healthcare-saas-abu-dhabi",
+      "shopify-ai-store-builder-custom-app",
+      "stripe-fraud-prevention-ai-saas"
     ],
     "serviceLandingPage": "/full-stack-development-services-abu-dhabi.html"
   },
@@ -956,7 +1061,10 @@
     "relatedSlugs": [
       "nextjs-security-checklist-2026",
       "uae-pdpl-compliance-saas",
-      "uae-open-finance-api-integration"
+      "uae-open-finance-api-integration",
+      "gemini-api-groq-fallback-nodejs",
+      "mcp-server-authentication",
+      "uae-einvoicing-saas-integration"
     ],
     "modifiedDateIso": "2026-10-21T00:00:00.000Z",
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
@@ -981,7 +1089,10 @@
     "relatedSlugs": [
       "uae-pass-nextjs-nodejs-integration",
       "uae-pdpl-compliance-saas",
-      "stripe-per-seat-billing-multi-tenant-saas"
+      "stripe-per-seat-billing-multi-tenant-saas",
+      "indexnow-submit-site-to-bing",
+      "uae-open-finance-api-integration",
+      "adhics-v2-healthcare-saas-abu-dhabi"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -1005,7 +1116,10 @@
     "relatedSlugs": [
       "supabase-rls-multi-role-apps",
       "uae-pass-nextjs-nodejs-integration",
-      "adhics-v2-healthcare-saas-abu-dhabi"
+      "adhics-v2-healthcare-saas-abu-dhabi",
+      "extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization",
+      "tesla-roadster-web-application-performance",
+      "mcp-server-security-uae-ai-saas"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -1029,7 +1143,10 @@
     "relatedSlugs": [
       "nextjs-security-checklist-2026",
       "supabase-rls-multi-role-apps",
-      "extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization"
+      "extjs-angularjs-to-modern-angular-migration-version-upgrade-v8-to-v19-enterprise-dashboard-modernization",
+      "firestore-vs-supabase-offline-first-react-apps",
+      "indexnow-submit-site-to-bing",
+      "big-o-calculator-javascript"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -1053,7 +1170,10 @@
     "relatedSlugs": [
       "nextjs-security-checklist-2026",
       "offline-first-react-pwa-tanstack-query",
-      "supabase-rls-multi-role-apps"
+      "supabase-rls-multi-role-apps",
+      "big-o-calculator-javascript",
+      "firestore-vs-supabase-offline-first-react-apps",
+      "indexnow-submit-site-to-bing"
     ]
   },
   {
@@ -1076,7 +1196,10 @@
     "relatedSlugs": [
       "uae-pdpl-compliance-saas",
       "nextjs-security-checklist-2026",
-      "stripe-per-seat-billing-multi-tenant-saas"
+      "stripe-per-seat-billing-multi-tenant-saas",
+      "ai-saas-development-strategies-uae-startups-2026",
+      "firestore-vs-supabase-offline-first-react-apps",
+      "mcp-server-authentication"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   },
@@ -1100,7 +1223,10 @@
     "relatedSlugs": [
       "supabase-rls-multi-role-apps",
       "stripe-webhooks-nextjs-saas-idempotency",
-      "nextjs-security-checklist-2026"
+      "nextjs-security-checklist-2026",
+      "saas-mvp-cost",
+      "ai-saas-development-strategies-uae-startups-2026",
+      "mcp-server-authentication"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   }

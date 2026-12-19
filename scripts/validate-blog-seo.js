@@ -68,7 +68,7 @@ for (const post of posts) {
     [html.includes('property="article:modified_time"'), "article modified time is missing"],
     [html.includes(`Published <time datetime="${post.publishDateIso}">${post.publishDate}</time>`), "visible published date does not match the manifest"],
     [countMatches(html, /property="article:tag"/g) >= 1, "article tags are missing"],
-    [countMatches(html, /class="article-related-card"/g) === 3, "must contain exactly three related article cards"],
+    [countMatches(html, /class="article-related-card"/g) >= 5, "must contain at least five related article cards"],
   ];
   for (const [passed, message] of checks) if (!passed) errors.push(`${relativePath}: ${message}`);
 

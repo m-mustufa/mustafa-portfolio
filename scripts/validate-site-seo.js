@@ -348,6 +348,55 @@ for (const file of legacyHostnameFiles) {
   }
 }
 
+// Internal linking: every indexable page needs real links pointing at it from the
+// body of other pages (header, footer and nav links do not count).
+{
+  const MIN_BODY_INBOUND = 2;
+  const htmlFiles = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== "assets") walk(full);
+      } else if (entry.name.endsWith(".html")) htmlFiles.push(full);
+    }
+  })(ROOT);
+  const toUrl = (file) => "/" + path.relative(ROOT, file).replace(/\\/g, "/").replace(/index\.html$/, "");
+  const normUrl = (href, from) => {
+    if (/^(mailto:|tel:|javascript:|#)/.test(href)) return null;
+    let url = href.split("#")[0].split("?")[0];
+    if (/^https?:\/\//.test(url)) {
+      if (!url.startsWith(SITE_URL)) return null;
+      url = url.slice(SITE_URL.length) || "/";
+    } else if (!url.startsWith("/")) {
+      url = path.posix.normalize(path.posix.join(path.posix.dirname(from === "/" ? "/x" : `${from}x`), url));
+    }
+    return url.endsWith("/index.html") ? url.slice(0, -10) : url;
+  };
+  const indexable = new Set();
+  const inbound = new Map();
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(file, "utf8");
+    const self = toUrl(file);
+    if (!/<meta name="robots" content="[^"]*noindex/.test(html) && !/google[0-9a-f]+\.html$/.test(file)) indexable.add(self);
+    const body = html
+      .replace(/<header[\s\S]*?<\/header>/gi, "")
+      .replace(/<footer[\s\S]*?<\/footer>/gi, "")
+      .replace(/<nav[\s\S]*?<\/nav>/gi, "");
+    const seen = new Set();
+    for (const match of body.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
+      const target = normUrl(match[1], self);
+      if (target && target !== self) seen.add(target);
+    }
+    for (const target of seen) inbound.set(target, (inbound.get(target) || 0) + 1);
+  }
+  for (const url of indexable) {
+    if (url === "/") continue;
+    const count = inbound.get(url) || 0;
+    if (count < MIN_BODY_INBOUND) errors.push(`${url}: only ${count} body link(s) point here, need at least ${MIN_BODY_INBOUND}`);
+  }
+}
+
 if (errors.length) {
   console.error(`Site SEO validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`- ${error}`);

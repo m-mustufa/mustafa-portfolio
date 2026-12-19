@@ -75,7 +75,7 @@ function normaliseTags(post) {
   return Array.isArray(post.tags) ? post.tags.filter(Boolean).map(String) : [];
 }
 
-function selectRelatedPosts(post, posts, limit = 3) {
+function selectRelatedPosts(post, posts, limit = 6) {
   const bySlug = new Map(posts.map((candidate) => [candidate.slug, candidate]));
   const selected = [];
 
