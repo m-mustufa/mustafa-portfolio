@@ -5714,3 +5714,16 @@ img.up-img {
     .build-story.is-ready .build-story-panel:not([hidden]) { animation: none; }
     .build-story-tabs button { transition: none; }
 }
+
+/* Service pages motion (assets/js/service-motion.js adds .sm-ready) */
+.ai-service-hero { animation: sm-hero-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes sm-hero-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.sm-ready .ai-service-reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.sm-ready .ai-service-reveal.sm-in { opacity: 1; transform: none; }
+.sm-ready .ai-service-reveal .sm-item { opacity: 0; transform: translateY(22px); transition: opacity 0.6s ease var(--sm-delay, 0ms), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sm-delay, 0ms), box-shadow 0.25s ease, border-color 0.25s ease; }
+.sm-ready .ai-service-reveal.sm-in .sm-item { opacity: 1; transform: none; }
+.sm-ready .ai-service-reveal.sm-in [class*="grid"] > .sm-item:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(16, 100, 115, 0.28); border-color: rgba(16, 100, 115, 0.7); }
+@media (prefers-reduced-motion: reduce) {
+  .ai-service-hero { animation: none; }
+  .sm-ready .ai-service-reveal, .sm-ready .ai-service-reveal .sm-item { opacity: 1; transform: none; transition: none; }
+}
