@@ -5743,3 +5743,5 @@ img.up-img {
 @media (min-width: 1024px) { .portfolio-skeleton { grid-template-columns: repeat(3, 1fr); } }
 .portfolio-skeleton > div { aspect-ratio: 16 / 10; border: 1px solid rgba(119, 158, 176, 0.18); border-radius: 1rem; background: linear-gradient(100deg, rgba(14, 35, 52, 0.8) 30%, rgba(40, 90, 108, 0.45) 50%, rgba(14, 35, 52, 0.8) 70%) 0 0 / 220% 100%; animation: portfolio-shimmer 1.1s linear infinite; }
 @keyframes portfolio-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.portfolio-filter .portfolio-filter-count { margin-left: 0.3rem; font-size: 0.95em; font-weight: 800; opacity: 0.85; vertical-align: baseline; position: relative; top: -0.3em; }
+.portfolio-filter.is-active .portfolio-filter-count { opacity: 1; }
