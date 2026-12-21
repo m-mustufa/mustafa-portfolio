@@ -5745,3 +5745,6 @@ img.up-img {
 @keyframes portfolio-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 .portfolio-filter .portfolio-filter-count { margin-left: 0.3rem; font-size: 0.95em; font-weight: 800; opacity: 0.85; vertical-align: baseline; position: relative; top: -0.3em; }
 .portfolio-filter.is-active .portfolio-filter-count { opacity: 1; }
+.portfolio-filter .portfolio-filter-count { position: static; top: auto; margin-left: 0.25rem; font-size: inherit; font-weight: 700; line-height: inherit; vertical-align: baseline; opacity: 0.8; }
+.portfolio-filter .portfolio-filter-count::before { content: "("; }
+.portfolio-filter .portfolio-filter-count::after { content: ")"; }
