@@ -5730,3 +5730,16 @@ img.up-img {
 
 .portfolio-filter-count { margin-left: 0.15rem; font-size: 0.68em; font-weight: 700; opacity: 0.65; }
 .portfolio-filter.is-active .portfolio-filter-count { opacity: 0.9; }
+
+/* Portfolio tabs: full width + skeleton loader (assets/js/portfolio-loader.js) */
+.portfolio-toolbar { flex-direction: column; align-items: stretch; gap: 1rem; }
+.portfolio-filters { display: grid; grid-template-columns: repeat(4, 1fr); justify-content: stretch; gap: 0.6rem; width: 100%; }
+.portfolio-filter { width: 100%; min-width: 0; padding: 0.8rem 0.5rem; text-align: center; }
+@media (max-width: 520px) { .portfolio-filters { grid-template-columns: repeat(2, 1fr); } }
+.portfolio-grid.is-loading { display: none !important; }
+.portfolio-skeleton { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+.portfolio-skeleton[hidden] { display: none; }
+@media (min-width: 640px) { .portfolio-skeleton { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .portfolio-skeleton { grid-template-columns: repeat(3, 1fr); } }
+.portfolio-skeleton > div { aspect-ratio: 16 / 10; border: 1px solid rgba(119, 158, 176, 0.18); border-radius: 1rem; background: linear-gradient(100deg, rgba(14, 35, 52, 0.8) 30%, rgba(40, 90, 108, 0.45) 50%, rgba(14, 35, 52, 0.8) 70%) 0 0 / 220% 100%; animation: portfolio-shimmer 1.1s linear infinite; }
+@keyframes portfolio-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
