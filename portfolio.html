@@ -90,22 +90,22 @@
                     <button @click="filter = 'All'"
                         :class="filter === 'All' ? 'is-active' : ''" :aria-pressed="filter === 'All'"
                         class="portfolio-filter">
-                        All
+                        All <sup class="portfolio-filter-count" aria-label="25 projects">25</sup>
                     </button>
                     <button @click="filter = 'SaaS'"
                         :class="filter === 'SaaS' ? 'is-active' : ''" :aria-pressed="filter === 'SaaS'"
                         class="portfolio-filter">
-                        SaaS
+                        SaaS <sup class="portfolio-filter-count" aria-label="8 projects">8</sup>
                     </button>
                     <button @click="filter = 'UI'"
                         :class="filter === 'UI' ? 'is-active' : ''" :aria-pressed="filter === 'UI'"
                         class="portfolio-filter">
-                        UI/UX
+                        UI/UX <sup class="portfolio-filter-count" aria-label="3 projects">3</sup>
                     </button>
                     <button @click="filter = 'Web'"
                         :class="filter === 'Web' ? 'is-active' : ''" :aria-pressed="filter === 'Web'"
                         class="portfolio-filter">
-                        Websites
+                        Websites <sup class="portfolio-filter-count" aria-label="16 projects">16</sup>
                     </button>
                     </div>
                 </div>

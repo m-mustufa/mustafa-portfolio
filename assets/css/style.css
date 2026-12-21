@@ -5727,3 +5727,6 @@ img.up-img {
   .ai-service-hero { animation: none; }
   .sm-ready .ai-service-reveal, .sm-ready .ai-service-reveal .sm-item { opacity: 1; transform: none; transition: none; }
 }
+
+.portfolio-filter-count { margin-left: 0.15rem; font-size: 0.68em; font-weight: 700; opacity: 0.65; }
+.portfolio-filter.is-active .portfolio-filter-count { opacity: 0.9; }
