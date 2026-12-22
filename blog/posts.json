@@ -1,5 +1,35 @@
 [
   {
+    "slug": "pint-ae-validation-errors",
+    "title": "PINT AE Validation Rules: Real Errors From 16 Test Invoices",
+    "metaDescription": "PINT AE validation rules tested on a real Peppol sample invoice: 16 broken copies, the exact rule IDs and messages, and the VAT rounding case for SaaS seats.",
+    "heroImageFile": "pint-ae-validation-errors-developer-reading-invoice-xml.jpg",
+    "heroImageAlt": "Developer holding the lid of a black ThinkPad laptop and looking over it, with a notebook, pen and mug on a wooden desk",
+    "heroVideoFile": "",
+    "heroVideoAlt": "",
+    "publishDate": "December 22, 2026",
+    "publishDateIso": "2026-12-22T13:48:57.660Z",
+    "readingTime": 8,
+    "category": "E-Invoicing",
+    "tags": [
+      "PINT AE",
+      "UAE E-Invoicing",
+      "Peppol",
+      "Schematron",
+      "SaaS"
+    ],
+    "relatedSlugs": [
+      "uae-einvoicing-saas-integration",
+      "stripe-per-seat-billing-multi-tenant-saas",
+      "stripe-webhooks-nextjs-saas-idempotency"
+    ],
+    "serviceLandingPage": "/ai-saas-development-services.html",
+    "socialImageFile": "pint-ae-validation-errors-social.jpg",
+    "socialImageWidth": 1200,
+    "socialImageHeight": 627,
+    "socialImageAlt": "Guide card: PINT AE validation rules, 16 broken test invoices and the exact rule IDs they trigger"
+  },
+  {
     "slug": "circular-dependency-javascript",
     "title": "Circular Dependency in JavaScript: How to Find and Fix It",
     "metaDescription": "Circular dependency in JavaScript explained with real Node 22 errors, why imports come back undefined, and three tested fixes, plus how to find every cycle.",
@@ -815,7 +845,8 @@
       "nextjs-security-checklist-2026",
       "ai-job-application-agent-human-review",
       "big-o-calculator-javascript",
-      "uae-pass-nextjs-nodejs-integration"
+      "uae-pass-nextjs-nodejs-integration",
+      "pint-ae-validation-errors"
     ],
     "modifiedDateIso": "2026-10-21T00:00:00.000Z",
     "serviceLandingPage": "/ai-saas-development-services.html"
@@ -1092,7 +1123,8 @@
       "stripe-per-seat-billing-multi-tenant-saas",
       "indexnow-submit-site-to-bing",
       "uae-open-finance-api-integration",
-      "adhics-v2-healthcare-saas-abu-dhabi"
+      "adhics-v2-healthcare-saas-abu-dhabi",
+      "pint-ae-validation-errors"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },
@@ -1226,7 +1258,8 @@
       "nextjs-security-checklist-2026",
       "saas-mvp-cost",
       "ai-saas-development-strategies-uae-startups-2026",
-      "mcp-server-authentication"
+      "mcp-server-authentication",
+      "pint-ae-validation-errors"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html"
   }

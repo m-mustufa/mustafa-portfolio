@@ -6,7 +6,188 @@
     <atom:link href="https://aisaaswithmustafa.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Practical guides on SaaS, AI integrations, Node.js, React and web engineering by Muhammad Mustafa, from real project experience.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 14 Dec 2026 14:43:09 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 13:48:57 GMT</lastBuildDate>
+    <item>
+      <title>PINT AE Validation Rules: Real Errors From 16 Test Invoices</title>
+      <link>https://aisaaswithmustafa.com/blog/pint-ae-validation-errors.html</link>
+      <guid isPermaLink="true">https://aisaaswithmustafa.com/blog/pint-ae-validation-errors.html</guid>
+      <pubDate>Tue, 22 Dec 2026 13:48:57 GMT</pubDate>
+      <dc:creator>Muhammad Mustafa</dc:creator>
+      <description>PINT AE validation rules tested on a real Peppol sample invoice: 16 broken copies, the exact rule IDs and messages, and the VAT rounding case for SaaS seats.</description>
+      <category>E-Invoicing</category>
+      <category>PINT AE</category>
+      <category>UAE E-Invoicing</category>
+      <category>Peppol</category>
+      <category>Schematron</category>
+      <category>SaaS</category>
+      <enclosure url="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-developer-reading-invoice-xml.jpg" length="65658" type="image/jpeg"/>
+      <content:encoded><![CDATA[<p>If you are building UAE e-invoicing for a SaaS product, the PINT AE validation rules are the part that will actually stop your invoices. The spec tells you what a good invoice looks like. The rules tell you, with an ID and a sentence, what is wrong with yours. I wanted to know what those errors really look like before a customer sees one.</p>
+
+<p>So I took the official Peppol sample invoice, broke it in 16 different ways, and ran each broken copy through the real PINT AE rules. This post shows what the validator said, which mistakes cost one error and which cost twelve, and one VAT rounding case that every per-seat SaaS product will hit.</p>
+
+<div class="not-prose my-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+<p><strong>Tested with:</strong></p>
+<ul>
+<li>PINT AE Billing version 1.0.4, the "resources.zip" from docs.peppol.eu/poac/ae/pint-ae, downloaded on 22 December 2026.</li>
+<li>The two Schematron rule files in that zip: <code>PINT-UBL-validation-preprocessed</code> and <code>PINT-jurisdiction-aligned-rules</code>.</li>
+<li>Rules compiled with <code>xslt3</code> 2.7.0 and run with <code>saxon-js</code> 2.7.0 on Node 22.15, Windows.</li>
+<li>Test invoice: the zip's own example, "Standard invoice Mandatory fields".</li>
+</ul>
+</div>
+
+<h2>How I ran the PINT AE validation rules</h2>
+
+<p>PINT AE is the UAE version of the Peppol invoice format. The rules come as Schematron files. Schematron is just a list of checks written in XML: "this field must exist", "this total must equal that sum". Each check has an ID, so a failed check tells you exactly which rule you broke.</p>
+
+<p>The zip already contains the rules as XSLT files. I compiled each one once into a format that SaxonJS can run in Node, then wrote a small function that returns the IDs of the checks that failed:</p>
+
+<pre><code>npx xslt3 -xsl:PINT-UBL-validation-preprocessed.xslt -export:pint.sef.json -nogo
+npx xslt3 -xsl:PINT-jurisdiction-aligned-rules.xslt -export:aligned.sef.json -nogo</code></pre>
+
+<pre><code>const SaxonJS = require("saxon-js");
+const fs = require("fs");
+
+function failedRules(sef, xmlFile) {
+  const svrl = SaxonJS.transform({
+    stylesheetFileName: sef,
+    sourceText: fs.readFileSync(xmlFile, "utf8"),
+    destination: "serialized",
+  }, "sync").principalResult;
+  return [...svrl.matchAll(/&lt;svrl:failed-assert[\s\S]*?&lt;\/svrl:failed-assert&gt;/g)]
+    .map(m =&gt; (m[0].match(/\bid="([^"]+)"/) || [])[1]);
+}
+
+const file = process.argv[2];
+for (const sef of ["pint.sef.json", "aligned.sef.json"]) {
+  console.log(sef, failedRules(sef, file));
+}</code></pre>
+
+<p>Run it on the untouched sample and both lists come back empty:</p>
+
+<pre><code>pint.sef.json []
+aligned.sef.json []</code></pre>
+
+<p>That is the baseline. Zero failed checks. Every error below comes from changing one thing in that file.</p>
+
+<figure><img src="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-developer-reading-invoice-xml.jpg" alt="Developer reading an XML invoice file on a laptop with a notebook beside it" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Start from an invoice that already passes, then change one field at a time. It is the only way to know which rule belongs to which mistake.</figcaption></figure>
+
+<h2>16 PINT AE validation errors and the rule behind each</h2>
+
+<p>This is the full list. "Failed checks" is how many separate rule failures the validator reported for that one change.</p>
+
+<table>
+<thead><tr><th>What I changed</th><th>Failed checks</th><th>Rule IDs</th></tr></thead>
+<tbody>
+<tr><td>Removed the invoice issue date</td><td>1</td><td>ibr-003</td></tr>
+<tr><td>Removed the buyer legal name</td><td>1</td><td>ibr-007</td></tr>
+<tr><td>Removed the line item name</td><td>1</td><td>ibr-025</td></tr>
+<tr><td>Removed the seller TRN</td><td>1</td><td>ibr-134-ae</td></tr>
+<tr><td>Cut the seller TRN to 14 digits</td><td>1</td><td>ibr-132-ae</td></tr>
+<tr><td>Removed the invoice UUID</td><td>1</td><td>ibr-193-ae</td></tr>
+<tr><td>Changed the spec ID to <code>billing-1@ae-2</code></td><td>1</td><td>aligned-ibrp-001-ae</td></tr>
+<tr><td>Invoice type code 999</td><td>1</td><td>ibr-cl-01</td></tr>
+<tr><td>Seller country code ZZ</td><td>1</td><td>ibr-cl-14</td></tr>
+<tr><td>Unit code SEAT</td><td>2</td><td>ibr-cl-23</td></tr>
+<tr><td>VAT category S with 0 percent</td><td>3</td><td>ibr-190-ae, aligned-ibrp-s-09, aligned-ibrp-s-05</td></tr>
+<tr><td>Invoice line total 1000.01 instead of 1000.00</td><td>2</td><td>ibr-co-10, ibr-147-ae</td></tr>
+<tr><td>Tax total 51 instead of 50</td><td>2</td><td>ibr-co-15, ibr-co-14</td></tr>
+<tr><td>Currency USD in the header only</td><td>11</td><td>ibr-co-15, ibr-126, ibr-159-ae, ibr-175-ae</td></tr>
+<tr><td>Currency XYZ in the header</td><td>12</td><td>the same four, plus ibr-cl-04</td></tr>
+<tr><td>Due date before the issue date</td><td>0</td><td>none</td></tr>
+</tbody>
+</table>
+
+<p>The IDs ending in <code>-ae</code> are the UAE-specific ones. The others are the shared PINT rules and the aligned rules in the second file. The messages are written in plain sentences. For example, the missing issue date gives:</p>
+
+<pre><code>[ibr-003]-An Invoice MUST have an Invoice issue date (ibt-002).</code></pre>
+
+<p>And the missing UUID gives this one, which only makes sense once you know that BTAE-07 is the UAE field for the invoice's unique identifier:</p>
+
+<pre><code>[ibr-193-ae]- The unique identifier number (BTAE-07) must be provided.</code></pre>
+
+<p>The <code>ibt-</code> and <code>btae-</code> codes in the messages are field numbers from the spec. They are not the XML tag names. You need the spec's field list open next to you to translate them, and I would build that lookup into your own error messages from day one.</p>
+
+<h2>Three results that surprised me</h2>
+
+<p><strong>One wrong currency can produce twelve errors.</strong> I changed only <code>DocumentCurrencyCode</code> to XYZ. The validator reported 12 failed checks. Only one of them, <code>ibr-cl-04</code>, is about the code itself (it must be a real ISO 4217 code). The rest fire because every amount in the file still says <code>currencyID="AED"</code> while the header now says something else. The rule behind that is <code>ibr-126</code>:</p>
+
+<pre><code>[ibr-126]- All currencyID attributes must have the same value as the Invoice currency code (ibt-005), except for amounts expected to be in Tax accounting currency (ibt-006).</code></pre>
+
+<p>If your system shows users the raw list, one typo looks like twelve problems. Group the failures by the field you changed, not by rule.</p>
+
+<p><strong>Switching to USD needs more than a code change.</strong> Even a valid code like USD failed 11 checks in my test. Two of them, <code>ibr-159-ae</code> and <code>ibr-175-ae</code>, are the UAE rules for foreign-currency invoices:</p>
+
+<pre><code>[ibr-159-ae]-Currency exchange rate [BTAE-04] is MUST when then Invoice currency code [IBT-005] is different from 'AED'.</code></pre>
+
+<p>In plain words: if you bill in USD, the invoice must also carry the exchange rate and the VAT amounts in AED. A SaaS product that lets customers pick a currency at checkout needs that data stored per invoice, not worked out later.</p>
+
+<p><strong>A due date before the issue date passed.</strong> I set the due date to 1 January 2025 on an invoice issued on 30 January 2025. Zero failed checks. These rules check that fields exist, have the right shape, and add up. They do not check that your dates make business sense. That check is yours to write.</p>
+
+<figure><img src="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-notebook-task-checklist.jpg" alt="Developer ticking off a handwritten task checklist in a notebook, with a ThinkPad laptop and a cup of tea on the desk" width="1200" height="675" loading="lazy" decoding="async"><figcaption>I keep a paper checklist beside the laptop. For invoices, the first line is currency: one wrong value spreads to every amount.</figcaption></figure>
+
+<h2>The VAT rounding case every per-seat SaaS will hit</h2>
+
+<p>This is the test I care about most, because it matches real billing. Say a customer has 7 seats at AED 33.33 each, with 5 percent VAT.</p>
+
+<ul>
+<li>Seats: 7 x 33.33 = 233.31</li>
+<li>VAT at 5 percent: 233.31 x 0.05 = 11.6655</li>
+<li>Total with VAT: 233.31 + 11.67 = 244.98</li>
+</ul>
+
+<p>The exact VAT has four decimals. An invoice can only hold two. I tried five ways of writing the VAT and total in the file:</p>
+
+<table>
+<thead><tr><th>VAT amount written</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>11.67 (rounded, total 244.98)</td><td>Passed</td></tr>
+<tr><td>11.66 (rounded down, total 244.97)</td><td>Passed</td></tr>
+<tr><td>11.68 (one fils too high)</td><td>Passed</td></tr>
+<tr><td>11.69 (two fils too high)</td><td>Passed</td></tr>
+<tr><td>11.6655 (not rounded)</td><td>Failed, 5 checks</td></tr>
+</tbody>
+</table>
+
+<p>The unrounded value failed with <code>ibr-co-15</code>, <code>ibr-124</code>, <code>ibr-co-14</code>, <code>ibr-125</code> and <code>ibr-co-16</code>. Two of those say it directly:</p>
+
+<pre><code>[ibr-124]-Invoice total TAX amount (ibt-110) MUST have no more than 2 decimals.
+[ibr-125]- Invoice total amount with TAX (ibt-112) MUST have no more than 2 decimals.</code></pre>
+
+<p>I then ran a second sweep of VAT values from 11.60 to 20.00, keeping the totals consistent each time. 11.65 to 11.69 passed. 11.64 and 11.70 failed with <code>aligned-ibrp-s-09</code>, the rule that says the VAT for a standard-rated category must equal the taxable amount times the rate. 12.00 and 20.00 failed the same way.</p>
+
+<p>So the rule has a small tolerance of a couple of fils around the exact value. I did not test every value in between, so I would not build anything that depends on where the edge is. What I take from it is simpler: round once, in one place, and make the line totals, the VAT and the grand total all come from that same rounded number. If your billing code rounds each line and your invoice code rounds the sum, they will disagree on some customer, on some month.</p>
+
+<p>If your seat counts change during the month, this matters even more, because the amounts are different every invoice. I wrote about the billing side of that in <a href="https://aisaaswithmustafa.com/blog/stripe-per-seat-billing-multi-tenant-saas.html">Stripe per-seat billing for multi-tenant SaaS</a>.</p>
+
+<h2>What this validation cannot tell you</h2>
+
+<p>Passing these rules means the file is shaped correctly. It does not mean the invoice will be accepted end to end. Four things I would not assume:</p>
+
+<ul>
+<li><strong>It is the public Peppol rule set.</strong> Your accredited service provider, or the tax authority's own checks, may add rules or run them differently. Ask your provider which version of the rules they run.</li>
+<li><strong>The TRN check is a shape check.</strong> The rule <code>ibr-132-ae</code> says the number must be 15 digits starting with 1. It cannot know whether that TRN belongs to a real company.</li>
+<li><strong>Dates and business logic are yours.</strong> The due-date result above is the proof.</li>
+<li><strong>The rules change.</strong> I tested version 1.0.4 of the spec. When a new version comes out, re-run your own tests against it before you trust old results.</li>
+</ul>
+
+<p>For the bigger picture, including deadlines and how the five-corner model works, read my guide to <a href="https://aisaaswithmustafa.com/blog/uae-einvoicing-saas-integration.html">UAE e-invoicing integration for SaaS</a>. This post is the hands-on part that guide does not cover.</p>
+
+<h2>My recommendation</h2>
+
+<p>Do not wait for your provider to reject an invoice. Put the rules into your own test suite now:</p>
+
+<ol>
+<li>Download the official resources zip and compile the two rule files once.</li>
+<li>Keep the official example as your passing baseline. If it ever fails, your setup is wrong, not your invoice.</li>
+<li>Add one broken copy for each mistake your product could really make: missing TRN, wrong currency, a rounding case. Check that you get the rule ID you expect.</li>
+<li>Show users the field name from the spec, not only the rule ID.</li>
+<li>Round VAT in exactly one place.</li>
+</ol>
+
+<p>Setting this up replaces guessing with a list of real error messages you can search and test against. If you are adding e-invoicing to a SaaS product and want a developer to build and test it with you, <a href="https://aisaaswithmustafa.com/#contact">get in touch</a>, or see how I work on <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">SaaS product builds</a>. For another example of keeping money logic safe in a SaaS, my guide to <a href="https://aisaaswithmustafa.com/blog/stripe-webhooks-nextjs-saas-idempotency.html">Stripe webhooks and idempotency in Next.js</a> covers the payment side in the same plain style.</p>
+
+<figure><img src="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-team-reviewing-test-results.jpg" alt="Two developers reviewing a list of test results on a laptop screen at a shared desk" width="1200" height="675" loading="lazy" decoding="async"><figcaption>A list of broken invoices and the rule each one triggers makes a good regression test. It also makes a good conversation with your service provider.</figcaption></figure>]]></content:encoded>
+    </item>
     <item>
       <title>Circular Dependency in JavaScript: How to Find and Fix It</title>
       <link>https://aisaaswithmustafa.com/blog/circular-dependency-javascript.html</link>
@@ -2271,160 +2452,6 @@ export function withRequestContext(req, res, next) {
 <p>The strongest AI SaaS strategy for a UAE startup is controlled progress. Validate one valuable workflow, choose an architecture a small team can operate, enforce tenant boundaries, place deterministic controls around AI, understand unit economics and expand only when real usage supports the next investment.</p>
 <p>For current context, review the official <a href="https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/strategies-plans-and-visions/finance-and-economy/digital-economy-strategy" target="_blank" rel="noopener noreferrer">UAE Digital Economy Strategy</a>, <a href="https://u.ae/en/about-the-uae/strategies-initiatives-and-awards/policies/Ai/The-UAE-Charter-for-the-Development-and-Use-of-Artificial-Intelligence" target="_blank" rel="noopener noreferrer">UAE AI Charter</a>, <a href="https://uaelegislation.gov.ae/en/legislations/1972" target="_blank" rel="noopener noreferrer">UAE Personal Data Protection Law</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/tenant-isolation.html" target="_blank" rel="noopener noreferrer">AWS SaaS tenant-isolation guidance</a> and <a href="https://platform.openai.com/docs/api-reference/introduction" target="_blank" rel="noopener noreferrer">OpenAI production API guidance</a>.</p>
 <p>If you are planning an AI SaaS product, review my <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">AI SaaS development services</a> or <a href="https://aisaaswithmustafa.com/#contact">discuss the product architecture with me</a>.</p>]]></content:encoded>
-    </item>
-    <item>
-      <title>Tesla Roadster and Web Application Performance Optimization</title>
-      <link>https://aisaaswithmustafa.com/blog/tesla-roadster-web-application-performance.html</link>
-      <guid isPermaLink="true">https://aisaaswithmustafa.com/blog/tesla-roadster-web-application-performance.html</guid>
-      <pubDate>Fri, 16 Oct 2026 15:38:07 GMT</pubDate>
-      <dc:creator>Muhammad Mustafa</dc:creator>
-      <description>Tesla Roadster lessons for web application performance optimization, API timeout handling, payment idempotency, Core Web Vitals and scalable SaaS.</description>
-      <category>Software Engineering</category>
-      <category>Web Application Performance</category>
-      <category>Performance Optimization</category>
-      <category>Software Performance Engineering</category>
-      <category>Scalable Web Applications</category>
-      <category>Tesla Roadster</category>
-      <enclosure url="https://aisaaswithmustafa.com/blog/images/tesla-roadster-web-application-performance.jpg" length="130654" type="image/jpeg"/>
-      <content:encoded><![CDATA[<p><a href="https://www.tesla.com/roadster?lang=en" target="_blank" rel="noopener noreferrer">Tesla presents the Roadster</a> through headline numbers: acceleration, top speed, range. Those numbers are easy to remember, and they are a good reminder for <strong>web application performance optimization</strong>. A fast first screen is only the visible part. What decides whether your product stays fast is everything behind it: slow APIs, payment retries, heavy queries and failures.</p>
-<p>This is not a Roadster review, and I am not guessing at Tesla's internal software. I use the car as an analogy. By the end you will know how to measure LCP, INP and CLS before and after a change, how to follow one slow request through the whole stack, and what to fix first.</p>
-<h2>Do this first: a short web performance checklist</h2>
-<p>If you only have an hour, do these five things in this order. The rest of the article explains each one.</p>
-<ol>
-  <li><strong>Pick one journey.</strong> For example: open the dashboard, then pay an invoice. Do not tune the whole site at once.</li>
-  <li><strong>Record a baseline.</strong> Run Lighthouse and a DevTools Performance recording on that page and write the numbers down.</li>
-  <li><strong>Fix the biggest item only.</strong> Usually that is one oversized image, one blocking script or one slow API call.</li>
-  <li><strong>Measure again</strong> the same way, on the same page, with the same throttling.</li>
-  <li><strong>Check the write path.</strong> Timeouts, retries and idempotency on payments matter more than a few saved milliseconds.</li>
-</ol>
-<h2>What the Tesla Roadster analogy teaches software teams</h2>
-<p>One impressive number cannot describe a whole vehicle. Web products have the same problem. A Lighthouse score, a fast demo or one successful API call can look great while customers still hit slow dashboards, duplicate actions or confusing errors.</p>
-<table>
-  <caption>Roadster performance ideas compared with web application engineering</caption>
-  <thead>
-    <tr>
-      <th scope="col">Performance question</th>
-      <th scope="col">Roadster lens</th>
-      <th scope="col">Web application equivalent</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">How quickly does it start?</th>
-      <td>Initial acceleration</td>
-      <td>Page load, Largest Contentful Paint and route transitions</td>
-    </tr>
-    <tr>
-      <th scope="row">Does it respond consistently?</th>
-      <td>Predictable control</td>
-      <td>Interaction to Next Paint and API latency at the 95th percentile</td>
-    </tr>
-    <tr>
-      <th scope="row">Can it sustain demand?</th>
-      <td>Continued capability</td>
-      <td>Server capacity, memory use and database query performance</td>
-    </tr>
-    <tr>
-      <th scope="row">What happens when conditions change?</th>
-      <td>Control and recovery systems</td>
-      <td>Timeouts, retries, fallbacks and safe failure states</td>
-    </tr>
-    <tr>
-      <th scope="row">How do engineers know what happened?</th>
-      <td>Telemetry</td>
-      <td>Real user monitoring, traces, logs and business events</td>
-    </tr>
-  </tbody>
-</table>
-<h2>Measure Core Web Vitals before and after a change</h2>
-<p><a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">Core Web Vitals</a> are the right starting point because they cover loading, responsiveness and visual stability. Google's "good" targets are: LCP (Largest Contentful Paint) at 2.5 seconds or less, INP (Interaction to Next Paint) at 200 milliseconds or less, and CLS (Cumulative Layout Shift) at 0.1 or less. A page passes when real users meet all three at the 75th percentile.</p>
-<p>Here is the simple routine I use to prove a change helped. It takes about fifteen minutes.</p>
-<h3>Step 1: Run Lighthouse for a lab baseline</h3>
-<ol>
-  <li>Open the page in an Incognito window, so extensions do not skew the result.</li>
-  <li>Open DevTools, go to the <strong>Lighthouse</strong> tab, choose <strong>Analyze page load</strong> and run the audit. It usually takes 30 to 60 seconds. You can also run <code>npm install -g lighthouse</code> and then <code>lighthouse &lt;url&gt;</code> from the command line.</li>
-  <li>Write down LCP, CLS and Total Blocking Time (TBT). Lighthouse cannot measure INP because a lab test has no real user input. web.dev describes TBT as a lab proxy for INP, so a lower TBT often goes with a better INP.</li>
-</ol>
-<h3>Step 2: Record a trace in the Performance panel</h3>
-<ol>
-  <li>In DevTools, open the <strong>Performance</strong> tab. It shows your local LCP and CLS straight away. INP appears only after you click, type or tap on the page.</li>
-  <li>Under capture settings, turn on CPU throttling. The Chrome docs use 4x slowdown in their tutorial and suggest 20x when you want to check low-end mobile devices.</li>
-  <li>Click <strong>Record</strong>, reload or use the page, then click <strong>Stop</strong>. In the flame chart, red triangles on tasks point to long tasks and forced reflows. The Interactions tab lists each captured interaction with its timings, so you can see which one was slowest.</li>
-  <li>Optional: set up the <strong>Field data</strong> option in the panel to compare your local numbers with real-user data from the Chrome UX Report.</li>
-</ol>
-<h3>Step 3: Change one thing, then repeat</h3>
-<p>Use the same page, the same throttling and the same steps. Run each test a few times, because single runs vary. Then fill in a table like this one with your own numbers:</p>
-<table>
-  <caption>Template for recording a before and after measurement (fill in your own numbers)</caption>
-  <thead>
-    <tr>
-      <th scope="col">Metric</th>
-      <th scope="col">Good target</th>
-      <th scope="col">Before</th>
-      <th scope="col">After</th>
-      <th scope="col">Change I made</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">LCP</th>
-      <td>2.5 s or less</td>
-      <td>your number</td>
-      <td>your number</td>
-      <td>Example: resized the hero image</td>
-    </tr>
-    <tr>
-      <th scope="row">INP</th>
-      <td>200 ms or less</td>
-      <td>your number</td>
-      <td>your number</td>
-      <td>Example: moved heavy work out of the click handler</td>
-    </tr>
-    <tr>
-      <th scope="row">CLS</th>
-      <td>0.1 or less</td>
-      <td>your number</td>
-      <td>your number</td>
-      <td>Example: added width and height to images</td>
-    </tr>
-  </tbody>
-</table>
-<h3>What to change for each metric</h3>
-<p>For a slow LCP, look at the biggest element above the fold. It is often an image. Compress it, serve it at the size it is shown and avoid blocking scripts that delay it. For CLS, give images and embeds explicit width and height, and reserve space for content that loads late. For INP, find the long task behind the slow interaction and shrink it: ship less JavaScript, split work into smaller pieces and avoid rendering thousands of rows at once.</p>
-<p>Lab tests are repeatable, but they are not a substitute for field data. Google's <a href="https://web.dev/articles/vitals-measurement-getting-started" target="_blank" rel="noopener noreferrer">Web Vitals measurement guidance</a> explains how to collect that data.</p>
-<h2>Fast pages versus complete software performance engineering</h2>
-<p>A good score does not prove a product is fast. A dashboard can paint its shell immediately and then spend six seconds loading customer records. A checkout can feel responsive until a payment provider times out.</p>
-<p>Complete <strong>software performance engineering</strong> combines field data from real users with backend latency, query plans, queue depth, error rate and business outcomes. It asks whether the whole task finishes reliably, not only whether the first pixels appear quickly.</p>
-<h2>Follow one request through the full stack</h2>
-<p>The most useful investigation follows one important action from the browser to the stored result. Take a customer opening a dashboard and paying an invoice. That journey crosses a JavaScript bundle, authentication, an API, several queries, a payment provider, a webhook and a background job. Fixing one layer can just move the delay.</p>
-<h3>API timeout handling</h3>
-<p>Every external request needs a time budget. Without one, a browser or server can wait forever while holding resources. The interface should tell apart a request still processing, one that failed safely and one whose result is uncertain.</p>
-<p>In the browser, <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static" target="_blank" rel="noopener noreferrer"><code>AbortSignal.timeout()</code></a> can cancel slow requests. On the server, use explicit deadlines and pass the remaining time to downstream calls. Retry only operations that are safe to repeat, add backoff and cap the attempts. Blind retries can turn a small dependency failure into a traffic spike. For a worked example with a provider that returns 429 errors, see my guide to a <a href="https://aisaaswithmustafa.com/blog/gemini-api-groq-fallback-nodejs.html">Gemini API fallback to Groq in Node.js</a>.</p>
-<h3>Database query performance</h3>
-<p>Database problems stay hidden until realistic data arrives. Avoid loading columns the page never shows, paginate large lists and index fields used for frequent filters or joins. Watch for repeated queries inside loops.</p>
-<p>Do not guess which index will help. PostgreSQL's <a href="https://www.postgresql.org/docs/current/using-explain.html" target="_blank" rel="noopener noreferrer"><code>EXPLAIN</code> documentation</a> shows how to inspect the chosen query plan. Test with production-like row counts, because a plan that looks fine on a small local database can change at scale.</p>
-<h3>Payment idempotency and webhooks</h3>
-<p>Payments are where speed, reliability and correctness meet. A user may tap Pay twice, refresh after a timeout or lose connection while the provider completes the charge. The app must not treat each repeat as a new intention.</p>
-<p>Use a stable idempotency key for one logical payment attempt and store its result. <a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noopener noreferrer">Stripe documents idempotent requests</a> for safely repeating API operations. Webhook handlers also need deduplication because deliveries can be retried. My guide to <a href="https://aisaaswithmustafa.com/blog/stripe-webhooks-nextjs-saas-idempotency.html">Stripe webhooks and idempotency in SaaS</a> covers that path from request to final state.</p>
-<h2>Design failure paths before production</h2>
-<p>The happy path is the easy part. The hard part starts when the API is slow, the database connection pool is exhausted, the payment succeeds but its webhook is late, or the user goes offline between two steps.</p>
-<p>Decide these states before you build the screen. Can the user retry without causing duplicate work? Is their entered data kept? Can support staff see a request identifier and the current status? Is there a fallback when a non-critical service is down?</p>
-<p>For writes, the server should check identity, tenant and current state before accepting another attempt. Long jobs belong in a durable queue with visible progress, not in an open HTTP connection. Products that must work on unstable connections can use a local mutation queue, but the server still needs reconciliation rules. I explain that trade-off in the <a href="https://aisaaswithmustafa.com/blog/offline-first-react-pwa-tanstack-query.html">offline-first React PWA guide</a>.</p>
-<h2>Measure consistency and prioritize by impact</h2>
-<p>An average hides the slow requests that frustrate customers. Track percentiles such as p50, p95 and p99 and tie them to endpoints, queries and user actions. A p50 of 200 milliseconds can look healthy while the slowest five percent wait several seconds.</p>
-<p><strong>Application observability</strong> combines metrics, traces and logs. Metrics show that latency went up. A distributed trace shows which service used the time. Structured logs give the context needed to investigate. The <a href="https://opentelemetry.io/docs/concepts/observability-primer/" target="_blank" rel="noopener noreferrer">OpenTelemetry observability primer</a> explains how these signals fit together.</p>
-<p>Not every slow operation deserves the same effort. A public marketing page, a monthly export and the last step of checkout carry different consequences. Start with journeys that affect revenue, trust or support volume. A slow search can reduce the items customers view. A delayed save can make users click twice and create duplicates.</p>
-<p>This is why I avoid performance work based on the loudest chart. I confirm who is affected and how often, find whether the bottleneck is browser work, network, application code, the database or a third party, and then pick the smallest change that improves the whole journey without weakening correctness or security. If the slow step is an AI model call, latency and cost move together, so I also compare providers with the <a href="https://aisaaswithmustafa.com/blog/openai-claude-gemini-api-pricing.html">OpenAI vs Claude vs Gemini API pricing guide</a>.</p>
-<h2>Frequently asked questions about web application performance</h2>
-<h3>Are Core Web Vitals enough to measure application performance?</h3>
-<p>No. They cover the browser experience, not database latency, background jobs, payment completion or API reliability. Use them with server metrics, traces, error rates and journey-level completion time.</p>
-<h3>How do you prevent duplicate payments?</h3>
-<p>Create one stable idempotency key per logical payment attempt, reuse it on retries and store the provider's result. Deduplicate webhooks by event identifier. Never rely only on disabling the Pay button.</p>
-<h3>How should performance be tested before launch?</h3>
-<p>Take a baseline, then test critical journeys with realistic data, concurrent users, cold caches, slow networks and delayed third parties. Check correctness and error messages as well as speed, and keep measuring after launch.</p>
-<h2>Final takeaway</h2>
-<p>Visible acceleration starts the conversation, but integrated engineering makes performance dependable. A fast homepage earns attention. An app that stays responsive, safe and understandable under pressure earns trust.</p>
-<p>If you are planning a scalable SaaS product, review my <a href="https://aisaaswithmustafa.com/ai-saas-development-services.html">AI SaaS development services</a> or <a href="https://aisaaswithmustafa.com/#contact">discuss your application</a>. I can help trace the complete path across the frontend, API, database, payments and production monitoring.</p>]]></content:encoded>
     </item>
   </channel>
 </rss>

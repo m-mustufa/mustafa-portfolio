@@ -212,5 +212,12 @@
       "webdev"
     ],
     "publishAt": "2026-12-16T15:00:00+05:00"
+  },
+  "/blog/pint-ae-validation-errors.html": {
+    "tags": [
+      "saas",
+      "webdev"
+    ],
+    "publishAt": "2026-12-24T15:00:00+05:00"
   }
 }
