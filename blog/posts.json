@@ -3,8 +3,8 @@
     "slug": "pint-ae-validation-errors",
     "title": "PINT AE Validation Rules: Real Errors From 16 Test Invoices",
     "metaDescription": "PINT AE validation rules tested on a real Peppol sample invoice: 16 broken copies, the exact rule IDs and messages, and the VAT rounding case for SaaS seats.",
-    "heroImageFile": "pint-ae-validation-errors-developer-reading-invoice-xml.jpg",
-    "heroImageAlt": "Developer holding the lid of a black ThinkPad laptop and looking over it, with a notebook, pen and mug on a wooden desk",
+    "heroImageFile": "pint-ae-validation-errors-developer-laptop-stickers-invoice-xml.jpg",
+    "heroImageAlt": "Developer with glasses looking over the lid of a black ThinkPad laptop covered in stickers, with a notebook, pen, steel bottle and mug on a wooden desk",
     "heroVideoFile": "",
     "heroVideoAlt": "",
     "publishDate": "December 22, 2026",
@@ -24,10 +24,10 @@
       "stripe-webhooks-nextjs-saas-idempotency"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
-    "socialImageFile": "pint-ae-validation-errors-social.jpg",
+    "socialImageFile": "pint-ae-validation-errors-social-face.jpg",
     "socialImageWidth": 1200,
     "socialImageHeight": 627,
-    "socialImageAlt": "Guide card: PINT AE validation rules, 16 broken test invoices and the exact rule IDs they trigger"
+    "socialImageAlt": "Developer looking over a ThinkPad laptop lid, with the text: I broke a UAE e-invoice 16 ways. Here is what PINT AE said."
   },
   {
     "slug": "circular-dependency-javascript",

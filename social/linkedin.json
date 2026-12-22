@@ -230,5 +230,25 @@
       "FullStack"
     ],
     "publishAt": "2026-12-17T14:00:00+05:00"
+  },
+  "/blog/pint-ae-validation-errors.html": {
+    "hook": "One wrong currency code in a UAE e-invoice gave me 12 failed checks. A due date before the issue date gave me zero.",
+    "intro": "I took the official Peppol sample invoice, broke it 16 ways and ran each copy through the real PINT AE rules. These are the exact rule IDs and messages.",
+    "points": [
+      "16 broken invoices and the rule behind each one",
+      "Why switching to USD needs an exchange rate and AED amounts",
+      "The VAT rounding case every per-seat SaaS will hit"
+    ],
+    "cta": "Read the guide",
+    "hashtags": [
+      "UAE",
+      "EInvoicing",
+      "Peppol",
+      "SaaS",
+      "NodeJS",
+      "FullStack",
+      "SoftwareEngineering"
+    ],
+    "publishAt": "2026-12-23T15:00:00+05:00"
   }
 }

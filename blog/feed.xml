@@ -20,12 +20,12 @@
       <category>Peppol</category>
       <category>Schematron</category>
       <category>SaaS</category>
-      <enclosure url="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-developer-reading-invoice-xml.jpg" length="65658" type="image/jpeg"/>
+      <enclosure url="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-developer-laptop-stickers-invoice-xml.jpg" length="63870" type="image/jpeg"/>
       <content:encoded><![CDATA[<p>If you are building UAE e-invoicing for a SaaS product, the PINT AE validation rules are the part that will actually stop your invoices. The spec tells you what a good invoice looks like. The rules tell you, with an ID and a sentence, what is wrong with yours. I wanted to know what those errors really look like before a customer sees one.</p>
 
 <p>So I took the official Peppol sample invoice, broke it in 16 different ways, and ran each broken copy through the real PINT AE rules. This post shows what the validator said, which mistakes cost one error and which cost twelve, and one VAT rounding case that every per-seat SaaS product will hit.</p>
 
-<div class="not-prose my-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+
 <p><strong>Tested with:</strong></p>
 <ul>
 <li>PINT AE Billing version 1.0.4, the "resources.zip" from docs.peppol.eu/poac/ae/pint-ae, downloaded on 22 December 2026.</li>
@@ -33,7 +33,6 @@
 <li>Rules compiled with <code>xslt3</code> 2.7.0 and run with <code>saxon-js</code> 2.7.0 on Node 22.15, Windows.</li>
 <li>Test invoice: the zip's own example, "Standard invoice Mandatory fields".</li>
 </ul>
-</div>
 
 <h2>How I ran the PINT AE validation rules</h2>
 
@@ -69,8 +68,6 @@ aligned.sef.json []</code></pre>
 
 <p>That is the baseline. Zero failed checks. Every error below comes from changing one thing in that file.</p>
 
-<figure><img src="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-developer-reading-invoice-xml.jpg" alt="Developer reading an XML invoice file on a laptop with a notebook beside it" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Start from an invoice that already passes, then change one field at a time. It is the only way to know which rule belongs to which mistake.</figcaption></figure>
-
 <h2>16 PINT AE validation errors and the rule behind each</h2>
 
 <p>This is the full list. "Failed checks" is how many separate rule failures the validator reported for that one change.</p>
@@ -84,7 +81,7 @@ aligned.sef.json []</code></pre>
 <tr><td>Removed the seller TRN</td><td>1</td><td>ibr-134-ae</td></tr>
 <tr><td>Cut the seller TRN to 14 digits</td><td>1</td><td>ibr-132-ae</td></tr>
 <tr><td>Removed the invoice UUID</td><td>1</td><td>ibr-193-ae</td></tr>
-<tr><td>Changed the spec ID to <code>billing-1@ae-2</code></td><td>1</td><td>aligned-ibrp-001-ae</td></tr>
+<tr><td>Changed the spec ID to billing-1@ae-2</td><td>1</td><td>aligned-ibrp-001-ae</td></tr>
 <tr><td>Invoice type code 999</td><td>1</td><td>ibr-cl-01</td></tr>
 <tr><td>Seller country code ZZ</td><td>1</td><td>ibr-cl-14</td></tr>
 <tr><td>Unit code SEAT</td><td>2</td><td>ibr-cl-23</td></tr>
@@ -123,7 +120,7 @@ aligned.sef.json []</code></pre>
 
 <p><strong>A due date before the issue date passed.</strong> I set the due date to 1 January 2025 on an invoice issued on 30 January 2025. Zero failed checks. These rules check that fields exist, have the right shape, and add up. They do not check that your dates make business sense. That check is yours to write.</p>
 
-<figure><img src="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-notebook-task-checklist.jpg" alt="Developer ticking off a handwritten task checklist in a notebook, with a ThinkPad laptop and a cup of tea on the desk" width="1200" height="675" loading="lazy" decoding="async"><figcaption>I keep a paper checklist beside the laptop. For invoices, the first line is currency: one wrong value spreads to every amount.</figcaption></figure>
+<figure><img src="https://aisaaswithmustafa.com/blog/images/pint-ae-validation-errors-notebook-task-checklist.jpg" alt="Developer ticking off a handwritten task checklist in a notebook, with a ThinkPad laptop and a cup of tea on the desk" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Checklist on paper, tests on screen. For invoice work, currency and rounding go on the list first, because one wrong value spreads to every amount.</figcaption></figure>
 
 <h2>The VAT rounding case every per-seat SaaS will hit</h2>
 
