@@ -232,22 +232,22 @@
     "publishAt": "2026-12-17T14:00:00+05:00"
   },
   "/blog/pint-ae-validation-errors.html": {
-    "hook": "One wrong currency code in a UAE e-invoice gave me 12 failed checks. A due date before the issue date gave me zero.",
-    "intro": "I took the official Peppol sample invoice, broke it 16 ways and ran each copy through the real PINT AE rules. These are the exact rule IDs and messages.",
+    "hook": "PINT AE validation rules for UAE e-invoicing: I broke the Peppol sample invoice 16 ways.",
+    "intro": "Real Schematron rule IDs and errors, plus the VAT rounding trap in per-seat SaaS billing.",
     "points": [
-      "16 broken invoices and the rule behind each one",
-      "Why switching to USD needs an exchange rate and AED amounts",
-      "The VAT rounding case every per-seat SaaS will hit"
+      "16 PINT AE errors with exact rule IDs",
+      "USD invoices need an exchange rate and AED amounts",
+      "UAE VAT rounding for SaaS seat billing"
     ],
     "cta": "Read the guide",
     "hashtags": [
-      "UAE",
       "EInvoicing",
+      "UAE",
       "Peppol",
+      "PINTAE",
+      "Schematron",
       "SaaS",
-      "NodeJS",
-      "FullStack",
-      "SoftwareEngineering"
+      "VAT"
     ],
     "publishAt": "2026-12-23T15:00:00+05:00"
   }
