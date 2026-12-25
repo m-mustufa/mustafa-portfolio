@@ -90,6 +90,16 @@ const pages = [
     canonical: `${SITE_URL}/tools/import-graph-visualizer.html`,
     primaryPhrase: "import graph visualizer",
   },
+  {
+    file: "tools/uae-einvoicing-penalty-calculator.html",
+    canonical: `${SITE_URL}/tools/uae-einvoicing-penalty-calculator.html`,
+    primaryPhrase: "uae e-invoicing penalty calculator",
+  },
+  {
+    file: "tools/uae-einvoicing-deadline-checker.html",
+    canonical: `${SITE_URL}/tools/uae-einvoicing-deadline-checker.html`,
+    primaryPhrase: "uae e-invoicing deadline checker",
+  },
 ];
 
 function countMatches(value, pattern) {

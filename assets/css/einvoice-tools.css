@@ -1,0 +1,13 @@
+.einvoice-page .einvoice-date-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.einvoice-page .einvoice-date-grid strong {
+    font-size: 1.35rem;
+}
+
+@media (max-width: 560px) {
+    .einvoice-page .einvoice-date-grid {
+        grid-template-columns: 1fr;
+    }
+}

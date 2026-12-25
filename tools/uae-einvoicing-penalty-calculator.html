@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="/assets/img/logo-2-48.png" sizes="48x48">
+
+    <title>UAE E-Invoicing Penalty Calculator (AED Fines)</title>
+    <meta name="description" content="Free UAE e-invoicing penalty calculator. Estimate AED fines and monthly caps under Cabinet Decision 173 of 2026 for ASP, invoice and credit note delays.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="Muhammad Mustafa">
+    <link rel="canonical" href="https://aisaaswithmustafa.com/tools/uae-einvoicing-penalty-calculator.html">
+
+    <meta property="og:title" content="UAE E-Invoicing Penalty Calculator (AED Fines)">
+    <meta property="og:description" content="Free UAE e-invoicing penalty calculator. Estimate AED fines and monthly caps under Cabinet Decision 173 of 2026 for ASP, invoice and credit note delays.">
+    <meta property="og:image" content="https://aisaaswithmustafa.com/assets/img/muhammad-mustafa-full-stack-saas-ai-developer.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Muhammad Mustafa, full-stack SaaS and AI developer">
+    <meta property="og:url" content="https://aisaaswithmustafa.com/tools/uae-einvoicing-penalty-calculator.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Muhammad Mustafa">
+    <meta property="og:locale" content="en_US">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="UAE E-Invoicing Penalty Calculator (AED Fines)">
+    <meta name="twitter:description" content="Free UAE e-invoicing penalty calculator. Estimate AED fines and monthly caps under Cabinet Decision 173 of 2026 for ASP, invoice and credit note delays.">
+    <meta name="twitter:image" content="https://aisaaswithmustafa.com/assets/img/muhammad-mustafa-full-stack-saas-ai-developer.jpg">
+    <meta name="twitter:image:alt" content="Muhammad Mustafa, full-stack SaaS and AI developer">
+
+    <meta name="theme-color" content="#071520">
+    <link rel="apple-touch-icon" href="/assets/img/logo-2-180.png">
+    <link rel="manifest" href="/assets/site.webmanifest">
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/saas-metrics-calculator.css">
+    <link rel="stylesheet" href="/assets/css/einvoice-tools.css">
+    <script src="/assets/js/style.js" defer></script>
+    <script src="/assets/js/uae-einvoicing-penalty-calculator.js" defer></script>
+
+    <script type="application/ld+json">
+    {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "UAE E-Invoicing Penalty Calculator",
+      "url": "https://aisaaswithmustafa.com/tools/uae-einvoicing-penalty-calculator.html",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "description": "Free UAE e-invoicing penalty calculator. Estimate AED fines and monthly caps under Cabinet Decision 173 of 2026 for ASP, invoice and credit note delays.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Muhammad Mustafa",
+        "url": "https://aisaaswithmustafa.com/"
+      }
+    }
+  ]
+}
+    </script>
+</head>
+
+<body class="metrics-page einvoice-page bg-gray-900 min-h-screen text-gray-100 font-sans">
+    <!--@site-header-->
+
+    <main class="metrics-main">
+        <section class="metrics-hero" aria-labelledby="page-title">
+            <div class="metrics-shell">
+                <p class="metrics-kicker">Free UAE compliance tool</p>
+                <h1 id="page-title">UAE E-Invoicing Penalty Calculator for <strong>AED fines and caps</strong></h1>
+                <p class="metrics-lead">Estimate the administrative penalties under Cabinet Decision No. 173 of 2026, including the monthly and yearly caps.</p>
+                <ul class="metrics-trust-list" aria-label="Tool benefits"><li>No signup</li><li>Runs in your browser</li><li>Caps applied</li></ul>
+            </div>
+        </section>
+
+        <section class="metrics-calculator" aria-labelledby="calculator-title">
+            <div class="metrics-shell">
+                <header class="metrics-section-heading">
+                    <div><p>Tool</p><h2 id="calculator-title">What could a delay cost you?</h2></div>
+                    <p>Enter a scenario. The result updates as you type.</p>
+                </header>
+                <div class="metrics-workspace">
+                    <form class="metrics-panel" data-penalty-form>
+                        <div class="metrics-panel-heading"><div><h3>Your scenario</h3><p>Leave a field at 0 if it does not apply.</p></div></div>
+                        <div class="metrics-fields">
+                            <label class="metrics-field metrics-field-wide"><span>Not implemented, or no Accredited Service Provider (ASP) appointed?</span><select name="implementation"><option value="no">No</option><option value="yes">Yes</option></select></label>
+                            <label class="metrics-field"><span>Further months (or part) it continues</span><input type="number" inputmode="numeric" name="continued" min="0" max="11" step="1" value="0"><small>After the first violation, within one 12 month window</small></label>
+                            <label class="metrics-field"><span>E-invoices not issued or sent, per month</span><input type="number" inputmode="numeric" name="invoices" min="0" max="1000000" step="1" value="0"><small>AED 100 each</small></label>
+                            <label class="metrics-field"><span>E-credit notes not issued or sent, per month</span><input type="number" inputmode="numeric" name="creditNotes" min="0" max="1000000" step="1" value="0"><small>AED 100 each</small></label>
+                            <label class="metrics-field"><span>Days late notifying your ASP, per month</span><input type="number" inputmode="numeric" name="noticeDays" min="0" max="31" step="1" value="0"><small>Changes to registered data, AED 250 a day</small></label>
+                            <label class="metrics-field"><span>Months this invoice, credit note and notice pattern repeats</span><input type="number" inputmode="numeric" name="months" min="0" max="12" step="1" value="1"><small>1 to 12</small></label>
+                        </div>
+                    </form>
+                    <section class="metrics-panel metrics-results" aria-labelledby="results-title" aria-live="polite">
+                        <div class="metrics-panel-heading"><div><h3 id="results-title">Estimated penalties</h3><p>Caps applied, calculated in your browser.</p></div></div>
+                        <div class="metrics-result-grid">
+                            <article class="metrics-result-card"><small>Implementation or ASP</small><strong data-result="implementationTotal">AED 0</strong><span>Cap AED 50,000 in 12 months</span></article>
+                            <article class="metrics-result-card"><small>E-invoices</small><strong data-result="invoiceTotal">AED 0</strong><span>Cap AED 5,000 per month</span></article>
+                            <article class="metrics-result-card"><small>E-credit notes</small><strong data-result="creditTotal">AED 0</strong><span>Separate AED 5,000 monthly cap</span></article>
+                            <article class="metrics-result-card"><small>Late notice to ASP</small><strong data-result="noticeTotal">AED 0</strong><span>Cap AED 5,000 per month</span></article>
+                            <article class="metrics-result-card"><small>Total estimate</small><strong data-result="total">AED 0</strong><span>Sum of the four rows</span></article>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="metrics-explain" aria-labelledby="rules-title">
+            <div class="metrics-shell metrics-explain-grid">
+                <div class="metrics-explain-copy">
+                    <p class="metrics-kicker">Rules and assumptions</p>
+                    <h2 id="rules-title">How the fines are counted.</h2>
+                    <p>The amounts come from <a href="https://mof.gov.ae/wp-content/uploads/2026/10/Cabinet-Decision-No.-173-of-2026-On-the-Violations-and-Administrative-Penalties-Resulting-from-Violation-of-the-Legislation-Regulating-the-Electronic-Invoicing-System_En.pdf" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:3px">Cabinet Decision No. 173 of 2026 (Ministry of Finance PDF)</a>, which replaces Cabinet Decision No. 106 of 2025. The calculator counts the first implementation violation as AED 5,000 and adds AED 5,000 for every further month or part of a month you enter.</p>
+                    <div class="metrics-disclaimer">This is a planning aid, not legal or tax advice. Rules can change, so confirm your position with the Ministry of Finance publications or a qualified UAE tax adviser. Last checked: 25 December 2026.</div>
+                    <p><a href="/#contact" style="text-decoration:underline;text-underline-offset:3px">Need e-invoicing integrated into your software? Talk to me</a>.</p>
+                </div>
+                <div class="metrics-formulas">
+                    <details open><summary>What is the penalty for not appointing an ASP?</summary><p>AED 5,000 for the first violation, then AED 5,000 for each month or part of a month it continues, up to AED 50,000 in any 12 consecutive months. The same rule covers failure to implement the system.</p></details>
+                    <details><summary>What is the fine for an e-invoice that is not sent?</summary><p>AED 100 for each e-invoice not issued and transmitted, up to AED 5,000 per calendar month.</p></details>
+                    <details><summary>Are credit notes counted separately?</summary><p>Yes. It is AED 100 for each e-credit note, with its own AED 5,000 monthly cap.</p></details>
+                    <details><summary>What if I tell my ASP about a data change late?</summary><p>AED 250 for each day of delay, up to AED 5,000 per calendar month.</p></details>
+                    <details><summary>Do voluntary users pay these penalties?</summary><p>The decision excludes people who use the e-invoicing system on a voluntary basis.</p></details>
+                </div>
+            </div>
+        </section>
+    </main>
+    <aside aria-labelledby="related-reading" style="max-width:72rem;margin:0 auto;padding:2.5rem 1.25rem 3rem"><h2 id="related-reading" style="font-size:1.25rem;font-weight:700;margin:0 0 .75rem">Related reading</h2><ul style="margin:0;padding-left:1.1rem;list-style:disc;display:grid;gap:.45rem"><li><a href="/tools/uae-einvoicing-deadline-checker.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">UAE e-invoicing deadline checker</a></li><li><a href="/blog/uae-einvoicing-saas-integration.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">UAE e-invoicing integration guide for SaaS and ERP teams</a></li><li><a href="/blog/pint-ae-validation-errors.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">PINT AE validation rules and errors</a></li></ul></aside>
+
+    <!--@site-footer-->
+</body>
+</html>

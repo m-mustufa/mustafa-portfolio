@@ -30,6 +30,7 @@
     "test:feed": "node scripts/test-blog-feed.js",
     "test:devto": "node scripts/test-devto.js",
     "devto:comments": "node scripts/devto-comments.js",
+    "test:einvoicing": "node scripts/test-einvoicing-tools.js",
     "check:live": "node scripts/live-check.js"
   },
   "devDependencies": {
