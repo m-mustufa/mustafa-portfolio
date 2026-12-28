@@ -1103,11 +1103,11 @@
   {
     "slug": "uae-einvoicing-saas-integration",
     "title": "UAE E-Invoicing Integration: PINT-AE Guide for SaaS (2026)",
-    "metaDescription": "Plan UAE e-invoicing integration for SaaS or ERP: PINT-AE fields, ASP APIs, validation, idempotent delivery, audit logs and rollout deadlines.",
+    "metaDescription": "UAE e-invoicing for SaaS: PINT-AE, ASP APIs, deadlines (go-live 1 Jan 2027), penalties up to AED 50,000, validation and idempotent delivery.",
     "heroImageAlt": "UAE e-invoicing integration architecture connecting a SaaS platform, accredited service providers, Peppol and the Federal Tax Authority",
     "publishDate": "August 1, 2026",
     "publishDateIso": "2026-08-01T15:25:39+05:00",
-    "modifiedDateIso": "2026-12-03T09:00:00.000Z",
+    "modifiedDateIso": "2026-12-24T09:00:00.000Z",
     "readingTime": 9,
     "category": "UAE Integrations",
     "tags": [

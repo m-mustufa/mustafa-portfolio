@@ -18,7 +18,7 @@ const pages = [
   {
     file: "full-stack-development-services-dubai.html",
     canonical: `${SITE_URL}/full-stack-development-services-dubai.html`,
-    primaryPhrase: "full-stack development services",
+    primaryPhrase: "custom software",
   },
   {
     file: "full-stack-development-services-abu-dhabi.html",
@@ -29,6 +29,11 @@ const pages = [
     file: "ai-saas-development-services.html",
     canonical: `${SITE_URL}/ai-saas-development-services.html`,
     primaryPhrase: "ai saas development services",
+  },
+  {
+    file: "shopify-app-development-services.html",
+    canonical: `${SITE_URL}/shopify-app-development-services.html`,
+    primaryPhrase: "shopify app development",
   },
   {
     file: "pricing.html",
@@ -160,6 +165,7 @@ const serviceLandingPages = [
   { file: "full-stack-development-services-dubai.html", analyticsName: "uae-full-stack-development" },
   { file: "full-stack-development-services-abu-dhabi.html", analyticsName: "abu-dhabi-full-stack-development" },
   { file: "ai-saas-development-services.html", analyticsName: "ai-saas-development" },
+  { file: "shopify-app-development-services.html", analyticsName: "shopify-app-development" },
 ];
 
 for (const landingPage of serviceLandingPages) {
@@ -320,6 +326,7 @@ const legacyHostnameFiles = [
   "profile.html",
   "thanks.html",
   "ai-saas-development-services.html",
+  "shopify-app-development-services.html",
   "full-stack-development-services-dubai.html",
   "full-stack-development-services-abu-dhabi.html",
   "cultureai-case-study.html",
