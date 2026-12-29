@@ -1,5 +1,38 @@
 [
   {
+    "slug": "peppol-uae-saas-developers",
+    "title": "Peppol UAE: What SaaS Developers Need to Know (2026)",
+    "metaDescription": "Peppol UAE explained for SaaS developers: how ASPs, the 0235 endpoint ID and PINT AE fit together, plus 7 endpoint tests on the official sample invoice.",
+    "heroImageFile": "peppol-uae-saas-developer-planning-invoice-flow.jpg",
+    "heroImageAlt": "Developer at a desk studying a laptop screen with one hand on his chin, a water bottle beside the laptop",
+    "heroVideoFile": "",
+    "heroVideoAlt": "",
+    "publishDate": "December 29, 2026",
+    "publishDateIso": "2026-12-29T16:03:21.504Z",
+    "readingTime": 9,
+    "category": "E-Invoicing",
+    "tags": [
+      "Peppol",
+      "UAE E-Invoicing",
+      "PINT AE",
+      "SaaS",
+      "API"
+    ],
+    "relatedSlugs": [
+      "uae-einvoicing-saas-integration",
+      "pint-ae-validation-errors",
+      "stripe-webhooks-nextjs-saas-idempotency",
+      "uae-pdpl-compliance-saas",
+      "uae-open-finance-api-integration",
+      "stripe-per-seat-billing-multi-tenant-saas"
+    ],
+    "serviceLandingPage": "/full-stack-development-services-dubai.html",
+    "socialImageFile": "peppol-uae-saas-developers-social.jpg",
+    "socialImageWidth": 1200,
+    "socialImageHeight": 627,
+    "socialImageAlt": "Peppol UAE for SaaS developers guide card showing the five-corner invoice route and the 0235 endpoint scheme"
+  },
+  {
     "slug": "pint-ae-validation-errors",
     "title": "PINT AE Validation Rules: Real Errors From 16 Test Invoices",
     "metaDescription": "PINT AE validation rules tested on a real Peppol sample invoice: 16 broken copies, the exact rule IDs and messages, and the VAT rounding case for SaaS seats.",
@@ -21,7 +54,8 @@
     "relatedSlugs": [
       "uae-einvoicing-saas-integration",
       "stripe-per-seat-billing-multi-tenant-saas",
-      "stripe-webhooks-nextjs-saas-idempotency"
+      "stripe-webhooks-nextjs-saas-idempotency",
+      "peppol-uae-saas-developers"
     ],
     "serviceLandingPage": "/ai-saas-development-services.html",
     "socialImageFile": "pint-ae-validation-errors-social-face.jpg",
@@ -817,7 +851,8 @@
       "stripe-webhooks-nextjs-saas-idempotency",
       "uae-einvoicing-saas-integration",
       "secure-agentic-ai-uae-workflows-2026",
-      "agentic-ai-uae-businesses-production-guide"
+      "agentic-ai-uae-businesses-production-guide",
+      "peppol-uae-saas-developers"
     ],
     "modifiedDateIso": "2026-10-21T00:00:00.000Z",
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
@@ -1124,7 +1159,8 @@
       "indexnow-submit-site-to-bing",
       "uae-open-finance-api-integration",
       "adhics-v2-healthcare-saas-abu-dhabi",
-      "pint-ae-validation-errors"
+      "pint-ae-validation-errors",
+      "peppol-uae-saas-developers"
     ],
     "serviceLandingPage": "/full-stack-development-services-dubai.html"
   },

@@ -219,5 +219,14 @@
       "webdev"
     ],
     "publishAt": "2026-12-24T15:00:00+05:00"
+  },
+  "/blog/peppol-uae-saas-developers.html": {
+    "tags": [
+      "saas",
+      "webdev",
+      "api",
+      "tutorial"
+    ],
+    "publishAt": "2026-12-31T15:00:00+05:00"
   }
 }
