@@ -252,14 +252,13 @@
     "publishAt": "2026-12-23T15:00:00+05:00"
   },
   "/blog/peppol-uae-saas-developers.html": {
-    "hook": "Peppol UAE for SaaS developers: the five-corner route, explained without the jargon.",
-    "intro": "How ASPs, the 0235 endpoint ID and PINT AE fit together, plus 7 tests I ran on the official sample invoice.",
+    "hook": "Selling SaaS in the UAE? Your invoice now has to cross 5 corners. Do you know who sits at each one?",
+    "intro": "I broke Peppol down in plain English, then tested a real sample invoice 7 ways. No jargon, I promise.",
     "points": [
-      "Who does what in the five-corner model",
-      "The IDs that go on a Peppol UAE invoice",
-      "7 endpoint tests with expected rule IDs"
+      "The 5-corner route, simply explained",
+      "7 tests you can copy for your own API"
     ],
-    "cta": "Read the guide",
+    "cta": "Which corner confuses you? Read this",
     "hashtags": [
       "Peppol",
       "UAE",
