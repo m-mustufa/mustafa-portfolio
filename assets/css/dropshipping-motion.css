@@ -157,6 +157,7 @@
     gap: 2.5rem;
     width: max-content;
     padding: 0.9rem 0;
+    flex-shrink: 0;
     animation: ds-marquee 32s linear infinite;
 }
 
@@ -196,9 +197,20 @@
 
 /* ---------- Tighter spacing ---------- */
 .ds-page main > section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
-.ds-page main > section.ai-service-hero { padding-top: 0.5rem; padding-bottom: 2.5rem; }
+.ds-page main > section.ai-service-hero { padding-top: 0.5rem; padding-bottom: 1rem; }
+
+/* Desktop: the hero fills the first screen so the ticker sits right at the fold. */
+@media (min-width: 1024px) and (min-height: 640px) {
+    .ds-page main > section.ai-service-hero {
+        display: flex;
+        align-items: center;
+        min-height: calc(100vh - 9rem - 3.7rem);
+        min-height: calc(100svh - 9rem - 3.7rem);
+    }
+    .ds-page main > section.ai-service-hero > div { width: 100%; }
+}
 .ds-page main > section:last-of-type { padding-top: 3rem; padding-bottom: 3.5rem; }
-.ds-page .ds-ticker { margin-bottom: 1.5rem; }
+.ds-page .ds-ticker { margin-bottom: 1.5rem; min-height: 3.7rem; display: flex; align-items: center; }
 .ds-page .ai-service-section-nav { padding-bottom: 1.5rem; }
 .ds-page main section .max-w-3xl.mb-12 { margin-bottom: 2rem; }
 .ds-page main section .mb-10 { margin-bottom: 1.75rem; }
