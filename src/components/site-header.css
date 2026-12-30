@@ -43,6 +43,12 @@ body .site-header.active .header-progress {
     opacity: 1;
 }
 
+/* Smaller logo inside the floating pill */
+body .site-header.active .logo-img-class {
+    width: 40px;
+    height: 45px;
+}
+
 /* The header carries the progress line now, so the old top-edge article bar is hidden */
 .article-reading-progress {
     display: none;
