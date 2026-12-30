@@ -55,9 +55,34 @@
     });
   }
 
+  // Print on demand: the photo and its floating labels turn toward the pointer in 3D.
+  var pod = document.querySelector("[data-ds-pod]");
+  if (pod && finePointer) {
+    var podTick = 0;
+    pod.addEventListener("pointermove", function (event) {
+      if (podTick) cancelAnimationFrame(podTick);
+      podTick = requestAnimationFrame(function () {
+        var box = pod.getBoundingClientRect();
+        var x = (event.clientX - box.left) / box.width;
+        var y = (event.clientY - box.top) / box.height;
+        pod.style.setProperty("--rx", ((0.5 - y) * 18).toFixed(2) + "deg");
+        pod.style.setProperty("--ry", ((x - 0.5) * 24).toFixed(2) + "deg");
+        pod.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+        pod.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+        pod.classList.add("is-hot");
+      });
+    });
+    pod.addEventListener("pointerleave", function () {
+      if (podTick) cancelAnimationFrame(podTick);
+      pod.classList.remove("is-hot");
+      pod.style.setProperty("--rx", "0deg");
+      pod.style.setProperty("--ry", "0deg");
+    });
+  }
+
   // Scroll: images drift inside their cards, the print on demand photo turns in 3D,
   // and the hero stage slides slowly as you leave it.
-  var drifting = Array.prototype.slice.call(document.querySelectorAll(".ai-service-project[data-ds-tilt], .ds-pod-img"));
+  var drifting = Array.prototype.slice.call(document.querySelectorAll(".ai-service-project[data-ds-tilt], .ds-pod"));
   var waiting = false;
 
   function update() {

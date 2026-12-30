@@ -194,11 +194,90 @@
     scale: 1.08;
 }
 
-.ds-pod-img {
-    transform: perspective(1100px) rotateY(calc(var(--sp, 0) * -14deg)) rotateX(calc(var(--sp, 0) * 4deg));
-    box-shadow: 0 30px 60px rgba(0, 8, 18, 0.4);
+/* ---------- Tighter spacing ---------- */
+.ds-page main > section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+.ds-page main > section.ai-service-hero { padding-top: 0.5rem; padding-bottom: 2.5rem; }
+.ds-page main > section:last-of-type { padding-top: 3rem; padding-bottom: 3.5rem; }
+.ds-page .ds-ticker { margin-bottom: 1.5rem; }
+.ds-page .ai-service-section-nav { padding-bottom: 1.5rem; }
+.ds-page main section .max-w-3xl.mb-12 { margin-bottom: 2rem; }
+.ds-page main section .mb-10 { margin-bottom: 1.75rem; }
+
+/* ---------- Store cards: same image height ---------- */
+.ds-page #proof .ai-service-project { display: flex; flex-direction: column; }
+.ds-page #proof .ai-service-project img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+}
+.ds-page #proof .ai-service-project > div { flex: 1; }
+
+/* ---------- Print on demand: 3D hover scene ---------- */
+.ds-pod {
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    --sp: 0;
+    position: relative;
+    transform-style: preserve-3d;
+    transform:
+        perspective(1100px)
+        rotateY(calc(var(--sp) * -12deg + var(--ry)))
+        rotateX(calc(var(--sp) * 4deg + var(--rx)));
+    transition: transform 0.18s ease-out;
     will-change: transform;
 }
+
+.ds-pod__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 1rem;
+    box-shadow: 0 34px 70px rgba(0, 8, 18, 0.5);
+}
+
+.ds-pod::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.28), transparent 60%);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.ds-pod.is-hot::after { opacity: 1; }
+
+.ds-pod__badge {
+    position: absolute;
+    padding: 0.45rem 0.95rem;
+    border: 1px solid rgba(94, 234, 212, 0.55);
+    border-radius: 999px;
+    background: rgba(8, 20, 30, 0.88);
+    color: #e6fffb;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 14px 30px rgba(0, 8, 18, 0.45);
+    transform: translateZ(70px);
+    animation: ds-badge 5s ease-in-out infinite;
+}
+
+.ds-pod__badge--a { top: -0.9rem; left: 8%; animation-delay: -1s; }
+.ds-pod__badge--b { top: 38%; right: 0.6rem; animation-delay: -2.5s; }
+.ds-pod__badge--c { bottom: -0.9rem; left: 24%; animation-delay: -4s; }
+
+@keyframes ds-badge {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -9px; }
+}
+
+.ds-pod.is-hot .ds-pod__badge { transform: translateZ(110px); }
+.ds-pod__badge { transition: transform 0.25s ease; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 1023px) {
@@ -216,6 +295,7 @@
     .ds-orb, .ds-frame, .ds-ticker__track { animation: none; }
     .ds-device { transform: rotateY(var(--ry)) rotateX(var(--rx)); transition: none; }
     .ds-stage { translate: none; }
-    .ds-pod-img { transform: none; }
+    .ds-pod { transform: none !important; }
+    .ds-pod__badge { animation: none; }
     .ds-page .ai-service-project[data-ds-tilt] img { translate: none; scale: 1; }
 }
