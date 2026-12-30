@@ -20,9 +20,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const header = document.querySelector("header");
   if (header) {
-    const updateHeader = () => header.classList.toggle("active", window.scrollY > 20);
-    updateHeader();
+    let headerFrame = 0;
+    const paintHeader = () => {
+      headerFrame = 0;
+      header.classList.toggle("active", window.scrollY > 20);
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? Math.min(Math.max(window.scrollY / scrollable, 0), 1) : 0;
+      header.style.setProperty("--scroll-progress", progress.toFixed(4));
+    };
+    const updateHeader = () => {
+      if (!headerFrame) headerFrame = window.requestAnimationFrame(paintHeader);
+    };
+    paintHeader();
     window.addEventListener("scroll", updateHeader, { passive: true });
+    window.addEventListener("resize", updateHeader, { passive: true });
   }
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

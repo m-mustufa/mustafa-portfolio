@@ -100,6 +100,7 @@ export function loadPage(file) {
   const footer = { isHome, name: file === "profile.html" ? "Muhammad Mustufa" : "Muhammad Mustafa" };
 
   if (html.includes(FOOTER_MARKER)) html = html.replace(/<\/head>/i, () => `    <style id="site-footer-css">${footerCss()}</style>\n</head>`);
+  if (html.includes(HEADER_MARKER)) html = html.replace(/<\/head>/i, () => `    <style id="site-header-css">${headerCss()}</style>\n</head>`);
 
   const page = { before: "", header: null, middle: html, footer: null, after: "" };
   const h = split(page.middle, HEADER_MARKER, file);
@@ -107,6 +108,18 @@ export function loadPage(file) {
   const f = split(page.middle, FOOTER_MARKER, file);
   if (f) [page.middle, page.after, page.footer] = [f[0], f[1], footer];
   return page;
+}
+
+let headerCssCache;
+function headerCss() {
+  headerCssCache ??= fs
+    .readFileSync(path.join(ROOT, "src/components/site-header.css"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s*([{};:,>])\s*/g, "$1")
+    .replace(/\s+/g, " ")
+    .replace(/;}/g, "}")
+    .trim();
+  return headerCssCache;
 }
 
 let footerCssCache;

@@ -1,0 +1,70 @@
+/* Floating header: once the page scrolls, the bar becomes a contained rounded pill with a reading-progress line.
+   Inlined into every page head by legacy.mjs, so it overrides each page's own header rules. */
+.site-header .header-shell {
+    position: relative;
+    transition: max-width 0.32s ease, background 0.32s ease, border-color 0.32s ease, border-radius 0.32s ease, box-shadow 0.32s ease;
+}
+
+.site-header .header-progress {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #1b9aa4, #4fdadc 55%, #f2a33a);
+    transform: scaleX(var(--scroll-progress, 0));
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+body .site-header.active {
+    padding: 0.55rem 0.9rem 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+body .site-header.active .header-shell {
+    max-width: 1180px;
+    border: 1px solid rgba(89, 172, 187, 0.24);
+    border-radius: 1.15rem;
+    background: rgba(6, 20, 34, 0.86);
+    box-shadow: 0 14px 38px rgba(0, 8, 18, 0.34);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+body .site-header.active .header-progress {
+    opacity: 1;
+}
+
+/* The header carries the progress line now, so the old top-edge article bar is hidden */
+.article-reading-progress {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    body .site-header.active {
+        padding: 0.4rem 0.5rem 0;
+    }
+
+    body .site-header.active .header-shell {
+        border-radius: 1rem;
+    }
+
+    .site-header .header-progress {
+        left: 0.9rem;
+        right: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header .header-progress {
+        transition: none;
+    }
+}
