@@ -36,6 +36,11 @@ const pages = [
     primaryPhrase: "shopify app development",
   },
   {
+    file: "shopify-dropshipping-store-setup.html",
+    canonical: `${SITE_URL}/shopify-dropshipping-store-setup.html`,
+    primaryPhrase: "shopify dropshipping store setup",
+  },
+  {
     file: "pricing.html",
     canonical: `${SITE_URL}/pricing.html`,
     primaryPhrase: "web development pricing",
@@ -337,6 +342,7 @@ const legacyHostnameFiles = [
   "thanks.html",
   "ai-saas-development-services.html",
   "shopify-app-development-services.html",
+  "shopify-dropshipping-store-setup.html",
   "full-stack-development-services-dubai.html",
   "full-stack-development-services-abu-dhabi.html",
   "cultureai-case-study.html",
