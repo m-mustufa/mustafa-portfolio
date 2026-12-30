@@ -43,8 +43,10 @@
     <link rel="stylesheet" href="assets/css/tailwind.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/ai-saas-services.css">
+    <link rel="stylesheet" href="assets/css/dropshipping-motion.css">
     <script src="assets/js/style.js?v=20261013-service-cta" defer></script>
     <script src="assets/js/service-motion.js?v=20261220" defer></script>
+    <script src="assets/js/dropshipping-motion.js" defer></script>
 
     <script type="application/ld+json">
     {
@@ -164,7 +166,7 @@
     </script>
 </head>
 
-<body class="ai-saas-services-page bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 min-h-screen text-white"
+<body class="ds-page ai-saas-services-page bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 min-h-screen text-white"
     data-service-page="shopify-dropshipping-store-setup">
     <!--@site-header-->
 
@@ -174,7 +176,7 @@
                 <div class="ai-service-hero-copy">
                     <p class="text-primary font-semibold mb-4">Shopify store setup service</p>
                     <h1 class="text-4xl md:text-5xl font-extrabold leading-tight mb-6">
-                        Shopify Dropshipping Store Setup, Done for You
+                        Shopify <span class="ds-shine">Dropshipping Store Setup</span>, Done for You
                     </h1>
                     <p class="text-xl text-gray-300 leading-relaxed mb-5">
                         I set up Shopify dropshipping and print on demand stores that are ready to take orders. You get a clean theme, your products imported, payments connected and your branding in place. A standard store is ready within a day. A custom design takes 2 to 3 days.
@@ -191,31 +193,45 @@
                     </div>
                 </div>
 
-                <aside class="ai-service-hero-card rounded-2xl border border-gray-700 bg-white/5 p-7" aria-label="Shopify dropshipping store setup at a glance">
-                    <img src="assets/img/muhammad-mustafa-ai-saas-developer.webp"
-                        alt="Muhammad Mustafa, Shopify developer who sets up dropshipping stores" width="600" height="750"
-                        fetchpriority="high" class="ai-service-portrait mx-auto mb-5">
-                    <dl class="space-y-4">
-                        <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
-                            <dt class="text-gray-400">Standard setup</dt>
-                            <dd class="font-bold">Within 1 day</dd>
+                <div class="ds-hero-visual">
+                    <div class="ds-stage" data-ds-stage role="group" aria-label="Examples of Shopify stores I built">
+                        <span class="ds-orb ds-orb--a" aria-hidden="true"></span>
+                        <span class="ds-orb ds-orb--b" aria-hidden="true"></span>
+                        <div class="ds-device ds-device--back">
+                            <div class="ds-frame">
+                                <img src="assets/img/portfolio/revya-luxury-shopify-store-development-portfolio-cover-banner-600w.jpg"
+                                    width="600" height="450" alt="REVYA luxury Shopify store homepage in dark red and gold">
+                            </div>
                         </div>
-                        <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
-                            <dt class="text-gray-400">Custom design</dt>
-                            <dd class="font-bold text-right">2 to 3 days</dd>
+                        <div class="ds-device ds-device--mid">
+                            <div class="ds-frame">
+                                <img src="assets/img/portfolio/issawigshow-shopify-wig-store-figma-custom-theme-development-600w.jpg"
+                                    width="600" height="399" alt="Issa Wig Show Shopify store with a custom Figma theme">
+                            </div>
                         </div>
-                        <div class="flex items-center justify-between gap-4 border-b border-gray-700 pb-3">
-                            <dt class="text-gray-400">Revisions</dt>
-                            <dd class="font-bold text-right">Until you are happy</dd>
+                        <div class="ds-device ds-device--front">
+                            <div class="ds-frame">
+                                <img src="assets/img/portfolio/nirvana-botanics-premium-shopify-cosmetics-store-development-600w.jpg"
+                                    width="600" height="338" fetchpriority="high" alt="Nirvana Botanics skincare Shopify store with best sellers">
+                            </div>
                         </div>
-                        <div class="flex items-center justify-between gap-4">
-                            <dt class="text-gray-400">Starting at</dt>
-                            <dd class="font-bold">$50</dd>
-                        </div>
-                    </dl>
-                </aside>
+                    </div>
+                    <ul class="ds-chips" aria-label="Setup at a glance">
+                        <li>Standard setup within 1 day</li>
+                        <li>Custom design in 2 to 3 days</li>
+                        <li>Unlimited revisions</li>
+                        <li>Starting at $50</li>
+                    </ul>
+                </div>
             </div>
         </section>
+
+        <div class="ds-ticker mb-12" aria-hidden="true">
+            <div class="ds-ticker__track">
+                <span>Theme setup</span><span>DSers</span><span>CJ Dropshipping</span><span>Product import</span><span>Payments</span><span>Shipping</span><span>Branding</span><span>Print on demand</span><span>Speed checks</span>
+                <span>Theme setup</span><span>DSers</span><span>CJ Dropshipping</span><span>Product import</span><span>Payments</span><span>Shipping</span><span>Branding</span><span>Print on demand</span><span>Speed checks</span>
+            </div>
+        </div>
 
         <nav class="ai-service-section-nav px-6 pb-12" aria-label="Page sections">
             <div class="max-w-6xl mx-auto flex flex-wrap gap-3 justify-center">
@@ -363,7 +379,7 @@
                 <img src="assets/img/portfolio/keep-showing-up-shopify-print-on-demand-store-development-600w.jpg"
                     width="600" height="400" loading="lazy" decoding="async"
                     alt="Keep Showing Up Shopify print on demand store with custom apparel and a branded mug"
-                    class="rounded-2xl border border-gray-700">
+                    class="ds-pod-img rounded-2xl border border-gray-700">
             </div>
         </section>
 
@@ -452,6 +468,12 @@
     </main>
 
     <!--@site-footer-->
+
+    <button id="scrollToTop" class="scroll-to-top" type="button" aria-label="Scroll back to top" title="Back to top">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 15l6-6 6 6" />
+        </svg>
+    </button>
 </body>
 
 </html>

@@ -1,0 +1,221 @@
+/* Shopify dropshipping page: 3D store stage, tilt cards, scroll parallax.
+   All motion is decoration only; content stays visible without JS or with reduced motion. */
+
+.ds-page .ds-shine {
+    background: linear-gradient(100deg, #5eead4 0%, #38bdf8 45%, #a78bfa 70%, #5eead4 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: ds-shine 7s linear infinite;
+}
+
+@keyframes ds-shine {
+    to { background-position: -220% 0; }
+}
+
+/* ---------- Hero stage ---------- */
+.ds-hero-visual {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.ds-stage {
+    --px: 0;
+    --py: 0;
+    --hs: 0;
+    position: relative;
+    height: 24rem;
+    perspective: 1400px;
+    isolation: isolate;
+    translate: 0 calc(var(--hs) * 36px);
+}
+
+.ds-orb {
+    position: absolute;
+    z-index: 0;
+    border-radius: 50%;
+    filter: blur(42px);
+    opacity: 0.55;
+    pointer-events: none;
+    translate: calc(var(--px) * -34px) calc(var(--py) * -26px);
+    transition: translate 0.25s ease-out;
+}
+
+.ds-orb--a {
+    top: 1rem;
+    left: -2rem;
+    width: 15rem;
+    height: 15rem;
+    background: radial-gradient(circle, #2dd4bf, transparent 70%);
+    animation: ds-pulse 9s ease-in-out infinite;
+}
+
+.ds-orb--b {
+    right: -1rem;
+    bottom: 0;
+    width: 13rem;
+    height: 13rem;
+    background: radial-gradient(circle, #6366f1, transparent 70%);
+    animation: ds-pulse 11s ease-in-out infinite reverse;
+}
+
+@keyframes ds-pulse {
+    0%, 100% { scale: 1; opacity: 0.45; }
+    50% { scale: 1.15; opacity: 0.65; }
+}
+
+.ds-device {
+    position: absolute;
+    width: 60%;
+    z-index: var(--z, 1);
+    transform-style: preserve-3d;
+    transform:
+        translate3d(calc(var(--px) * var(--depth) * 40px), calc(var(--py) * var(--depth) * 30px), 0)
+        rotateY(calc(var(--ry) + var(--px) * var(--depth) * 12deg))
+        rotateX(calc(var(--rx) + var(--py) * var(--depth) * -9deg));
+    transition: transform 0.2s ease-out;
+    will-change: transform;
+}
+
+.ds-device--back { --depth: 0.4; --ry: 20deg; --rx: 6deg; --z: 1; --d: -1.5s; top: 0; left: 0; }
+.ds-device--mid { --depth: 0.75; --ry: -16deg; --rx: 4deg; --z: 2; --d: -3.5s; top: 3.2rem; right: 0; }
+.ds-device--front { --depth: 1.1; --ry: -5deg; --rx: 5deg; --z: 3; --d: -0.5s; bottom: 0; left: 14%; width: 64%; }
+
+.ds-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0.9rem;
+    background: #0b1620;
+    box-shadow: 0 30px 60px rgba(0, 8, 18, 0.55), 0 0 0 1px rgba(45, 212, 191, 0.1);
+    animation: ds-float 7s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+}
+
+.ds-frame::before {
+    display: block;
+    height: 1.4rem;
+    background:
+        radial-gradient(circle at 0.85rem 50%, #ff5f57 0.2rem, transparent 0.24rem),
+        radial-gradient(circle at 1.55rem 50%, #febc2e 0.2rem, transparent 0.24rem),
+        radial-gradient(circle at 2.25rem 50%, #28c840 0.2rem, transparent 0.24rem),
+        #111c27;
+    content: "";
+}
+
+.ds-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.ds-frame::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.18), transparent 38%);
+    content: "";
+    pointer-events: none;
+}
+
+@keyframes ds-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -11px; }
+}
+
+.ds-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ds-chips li {
+    padding: 0.4rem 0.85rem;
+    border: 1px solid rgba(45, 212, 191, 0.35);
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.08);
+    color: #e6fffb;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ---------- Ticker ---------- */
+.ds-ticker {
+    overflow: hidden;
+    border-block: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ds-ticker__track {
+    display: flex;
+    gap: 2.5rem;
+    width: max-content;
+    padding: 0.9rem 0;
+    animation: ds-marquee 32s linear infinite;
+}
+
+.ds-ticker__track span {
+    color: #9fb4c0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ds-ticker__track span::before {
+    margin-right: 2.5rem;
+    color: #2dd4bf;
+    content: "\25C6";
+}
+
+@keyframes ds-marquee {
+    to { transform: translateX(-50%); }
+}
+
+/* ---------- Tilt cards and scroll parallax ---------- */
+.ds-page [data-ds-tilt].is-tilting {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px) !important;
+    transition: transform 0.08s linear, border-color 0.3s ease, box-shadow 0.3s ease !important;
+    background-image: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(45, 212, 191, 0.16), transparent 65%);
+    border-color: rgba(45, 212, 191, 0.5);
+    box-shadow: 0 26px 54px rgba(0, 8, 18, 0.4);
+    will-change: transform;
+}
+
+.ds-page .ai-service-project[data-ds-tilt] img {
+    translate: 0 calc(var(--sp, 0) * -14px);
+    scale: 1.08;
+}
+
+.ds-pod-img {
+    transform: perspective(1100px) rotateY(calc(var(--sp, 0) * -14deg)) rotateX(calc(var(--sp, 0) * 4deg));
+    box-shadow: 0 30px 60px rgba(0, 8, 18, 0.4);
+    will-change: transform;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 1023px) {
+    .ds-stage { height: 20rem; max-width: 30rem; margin-inline: auto; width: 100%; }
+    .ds-device { width: 62%; }
+    .ds-device--front { width: 66%; left: 12%; }
+}
+
+@media (max-width: 480px) {
+    .ds-stage { height: 17rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-page .ds-shine { animation: none; }
+    .ds-orb, .ds-frame, .ds-ticker__track { animation: none; }
+    .ds-device { transform: rotateY(var(--ry)) rotateX(var(--rx)); transition: none; }
+    .ds-stage { translate: none; }
+    .ds-pod-img { transform: none; }
+    .ds-page .ai-service-project[data-ds-tilt] img { translate: none; scale: 1; }
+}
