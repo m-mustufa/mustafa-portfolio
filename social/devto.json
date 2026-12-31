@@ -228,5 +228,14 @@
       "tutorial"
     ],
     "publishAt": "2026-12-31T15:00:00+05:00"
+  },
+  "/blog/uae-pass-nextjs-nodejs-integration.html": {
+    "tags": [
+      "oauth",
+      "nextjs",
+      "node",
+      "security"
+    ],
+    "publishAt": "2027-01-02T15:00:00+05:00"
   }
 }
