@@ -197,7 +197,7 @@
 
 <p><strong>No token passthrough.</strong> Your MCP server must not take the client's token and forward it to another API. If your tools call a downstream service, they use the server's own credentials for it. Forwarding tokens breaks audit trails and lets one leaked token travel further than it should.</p>
 
-<p>My opinion after building auth into several SaaS apps: do not write your own authorization server for this. Use the identity provider you already have, and check its docs for what MCP clients need, mainly PKCE, resource indicators and a supported way to register clients. Your job is the resource server side, and that is small.</p>
+<p>My opinion after building auth into several SaaS apps: do not write your own authorization server for this. Use the identity provider you already have, and check its docs for what MCP clients need, mainly PKCE, resource indicators and a supported way to register clients. Your job is the resource server side, and that is small. If your users are in the UAE, the same server-side OAuth callback and tenant mapping ideas appear in my <a href="/blog/uae-pass-nextjs-nodejs-integration.html">UAE PASS integration guide</a>.</p>
 
 <h2 class="scroll-mt-28" id="adding-authentication-to-a-node-js-mcp-server">Adding authentication to a Node.js MCP server</h2>
 
